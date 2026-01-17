@@ -87,17 +87,29 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenVideoPanel()
     {
-        ShowPanel(VideoPanel, "Video");
+        
+        StartCoroutine(CloseOptionsThen(() =>
+        {
+            ShowPanel(VideoPanel, "Video");
+        }));
     }
 
     public void OpenControlPanel()
     {
-        ShowPanel(ControlsPanel, "Controls");
+        
+        StartCoroutine(CloseOptionsThen(() =>
+        {
+            ShowPanel(ControlsPanel, "Controls");
+        }));
     }
 
     public void OpenKeyBindingPanel()
     {
-        ShowPanel(KeyBindingPanel, "Key Binding");
+    
+        StartCoroutine(CloseOptionsThen(() =>
+        {
+            ShowPanel(KeyBindingPanel, "Key Binding");
+        }));
     }
 
     // ================= BACK =================
