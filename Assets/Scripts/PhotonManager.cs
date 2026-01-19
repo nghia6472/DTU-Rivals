@@ -6,19 +6,20 @@ using Photon.Pun;
 using TMPro;
 using Photon.Realtime;
 using System.Text.RegularExpressions;
+using ExitGames.Client.Photon;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
     [Header("Login UI")]
     public TMP_InputField userNameText;
 
-    [Header("Error UI")]
-    public GameObject bugPanel;
-    public TMP_Text bugText;
+    [Header("GLOBAL ERROR UI")]
+    public GameObject globalBugPanel; 
+    public TMP_Text globalBugText;
 
     [Header("Room UI")]
     public TMP_InputField roomNameText;
-    public TMP_InputField maxPlayer;
+    public TMP_Dropdown gameModeDropdown;
 
     [Header("Panels")]
     public GameObject LoginPanel;
@@ -43,8 +44,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject PlayButton;
 
     [Header("Validation Settings")]
-    [SerializeField] private int minNameLength = 3;
+    [SerializeField] private int minPlayerNameLength = 5;
+    [SerializeField] private int minRoomNameLength = 5;
+
     [SerializeField] private int maxNameLength = 13;
+    [SerializeField] private int maxRepeatingChars = 3;
+
+    private Coroutine hideErrorCoroutine;
 
     #region UnityMethods
     void Start()
@@ -54,8 +60,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         roomListGameobject = new Dictionary<string, GameObject>();
         PhotonNetwork.AutomaticallySyncScene = true;
 
-        if (bugPanel != null) bugPanel.SetActive(false);
         if (userNameText != null) userNameText.characterLimit = maxNameLength;
+        if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
+
+        HideError();
     }
 
     void Update()
@@ -70,44 +78,101 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         string name = userNameText.text;
 
-        if (string.IsNullOrEmpty(name))
+        if (ValidateInput(name, "Tên nhân vật", minPlayerNameLength))
         {
-            ShowError("Vui lòng nhập tên!");
-            return;
+            HideError();
+            PhotonNetwork.LocalPlayer.NickName = name;
+            PhotonNetwork.ConnectUsingSettings();
+            ActivateMyPanel(LoadingPanel.name);
         }
-
-        if (name.Length < minNameLength)
-        {
-            ShowError("Tên quá ngắn (Tối thiểu " + minNameLength + " ký tự)!");
-            return;
-        }
-
-        if (!Regex.IsMatch(name, "^[a-zA-Z0-9_]*$"))
-        {
-            ShowError("Tên không được chứa ký tự đặc biệt!");
-            return;
-        }
-
-        HideError();
-        PhotonNetwork.LocalPlayer.NickName = name;
-        PhotonNetwork.ConnectUsingSettings();
-        ActivateMyPanel(LoadingPanel.name);
     }
 
-    private void ShowError(string message)
+    public void OnClickRoomCreate()
     {
-        if (bugPanel != null)
+        string roomName = roomNameText.text;
+
+        if (ValidateInput(roomName, "Tên phòng", minRoomNameLength))
         {
-            bugPanel.SetActive(true);
-            if (bugText != null)
+            if (gameModeDropdown.value != 0) 
             {
-                bugText.text = message;
+                ShowGlobalError("Hiện tại chỉ có chế độ 2vs2!");
+                gameModeDropdown.value = 0; 
+                
+                return; 
             }
+
+            int maxPlayers = 4;
+            string gameModeName = "2vs2";
+
+            RoomOptions roomOptions = new RoomOptions();
+            roomOptions.MaxPlayers = (byte)maxPlayers;
+
+            ExitGames.Client.Photon.Hashtable customRoomProperties = new ExitGames.Client.Photon.Hashtable();
+            customRoomProperties.Add("gm", gameModeName);
+            
+            roomOptions.CustomRoomProperties = customRoomProperties;
+            roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm" };
+
+            PhotonNetwork.CreateRoom(roomName, roomOptions);
+        }
+    }
+
+    private bool ValidateInput(string text, string fieldName, int minLength)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            ShowGlobalError($"Vui lòng nhập {fieldName}!");
+            return false;
+        }
+
+        if (text.Length < minLength)
+        {
+            ShowGlobalError($"{fieldName} quá ngắn (Tối thiểu {minLength} ký tự)!");
+            return false;
+        }
+
+        if (!Regex.IsMatch(text, "^[a-zA-Z0-9_]*$"))
+        {
+            ShowGlobalError($"{fieldName} không được chứa ký tự đặc biệt!");
+            return false;
+        }
+
+        string spamPattern = @"(\w)\1{" + maxRepeatingChars + ",}";
+        if (Regex.IsMatch(text, spamPattern))
+        {
+            ShowGlobalError($"{fieldName} không được lặp lại quá nhiều ký tự!");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ShowGlobalError(string message)
+    {
+        if (globalBugPanel != null)
+        {
+            if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
+
+            globalBugPanel.SetActive(true);
+            globalBugPanel.transform.SetAsLastSibling(); 
+
+            if (globalBugText != null)
+            {
+                globalBugText.text = message;
+            }
+
+            hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }
         else
         {
-            Debug.LogWarning("Chưa gán Bug Panel! Lỗi là: " + message);
+            Debug.LogWarning("Chưa gán Global Bug Panel! Lỗi là: " + message);
         }
+    }
+
+    IEnumerator AutoHideError(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        HideError();
     }
 
     public void OnCloseBugPanel()
@@ -117,19 +182,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private void HideError()
     {
-        if (bugPanel != null) bugPanel.SetActive(false);
-    }
-
-    public void OnClickRoomCreate()
-    {
-        string roomName = roomNameText.text;
-        if (string.IsNullOrEmpty(roomName))
-        {
-            roomName = roomName + Random.Range(0, 1000);
-        }
-        RoomOptions roomOptions = new RoomOptions();
-        roomOptions.MaxPlayers = (byte)int.Parse(maxPlayer.text);
-        PhotonNetwork.CreateRoom(roomName,roomOptions);
+        if (globalBugPanel != null) globalBugPanel.SetActive(false);
+        if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
+        hideErrorCoroutine = null;
     }
 
     public void OnCancelClick()
@@ -280,23 +335,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         foreach (RoomInfo rooms in roomList)
         {
-            Debug.Log("Room Name :" + rooms.Name);
             if(!rooms.IsOpen || !rooms.IsVisible || rooms.RemovedFromList)
             {
-                if(roomListData.ContainsKey(rooms.Name))
-                {
-                    roomListData.Remove(rooms.Name);
-                }
+                if(roomListData.ContainsKey(rooms.Name)) roomListData.Remove(rooms.Name);
             }
-            else{
-                if(roomListData.ContainsKey(rooms.Name))
-                {
-                    roomListData[rooms.Name] = rooms;
-                }
-                else
-                {
-                    roomListData.Add(rooms.Name, rooms);
-                }
+            else
+            {
+                if(roomListData.ContainsKey(rooms.Name)) roomListData[rooms.Name] = rooms;
+                else roomListData.Add(rooms.Name, rooms);
             }
         }
 
@@ -305,10 +351,21 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             GameObject roomListItemObject = Instantiate(roomListPrefabs);
             roomListItemObject.transform.SetParent(roomListParent.transform);
             roomListItemObject.transform.localScale = Vector3.one;
-
-            Debug.Log("Room Name :;" + roomItem.Name);
             roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text = roomItem.Name;
-            roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = roomItem.PlayerCount + "/" + roomItem.MaxPlayers;
+
+            string modeDisplay = "Unknown";
+            if (roomItem.CustomProperties.ContainsKey("gm"))
+            {
+                modeDisplay = (string)roomItem.CustomProperties["gm"];
+            }
+            else 
+            {
+                if (roomItem.MaxPlayers == 4) modeDisplay = "2vs2";
+                else if (roomItem.MaxPlayers == 6) modeDisplay = "3vs3";
+                else if (roomItem.MaxPlayers == 10) modeDisplay = "5vs5";
+            }
+            
+            roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = modeDisplay;
             roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>().onClick.AddListener(() => RoomJoinFromList(roomItem.Name));
             roomListGameobject.Add(roomItem.Name, roomListItemObject);  
         }
@@ -354,7 +411,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
         InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
 
-        if (bugPanel != null) bugPanel.SetActive(false);
+        HideError();
     }
     #endregion
 
