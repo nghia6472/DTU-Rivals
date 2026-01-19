@@ -18,9 +18,7 @@ public class MainMenuManager : MonoBehaviour
     public TextMeshProUGUI labelText;
     public GameObject LabelPanelTop;
     public GameObject LabelPanelBottom;
-
     private GameObject currentPanel;
-
     public Animator animator;
 
     private void Start()
