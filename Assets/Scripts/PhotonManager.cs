@@ -238,6 +238,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Debug.Log(PhotonNetwork.CurrentRoom.Name + " Created !");
     }
 
+    public override void OnCreateRoomFailed(short returnCode, string message)
+    {
+        Debug.LogWarning("Tạo phòng thất bại: " + message);
+        ShowGlobalError("Tên phòng đã tồn tại!");
+    }
+
     public override void OnJoinedRoom()
     {
         Debug.Log(PhotonNetwork.LocalPlayer.NickName + "Room Joined !");
