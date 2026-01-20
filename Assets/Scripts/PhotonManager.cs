@@ -20,6 +20,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [Header("Room UI")]
     public TMP_InputField roomNameText;
     public TMP_Dropdown gameModeDropdown;
+    public TMP_InputField passwordInput;
+
+    [Header("Join Password UI")]
+    public GameObject joinPasswordPanel;
+    public TMP_InputField joinPasswordInput;
+    private string selectedRoomName;
 
     [Header("Panels")]
     public GameObject LoginPanel;
@@ -90,6 +96,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public void OnClickRoomCreate()
     {
         string roomName = roomNameText.text;
+        string password = passwordInput.text;
 
         if (ValidateInput(roomName, "Tên phòng", minRoomNameLength))
         {
@@ -109,12 +116,71 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
             ExitGames.Client.Photon.Hashtable customRoomProperties = new ExitGames.Client.Photon.Hashtable();
             customRoomProperties.Add("gm", gameModeName);
+
+            if (!string.IsNullOrEmpty(password))
+            {
+                customRoomProperties.Add("pw", password);
+            }
             
             roomOptions.CustomRoomProperties = customRoomProperties;
-            roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm" };
+            roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm", "pw" };
 
             PhotonNetwork.CreateRoom(roomName, roomOptions);
         }
+    }
+
+    public void OnRoomItemClick(string roomName)
+    {
+        if (roomListData.ContainsKey(roomName))
+        {
+            RoomInfo info = roomListData[roomName];
+            
+            if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
+            {
+                selectedRoomName = roomName;
+                joinPasswordInput.text = "";
+                joinPasswordPanel.SetActive(true);
+                joinPasswordPanel.transform.SetAsLastSibling();
+            }
+            else
+            {
+                RoomJoinFromList(roomName);
+            }
+        }
+    }
+
+    public void OnConfirmPasswordJoin()
+    {
+        if (string.IsNullOrEmpty(joinPasswordInput.text))
+        {
+            ShowGlobalError("Vui lòng nhập mật khẩu!");
+            return;
+        }
+
+        if (roomListData.ContainsKey(selectedRoomName))
+        {
+            string correctPass = (string)roomListData[selectedRoomName].CustomProperties["pw"];
+            
+            if (joinPasswordInput.text == correctPass)
+            {
+                joinPasswordPanel.SetActive(false);
+                RoomJoinFromList(selectedRoomName);
+            }
+            else
+            {
+                ShowGlobalError("Mật khẩu sai!");
+            }
+        }
+        else
+        {
+            ShowGlobalError("Phòng không còn tồn tại!");
+            joinPasswordPanel.SetActive(false);
+        }
+    }
+
+    public void OnCancelPasswordJoin()
+    {
+        joinPasswordPanel.SetActive(false);
     }
 
     private bool ValidateInput(string text, string fieldName, int minLength)
@@ -372,7 +438,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
             
             roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = modeDisplay;
-            roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>().onClick.AddListener(() => RoomJoinFromList(roomItem.Name));
+            roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>().onClick.AddListener(() => OnRoomItemClick(roomItem.Name));
             roomListGameobject.Add(roomItem.Name, roomListItemObject);  
         }
     }
@@ -416,6 +482,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
         RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
         InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
+
+        if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
 
         HideError();
     }
