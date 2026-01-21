@@ -15,11 +15,19 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [SerializeField] private float normalFOV = 60f;
     [SerializeField] private float aimFOV = 30f;
     [SerializeField] private float zoomSpeed = 10f;
+
+    [Header("Sensitivity Settings")]
+    [Tooltip("Normal Sensitivity")]
+    [SerializeField] private float normalSensitivity = 1.0f;
+    [Tooltip("Aim Sensitivity")]
+    [SerializeField] private float aimSensitivity = 0.5f;
+
     [Header("Input")]
     [SerializeField] private string aimActionName = "Aim";
 
     private PlayerInput _playerInput;
     private InputAction _aimAction;
+    private CinemachineInputAxisController _inputAxisController;
 
     private void Awake()
     {
@@ -51,6 +59,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             var priority = thirdPersonCamera.Priority;
             priority.Value = 20;
             thirdPersonCamera.Priority = priority;
+
+            _inputAxisController = thirdPersonCamera.GetComponent<CinemachineInputAxisController>();
+            
+            if (_inputAxisController == null)
+            {
+                Debug.LogWarning("Không tìm thấy CinemachineInputAxisController trên Camera. Độ nhạy sẽ không thay đổi.");
+            }
         }
     }
 
@@ -66,15 +81,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             Cursor.lockState = CursorLockMode.None;
         }
 
-        float targetFOV = normalFOV;
-        
-        if (_aimAction != null && _aimAction.IsPressed())
-        {
-            targetFOV = aimFOV;
-        }
+        bool isAiming = _aimAction != null && _aimAction.IsPressed();
+
+        float targetFOV = isAiming ? aimFOV : normalFOV;
 
         var lens = thirdPersonCamera.Lens;
         lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, targetFOV, Time.deltaTime * zoomSpeed);
         thirdPersonCamera.Lens = lens;
+        
+
+        if (_inputAxisController != null)
+        {
+            float targetSensitivity = isAiming ? aimSensitivity : normalSensitivity;
+
+            foreach (var controller in _inputAxisController.Controllers)
+            {
+                controller.Input.Gain = targetSensitivity;
+            }
+        }
     }
 }
