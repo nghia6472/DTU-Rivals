@@ -195,8 +195,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [PunRPC]
     public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, PhotonMessageInfo info)
     {
-        GameObject bulletObj = Instantiate(bulletPrefab, spawnPos, Quaternion.LookRotation(direction));
+        GameObject bulletObj = BulletPool.Instance.GetBullet();
         
+        bulletObj.transform.position = spawnPos;
+        bulletObj.transform.rotation = Quaternion.LookRotation(direction);
+        
+        bulletObj.SetActive(true);
+
         Collider playerCollider = GetComponent<Collider>();
         Collider bulletCollider = bulletObj.GetComponent<Collider>();
         if (playerCollider != null && bulletCollider != null)
@@ -208,7 +213,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (bulletScript != null)
         {
             float lag = (float)(PhotonNetwork.Time - info.SentServerTime);
-            
             bulletScript.Initialize(direction, bulletSpeed, lag);
         }
     }
