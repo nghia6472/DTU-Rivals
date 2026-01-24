@@ -5,7 +5,7 @@ using System.Collections;
 public class PfBullet : MonoBehaviour
 {
     [Header("Settings")]
-    [SerializeField] private float lifeTime  = 3f;
+    [SerializeField] private float lifeTime  = 5f;
 
     private Rigidbody _rb;
 
@@ -34,9 +34,14 @@ public class PfBullet : MonoBehaviour
     {
         if (_rb == null) return;
 
-        if (lag > 0) _rb.position += direction * speed * lag;
-
+        _rb.useGravity = true; 
         _rb.isKinematic = false;
+
+        if (lag > 0)
+        {
+            _rb.position += direction * speed * lag;
+        }
+
         _rb.linearVelocity = direction * speed;
     }
 

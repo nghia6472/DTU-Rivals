@@ -21316,7 +21316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256ff95e2a57a5748b69e8615b1e742c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 2613791204830536212, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
+  playerPrefab: {fileID: 7246308952561021279, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
   spawnPointA: {fileID: 1643466568}
   spawnPointB: {fileID: 327344450}
   teamSelectionPanel: {fileID: 2133476588}
@@ -29013,79 +29013,6 @@ MonoBehaviour:
   jumpingScaleAddition: 50
   movementScaleAddition: 25
   runningScaleAddition: 15
---- !u!1001 &6448264291226317087
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2592017494460923699, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.69999695
-      objectReference: {fileID: 0}
-    - target: {fileID: 2592017494460923699, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.37999988
-      objectReference: {fileID: 0}
-    - target: {fileID: 2592017494460923699, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -1.8799992
-      objectReference: {fileID: 0}
-    - target: {fileID: 2613791204830536212, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_Name
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 83.93842
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 2.016
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 18.91
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2811444917757687351, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3372123798562653817, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
-      propertyPath: sceneViewId
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
 --- !u!224 &6458526121211020490
 RectTransform:
   m_ObjectHideFlags: 0
@@ -29379,7 +29306,6 @@ SceneRoots:
   - {fileID: 1643466568}
   - {fileID: 327344450}
   - {fileID: 1568138267}
-  - {fileID: 1563042677}
   - {fileID: 604294452}
-  - {fileID: 6448264291226317087}
   - {fileID: 1461156498}
+  - {fileID: 1563042677}

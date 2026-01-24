@@ -26,7 +26,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     [Header("Aiming Config")]
     [SerializeField] private LayerMask aimColliderLayerMask = new LayerMask();
-    [SerializeField] private Transform debugTransform;
 
     [Header("Shooting Config")]
     [SerializeField] private GameObject bulletPrefab;
@@ -66,12 +65,10 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (_playerInput != null)
         {
-            // Setup Aim Input
             _aimAction = _playerInput.actions[aimActionName];
             if (_aimAction != null && !_aimAction.enabled) 
                 _aimAction.Enable();
 
-            // Setup Shoot Input
             _shootAction = _playerInput.actions[shootActionName];
             if (_shootAction != null && !_shootAction.enabled)
                 _shootAction.Enable();
@@ -144,13 +141,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         
         if (Physics.Raycast(ray, out RaycastHit raycastHit, 999f, aimColliderLayerMask))
         {
-            if (debugTransform != null) debugTransform.position = raycastHit.point;
             return raycastHit.point;
         }
         else
         {
             Vector3 farPoint = ray.GetPoint(100f);
-            if (debugTransform != null) debugTransform.position = farPoint;
             return farPoint;
         }
     }
