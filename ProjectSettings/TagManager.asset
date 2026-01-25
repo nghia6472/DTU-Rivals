@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - Bullet
+  - Dirt
+  - Concrete
+  - Metal
   layers:
   - Default
   - TransparentFX

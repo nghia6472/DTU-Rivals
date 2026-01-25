@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5974786116840743778}
   - component: {fileID: 6739986959466765544}
   - component: {fileID: 8793127901050579565}
+  - component: {fileID: 6129569953927250128}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Bullet
@@ -150,3 +151,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifeTime: 3
+  collisionLayers:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!114 &6129569953927250128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269346893491797837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 367d007f79e32c8478f5dd381f1b6861, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bloodImpactPrefabs:
+  - {fileID: 4418440862474872, guid: cf27f857a946e294381d3383b4acb0e1, type: 3}
+  metalImpactPrefabs:
+  - {fileID: 4458509032938956, guid: 338dc859231d47b44ad7403bd36780bd, type: 3}
+  dirtImpactPrefabs:
+  - {fileID: 4522298916909980, guid: ffedeb2bb555c464c861527da3ad0654, type: 3}
+  concreteImpactPrefabs:
+  - {fileID: 4587651611338842, guid: bbb06518099091d4fb69aa2e1182894c, type: 3}
