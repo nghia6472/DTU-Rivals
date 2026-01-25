@@ -2,6 +2,7 @@
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class ProfileCreateValidator : MonoBehaviour
 {
@@ -15,6 +16,8 @@ public class ProfileCreateValidator : MonoBehaviour
     [Header("Button")]
     public GameObject continueButton;
 
+    public GameObject LoadingScene;
+
     private void Start()
     {
         continueButton.SetActive(false);
@@ -23,8 +26,38 @@ public class ProfileCreateValidator : MonoBehaviour
     public void OnClickContinue()
     {
         ProfileDataManager.SaveProfile(nameInputField.text, ProfileDataManager.AvatarIndex);
-        SceneManager.LoadScene("MainMenu");
+        StartCoroutine(LoadSceneSequence("MainMenu"));
     }
+
+
+
+    IEnumerator LoadSceneSequence(string sceneName)
+    {
+        yield return new WaitForSecondsRealtime(2f);
+
+        LoadingScene.SetActive(true);
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        operation.allowSceneActivation = false;
+
+        float minLoadTime = 2f;
+        float timer = 0f;
+        while (!operation.isDone)
+        {
+            timer += Time.unscaledDeltaTime;
+            //Debug.Log("Loading progress: " + (operation.progress * 100f) + "%");
+            if (operation.progress >= 0.9f && timer >= minLoadTime)
+            {
+                operation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
+    }
+
+
+
+
+
+
 
 
     private void Update()
