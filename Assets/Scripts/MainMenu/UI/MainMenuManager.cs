@@ -13,6 +13,9 @@ public class MainMenuManager : MonoBehaviour
     public GameObject AudioPanel;
     public GameObject ControlsPanel;
     public GameObject KeyBindingPanel;
+    public GameObject JoinPanel;
+    public GameObject UserPanel;
+
 
     [Header("Label")]
     public TextMeshProUGUI labelText;
@@ -20,6 +23,7 @@ public class MainMenuManager : MonoBehaviour
     public GameObject LabelPanelBottom;
     private GameObject currentPanel;
     public Animator animator;
+    public Animator buttonani;
 
     private void Start()
     {
@@ -36,6 +40,8 @@ public class MainMenuManager : MonoBehaviour
         AudioPanel.SetActive(false);
         ControlsPanel.SetActive(false);
         KeyBindingPanel.SetActive(false);
+        JoinPanel.SetActive(false);
+        UserPanel.SetActive(false);
     }
 
     void ShowPanel(GameObject panel, string title = "")
@@ -64,6 +70,7 @@ public class MainMenuManager : MonoBehaviour
     public void ShowMainMenu()
     {
         ShowPanel(MainMenuPanel);
+        UserPanel.SetActive(true);
     }
 
     public void OpenOptionsPanel()
@@ -110,6 +117,15 @@ public class MainMenuManager : MonoBehaviour
         }));
     }
 
+    public void OpenJoinPanel()
+    {
+        ShowPanel(JoinPanel, "");
+        LabelPanelBottom.SetActive(true);
+        UserPanel.SetActive(true);
+        buttonani.SetBool("isOpen",true);
+    }
+
+
     // ================= BACK =================
 
     public void Back()
@@ -121,11 +137,29 @@ public class MainMenuManager : MonoBehaviour
                 ShowMainMenu();
             }));
         }
+        else if(currentPanel == JoinPanel)
+        {
+            StartCoroutine(CloseJoinThen(() =>
+            {
+                ShowMainMenu();
+            }));
+        }
         else
         {
             OpenOptionsPanel();
         }
+       
     }
+
+    IEnumerator CloseJoinThen(System.Action onClosed)
+    {
+        buttonani.SetBool("isOpen", false);
+
+        yield return new WaitForSeconds(0.5f);
+
+        onClosed?.Invoke();
+    }
+
 
 
     IEnumerator CloseOptionsThen(System.Action onClosed)
