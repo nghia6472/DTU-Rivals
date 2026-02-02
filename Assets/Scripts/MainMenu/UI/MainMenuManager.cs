@@ -15,6 +15,10 @@ public class MainMenuManager : MonoBehaviour
     public GameObject KeyBindingPanel;
     public GameObject JoinPanel;
     public GameObject UserPanel;
+    public GameObject RoomCreatePanel;
+    public GameObject RoomListPanel;
+    public GameObject JoinRoomPanel;
+
 
 
     [Header("Label")]
@@ -24,6 +28,7 @@ public class MainMenuManager : MonoBehaviour
     private GameObject currentPanel;
     public Animator animator;
     public Animator buttonani;
+    public Animator roomani;
 
     private void Start()
     {
@@ -42,6 +47,9 @@ public class MainMenuManager : MonoBehaviour
         KeyBindingPanel.SetActive(false);
         JoinPanel.SetActive(false);
         UserPanel.SetActive(false);
+        RoomCreatePanel.SetActive(false);
+        RoomListPanel.SetActive(false);
+        JoinRoomPanel.SetActive(false);
     }
 
     void ShowPanel(GameObject panel, string title = "")
@@ -124,6 +132,29 @@ public class MainMenuManager : MonoBehaviour
         UserPanel.SetActive(true);
         buttonani.SetBool("isOpen",true);
     }
+
+    public void OpenCreateRoomPanel()
+    {
+        ShowPanel(RoomCreatePanel, "");
+        LabelPanelBottom.SetActive(true);
+        UserPanel.SetActive(false);
+        roomani.SetBool("Open", true);
+    }
+
+    public void OpenRoomListPanel()
+    {
+        ShowPanel(RoomListPanel, "");
+        LabelPanelBottom.SetActive(true);
+        UserPanel.SetActive(false);
+    }
+
+    public void OpenJoinRoomPanel()
+    {
+        ShowPanel(JoinRoomPanel, "");
+        LabelPanelBottom.SetActive(true);
+        UserPanel.SetActive(false);
+    }
+
 
 
     // ================= BACK =================
