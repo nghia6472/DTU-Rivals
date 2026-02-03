@@ -10,9 +10,25 @@ public class PfBullet : MonoBehaviour
     [SerializeField] private float lifeTime  = 5f;
     [SerializeField] private LayerMask collisionLayers = ~0;
 
+    [Header("Ballistics")]
+    [Tooltip("Thời gian bay thẳng trước khi bắt đầu chịu trọng lực")]
+    [SerializeField] private float flatDistance = 60f;
+
+    [Tooltip("Đồ thị độ mạnh của trọng lực theo thời gian")]
+    [SerializeField] private AnimationCurve gravityCurve = new AnimationCurve(
+        new Keyframe(0f, 0f),
+        new Keyframe(1f, 0.35f),
+        new Keyframe(3f, 1f)
+    );
+
+    [Tooltip("Độ lớn tổng thể của trọng lực")]
+    [SerializeField] private float gravityScale = 9.81f;
+
     private Rigidbody _rb;
     private BulletImpactHandler _impactHandler;
     private Vector3 _lastPosition;
+    private Vector3 _startPosition;
+    private float _timeSpawned;
 
     private void Awake()
     {
@@ -29,6 +45,8 @@ public class PfBullet : MonoBehaviour
         }
 
         _lastPosition = transform.position;
+        _startPosition = transform.position;
+        _timeSpawned = Time.time;
         
         StartCoroutine(DisableAfterTime());
     }
@@ -42,7 +60,7 @@ public class PfBullet : MonoBehaviour
     {
         if (_rb == null) return;
 
-        _rb.useGravity = true; 
+        _rb.useGravity = false; 
         _rb.isKinematic = false;
 
         if (lag > 0)
@@ -57,9 +75,24 @@ public class PfBullet : MonoBehaviour
 
     private void FixedUpdate()
     {
+        ApplyBallistics();
         CheckCollisionByRaycast();
     
         _lastPosition = transform.position;
+    }
+
+    private void ApplyBallistics()
+    {
+        float distanceTraveled = Vector3.Distance(_startPosition, transform.position);
+
+        if (distanceTraveled < flatDistance) return;
+
+        float timeAlive = Time.time - _timeSpawned;
+
+        float gravityStrength = gravityCurve.Evaluate(timeAlive);
+
+        Vector3 gravityForce = Vector3.down * gravityScale * gravityStrength;
+        _rb.AddForce(gravityForce, ForceMode.Acceleration);
     }
 
     private void CheckCollisionByRaycast()
@@ -73,7 +106,7 @@ public class PfBullet : MonoBehaviour
         {
             transform.position = hit.point;
 
-            Vector3 spawnPoint = hit.point + (hit.normal * 0.05f);
+            Vector3 spawnPoint = hit.point + (hit.normal * 0.01f);
 
             HandleImpact(hit.collider, spawnPoint, Quaternion.LookRotation(hit.normal));
         }
