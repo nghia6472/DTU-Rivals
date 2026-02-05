@@ -16,44 +16,40 @@ public class BulletImpactHandler : MonoBehaviour
         {
             case "Blood":
             case "Player":
-                SpawnEffect(bloodImpactPrefabs, hitPosition, hitRotation);
+                SpawnEffect(bloodImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
             
             case "Metal":
-                SpawnEffect(metalImpactPrefabs, hitPosition, hitRotation);
+                SpawnEffect(metalImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
 
             case "Dirt":
             case "Ground":
             case "Terrain":
-                SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation);
+                SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
 
             case "Concrete":
             case "Wall":
-                SpawnEffect(concreteImpactPrefabs, hitPosition, hitRotation);
+                SpawnEffect(concreteImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
             
             default:
-                SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation);
+                SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
         }
     }
 
-    private void SpawnEffect(Transform[] prefabs, Vector3 position, Quaternion rotation)
+    private void SpawnEffect(Transform[] prefabs, Vector3 position, Quaternion rotation, Transform parent)
     {
-        if (prefabs == null || prefabs.Length == 0)
-        {
-            return;
-        }
+        if (prefabs == null || prefabs.Length == 0) return;
 
         Transform selectedPrefab = prefabs[Random.Range(0, prefabs.Length)];
-        
-        if (selectedPrefab == null)
-        {
-             return;
-        }
+        if (selectedPrefab == null) return;
 
-        Instantiate(selectedPrefab, position, rotation);
+        var instance = Instantiate(selectedPrefab, position, rotation);
+
+        instance.SetParent(parent);
+        instance.Rotate(Vector3.forward, Random.Range(0, 360));
     }
 }

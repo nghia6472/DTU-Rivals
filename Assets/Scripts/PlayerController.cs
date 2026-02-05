@@ -187,6 +187,16 @@ public class PlayerController : MonoBehaviourPun
 
         private void UpdateCameraRotation()
         {
+            if (_playerLocomotionInput.AimPressed) 
+            {
+                _cameraRotation.x = _playerCamera.transform.rotation.eulerAngles.y;
+                _cameraRotation.y = _playerCamera.transform.rotation.eulerAngles.x;
+                if (_cameraRotation.y > 180) _cameraRotation.y -= 360;
+                
+                _playerTargetRotation.x = transform.eulerAngles.y;
+                return; 
+            }
+
             Vector2 targetInput = _playerLocomotionInput.LookInput;
 
             _currentSmoothInputVector = Vector2.SmoothDamp(
