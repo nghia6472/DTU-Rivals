@@ -17,8 +17,12 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [SerializeField] private LayerMask aimColliderLayerMask = new LayerMask();
 
     [Header("True ADS Rotation")]
-    [Tooltip("Kéo xương Spine (Spine1 hoặc Spine2) vào đây để nhìn lên xuống")]
-    [SerializeField] private Transform spineBone; 
+    [Tooltip("Kéo xương Spine1 vào đây để nhìn lên xuống")]
+    [SerializeField] private Transform spineBone;
+
+    [Header("ADS Style")]
+    [Tooltip("Điểm neo khóa tay phải lại")]
+    [SerializeField] private Transform rightHandAimTarget; 
     
     [Tooltip("Góc ngước lên/xuống tối đa")]
     [SerializeField] private float lookLimitV = 60f;
@@ -35,6 +39,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     
     private float _nextFireTime = 0f;
     private int _animIDIsShooting;
+    private float _ikWeightSmooth = 0f;
 
     private void Awake()
     {
@@ -142,7 +147,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         bool playRifleRun = isShootingInput && !isAiming;
 
-        _animator.SetBool("IsShooting", playRifleRun);
+        _animator.SetBool(_animIDIsShooting, playRifleRun);
     }
 
     private void HandleCursor()
@@ -157,6 +162,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private void HandleAimingLogic()
     {
         bool isAimingInput = _aimAction != null && _aimAction.IsPressed();
+        
         if (_scopeController != null) _scopeController.ToggleScope(isAimingInput);
         if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(isAimingInput);
     }
@@ -248,11 +254,39 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private void OnAnimatorIK(int layerIndex)
     {
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
-        if (currentWeapon == null || currentWeapon.gripLocation == null || _animator == null) return;
+        if (currentWeapon == null || _animator == null) return;
 
-        _animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 1f);
-        _animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 1f);
-        _animator.SetIKPosition(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.position);
-        _animator.SetIKRotation(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.rotation);
+        bool isAiming = _scopeController != null && _scopeController.IsAiming;
+
+        float targetIkWeight = isAiming ? 1f : 0f;
+        _ikWeightSmooth = Mathf.Lerp(_ikWeightSmooth, targetIkWeight, Time.deltaTime * 10f);
+
+        if (currentWeapon.gripLocation != null)
+        {
+            _animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, _ikWeightSmooth);
+            _animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, _ikWeightSmooth);
+
+            _animator.SetIKPosition(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.position);
+            _animator.SetIKRotation(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.rotation);
+        }
+        else
+        {
+            _animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
+            _animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f);
+        }
+
+        if (rightHandAimTarget != null)
+        {
+            _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
+            _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
+
+            _animator.SetIKPosition(AvatarIKGoal.RightHand, rightHandAimTarget.position);
+            _animator.SetIKRotation(AvatarIKGoal.RightHand, rightHandAimTarget.rotation);
+        }
+        else
+        {
+            _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+            _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
+        }
     }
 }
