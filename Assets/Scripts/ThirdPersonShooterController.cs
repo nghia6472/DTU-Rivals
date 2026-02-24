@@ -35,7 +35,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private CameraSensitivityController _sensitivityController;
     private ScopeController _scopeController;
     private InventoryController _inventoryController;
-    private Animator _animator; 
+    private Animator _animator;
+    private RecoilSystem _recoilSystem;
     
     private float _nextFireTime = 0f;
     private int _animIDIsShooting;
@@ -48,6 +49,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         _sensitivityController = GetComponent<CameraSensitivityController>();
         _scopeController = GetComponent<ScopeController>();
         _inventoryController = GetComponent<InventoryController>();
+        _recoilSystem = GetComponent<RecoilSystem>();
 
         if (_animator != null)
         {
@@ -179,30 +181,27 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
 
+        Vector2 recoilDelta = Vector2.zero;
+        if (_recoilSystem != null)
+        {
+            recoilDelta = _recoilSystem.CalculateRecoilDelta();
+        }
+
         if (isAiming)
         {
             float sensitivity = _sensitivityController != null ? _sensitivityController.GetAimSensitivity() : 0.5f;
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
-            float rotationY = mouseDelta.x * sensitivity;
+            float rotationY = (mouseDelta.x * sensitivity) + recoilDelta.x; 
             transform.Rotate(Vector3.up, rotationY);
 
-            _spineRotationX -= mouseDelta.y * sensitivity;
+            _spineRotationX -= (mouseDelta.y * sensitivity);
+            _spineRotationX += recoilDelta.y;
             _spineRotationX = Mathf.Clamp(_spineRotationX, -lookLimitV, lookLimitV);
         }
         else
         {
             _spineRotationX = Mathf.Lerp(_spineRotationX, 0f, Time.deltaTime * 10f);
-
-            Vector3 mouseWorldPosition = GetMouseWorldPosition();
-            Vector3 worldAimTarget = mouseWorldPosition;
-            worldAimTarget.y = transform.position.y;
-            Vector3 aimDirection = (worldAimTarget - transform.position).normalized;
-
-            if (aimDirection != Vector3.zero)
-            {
-                transform.forward = Vector3.Lerp(transform.forward, aimDirection, Time.deltaTime * 20f);
-            }
         }
     }
 
@@ -229,6 +228,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         Vector3 aimDirection = (targetPoint - weapon.spawnBulletPosition.position).normalized;
 
         photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed);
+
+        if (_recoilSystem != null)
+        {
+            bool isAiming = _scopeController != null && _scopeController.IsAiming;
+            
+            _recoilSystem.GenerateRecoil(isAiming);
+        }
     }
 
     [PunRPC]
@@ -287,6 +293,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         {
             _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
             _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
+        }
+
+        if (_scopeController != null && isAiming)
+        {
+            _scopeController.UpdateCameraPosition();
         }
     }
 }
