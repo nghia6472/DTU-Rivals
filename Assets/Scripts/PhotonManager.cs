@@ -53,6 +53,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [SerializeField] private int maxNameLength = 13;
     [SerializeField] private int maxRepeatingChars = 3;
 
+    [Header("Lobby UI")]
+    public TMP_Text playerNameDisplay;
+
     private Coroutine hideErrorCoroutine;
 
     #region UnityMethods
@@ -270,7 +273,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnJoinedLobby()
     {
-        ActivateMyPanel(LobbyPanel.name); 
+        Debug.Log("Đã vào Lobby. Chuyển từ Loading sang Lobby Panel.");
+        ActivateMyPanel(LobbyPanel.name);
+
+        if (playerNameDisplay != null)
+        {
+            playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
+        }
     }
 
     public override void OnCreateRoomFailed(short returnCode, string message)
