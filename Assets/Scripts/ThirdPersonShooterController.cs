@@ -75,6 +75,20 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (photonView.IsMine)
         {
             _inventoryController.Init(0);
+
+            GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
+            if (currentAmmoObj != null) 
+            {
+                currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
+            }
+
+            GameObject totalAmmoObj = GameObject.Find("TotalAmmoText");
+            if (totalAmmoObj != null) 
+            {
+                totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
+            }
+
+            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
         }
 
         if (!photonView.IsMine)
@@ -260,6 +274,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     public void UpdateAmmoUI(WeaponController weapon)
     {
+        if (weapon == null) return; 
+
         if (currentAmmoText != null) currentAmmoText.text = weapon.currentAmmo.ToString();
         if (totalAmmoText != null) totalAmmoText.text = "/ " + weapon.totalAmmo.ToString();
     }

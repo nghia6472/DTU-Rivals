@@ -33,9 +33,10 @@ public class RecoilSystem : MonoBehaviour
     {
         recoilCurve = new AnimationCurve(
             new Keyframe(0f, 1f),
-            new Keyframe(5f, 1.2f),
-            new Keyframe(15f, 2.5f),
-            new Keyframe(30f, 3f)
+            new Keyframe(3f, 2.0f),
+            new Keyframe(10f, 3.5f),
+            new Keyframe(20f, 3.2f),
+            new Keyframe(30f, 3.0f)
         );
 
         for (int i = 0; i < recoilCurve.keys.Length; i++)

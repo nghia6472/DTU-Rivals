@@ -331,7 +331,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if(PhotonNetwork.IsMasterClient)
         {
-            PhotonNetwork.LoadLevel("Game");
+            PhotonNetwork.LoadLevel("TeamSelection"); 
         }
     }
 
