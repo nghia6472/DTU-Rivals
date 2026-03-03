@@ -3,6 +3,8 @@ using Photon.Pun;
 using Unity.Cinemachine; 
 using UnityEngine.InputSystem;
 using UnityEngine.Animations;
+using System.Collections;
+using TMPro;
 
 [RequireComponent(typeof(ScopeController))]
 [RequireComponent(typeof(CameraSensitivityController))]
@@ -22,7 +24,12 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     [Header("ADS Style")]
     [Tooltip("Điểm neo khóa tay phải lại")]
-    [SerializeField] private Transform rightHandAimTarget; 
+    [SerializeField] private Transform rightHandAimTarget;
+
+    [Header("Ammo UI")]
+    public TMP_Text currentAmmoText;
+    public TMP_Text totalAmmoText;
+    private bool _isReloading = false;
     
     [Tooltip("Góc ngước lên/xuống tối đa")]
     [SerializeField] private float lookLimitV = 60f;
@@ -144,7 +151,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         bool isShootingInput = _shootAction != null && _shootAction.IsPressed();
 
         float animSpeed = 10f;
-        float targetWeight = (isAiming || isShootingInput) ? 1f : 0f;
+        float targetWeight = (isAiming || isShootingInput || _isReloading) ? 1f : 0f;
         _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
 
         bool playRifleRun = isShootingInput && !isAiming;
@@ -163,7 +170,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleAimingLogic()
     {
-        bool isAimingInput = _aimAction != null && _aimAction.IsPressed();
+        bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading;
         
         if (_scopeController != null) _scopeController.ToggleScope(isAimingInput);
         if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(isAimingInput);
@@ -208,16 +215,53 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private void HandleShooting()
     {
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
-        if (currentWeapon == null) return;
+        if (currentWeapon == null || _isReloading) return;
 
-        if (_shootAction != null && _shootAction.IsPressed())
+        if (_shootAction.IsPressed() && Time.time >= _nextFireTime)
         {
-            if (Time.time >= _nextFireTime)
+            if (currentWeapon.currentAmmo > 0) 
             {
+                currentWeapon.currentAmmo--;
                 _nextFireTime = Time.time + currentWeapon.fireRate;
                 Shoot(currentWeapon);
+                UpdateAmmoUI(currentWeapon);
+            }
+            else 
+            {
+                 // Play empty clip sound effect here
+                 // Ví dụ: AudioManager.Instance.Play("EmptyClipSound");
             }
         }
+
+        if (Keyboard.current.rKey.wasPressedThisFrame && currentWeapon.currentAmmo < currentWeapon.magSize && currentWeapon.totalAmmo > 0)
+        {
+            StartCoroutine(Reload(currentWeapon));
+        }
+    }
+
+    IEnumerator Reload(WeaponController weapon)
+    {
+        if (weapon.totalAmmo <= 0) yield break;
+
+        _isReloading = true;
+        _animator.SetTrigger("Reload");
+
+        yield return new WaitForSeconds(weapon.reloadTime);
+
+        int ammoNeeded = weapon.magSize - weapon.currentAmmo;
+        int ammoToFill = Mathf.Min(weapon.totalAmmo, ammoNeeded);
+
+        weapon.currentAmmo += ammoToFill;
+        weapon.totalAmmo -= ammoToFill;
+
+        _isReloading = false;
+        UpdateAmmoUI(weapon);
+    }
+
+    public void UpdateAmmoUI(WeaponController weapon)
+    {
+        if (currentAmmoText != null) currentAmmoText.text = weapon.currentAmmo.ToString();
+        if (totalAmmoText != null) totalAmmoText.text = "/ " + weapon.totalAmmo.ToString();
     }
 
     private void Shoot(WeaponController weapon)
@@ -264,7 +308,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
 
-        float targetIkWeight = isAiming ? 1f : 0f;
+        float targetIkWeight = (isAiming && !_isReloading) ? 1f : 0f; 
+        
         _ikWeightSmooth = Mathf.Lerp(_ikWeightSmooth, targetIkWeight, Time.deltaTime * 10f);
 
         if (currentWeapon.gripLocation != null)
