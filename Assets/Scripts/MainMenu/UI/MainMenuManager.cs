@@ -13,11 +13,12 @@ public class MainMenuManager : MonoBehaviour
     public GameObject AudioPanel;
     public GameObject ControlsPanel;
     public GameObject KeyBindingPanel;
-    public GameObject JoinPanel;
+    public GameObject Join_Create_Room_Panel;
     public GameObject UserPanel;
     public GameObject RoomCreatePanel;
-    public GameObject RoomListPanel;
+    public GameObject Room_List_LobbyPanel;
     public GameObject JoinRoomPanel;
+    public GameObject PasswordPanel;
 
 
 
@@ -45,10 +46,10 @@ public class MainMenuManager : MonoBehaviour
         AudioPanel.SetActive(false);
         ControlsPanel.SetActive(false);
         KeyBindingPanel.SetActive(false);
-        JoinPanel.SetActive(false);
+        Join_Create_Room_Panel.SetActive(false);
         UserPanel.SetActive(false);
         RoomCreatePanel.SetActive(false);
-        RoomListPanel.SetActive(false);
+        Room_List_LobbyPanel.SetActive(false);
         JoinRoomPanel.SetActive(false);
     }
 
@@ -125,9 +126,9 @@ public class MainMenuManager : MonoBehaviour
         }));
     }
 
-    public void OpenJoinPanel()
+    public void OpenJoinCreateRoomPanel()
     {
-        ShowPanel(JoinPanel, "");
+        ShowPanel(Join_Create_Room_Panel, "");
         LabelPanelBottom.SetActive(true);
         UserPanel.SetActive(true);
         buttonani.SetBool("isOpen",true);
@@ -143,43 +144,85 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenRoomListPanel()
     {
-        ShowPanel(RoomListPanel, "");
-        LabelPanelBottom.SetActive(true);
+        ShowPanel(Room_List_LobbyPanel, "");
+        LabelPanelBottom.SetActive(false );
         UserPanel.SetActive(false);
     }
 
     public void OpenJoinRoomPanel()
     {
         ShowPanel(JoinRoomPanel, "");
-        LabelPanelBottom.SetActive(true);
+        LabelPanelBottom.SetActive(false);
         UserPanel.SetActive(false);
     }
 
+    public void OpenPasswordPanel()
+    {
+        PasswordPanel.SetActive(true);
+    }
 
 
     // ================= BACK =================
 
+    public void ClosePasswordPanel()
+    {
+        PasswordPanel.SetActive(false);
+    }
+
+
+    //public void Back()
+    //{
+    //    if (currentPanel == OptionsPanel)
+    //    {
+    //        StartCoroutine(CloseOptionsThen(() =>
+    //        {
+    //            ShowMainMenu();
+    //        }));
+    //    }
+    //    else if (currentPanel == Join_Create_Room_Panel)
+    //    {
+    //        StartCoroutine(CloseJoinThen(() =>
+    //        {
+    //            ShowMainMenu();
+    //        }));
+    //    }
+    //    else
+    //    {
+    //        OpenOptionsPanel();
+    //    }
+    //}
+
+
     public void Back()
     {
-        if (currentPanel == OptionsPanel)
+        switch (currentPanel)
         {
-            StartCoroutine(CloseOptionsThen (() =>
-            {
-                ShowMainMenu();
-            }));
+            case var panel when panel == OptionsPanel:
+                StartCoroutine(CloseOptionsThen(ShowMainMenu));
+                break;
+
+            case var panel when panel == Join_Create_Room_Panel:
+                StartCoroutine(CloseJoinThen(ShowMainMenu));
+                break;
+            case var panel when panel == RoomCreatePanel:
+                StartCoroutine(CloseRoomCreatePanelThen(OpenJoinCreateRoomPanel));
+                break;
+
+            default:
+                break;
         }
-        else if(currentPanel == JoinPanel)
-        {
-            StartCoroutine(CloseJoinThen(() =>
-            {
-                ShowMainMenu();
-            }));
-        }
-        else
-        {
-            OpenOptionsPanel();
-        }
-       
+    }
+
+
+
+
+    IEnumerator CloseRoomCreatePanelThen(System.Action onClosed)
+    {
+        buttonani.SetBool("isOpen", false);
+
+        yield return new WaitForSeconds(0.5f);
+
+        onClosed?.Invoke();
     }
 
     IEnumerator CloseJoinThen(System.Action onClosed)
@@ -190,8 +233,6 @@ public class MainMenuManager : MonoBehaviour
 
         onClosed?.Invoke();
     }
-
-
 
     IEnumerator CloseOptionsThen(System.Action onClosed)
     {
