@@ -7,6 +7,12 @@ public class WeaponController : MonoBehaviour
     public float fireRate = 0.1f;
     public float bulletSpeed = 600f;
 
+    [Header("Ammo Settings")]
+    public int magSize = 30;
+    public int currentAmmo;
+    public int totalAmmo = 90;
+    public float reloadTime = 2.5f;
+
     [Header("References")]
     public GameObject bulletPrefab;
     public Transform spawnBulletPosition;
@@ -14,4 +20,9 @@ public class WeaponController : MonoBehaviour
 
     [Tooltip("Vị trí mắt camera khi ngắm")]
     public Transform sightPosition; 
+
+    private void Awake()
+    {
+        currentAmmo = magSize; 
+    }
 }

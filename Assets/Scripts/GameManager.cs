@@ -1,8 +1,5 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 using Photon.Pun;
-using Photon.Realtime;
 
 public class GameManager : MonoBehaviourPunCallbacks
 {
@@ -16,37 +13,28 @@ public class GameManager : MonoBehaviourPunCallbacks
     [Tooltip("GameObject position spawn Team B")]
     [SerializeField] Transform spawnPointB;
 
-    [Header("UI")]
-    [Tooltip("Panel Join Button")]
-    [SerializeField] GameObject teamSelectionPanel;
-
     void Start()
     {
-        if (teamSelectionPanel != null)
-        {
-            teamSelectionPanel.SetActive(true);
-        }
+        SpawnPlayer();
     }
 
-    public void OnJoinTeamA()
-    {
-        SpawnPlayer(spawnPointA.position);
-    }
-
-    public void OnJoinTeamB()
-    {
-        SpawnPlayer(spawnPointB.position);
-    }
-
-    void SpawnPlayer(Vector3 spawnPos)
+    void SpawnPlayer()
     {
         if (PhotonNetwork.IsConnectedAndReady)
         {
-            PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
-            if (teamSelectionPanel != null)
+            Vector3 targetSpawnPos = spawnPointA.position;
+
+            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
             {
-                teamSelectionPanel.SetActive(false);
+                string myTeam = (string)PhotonNetwork.LocalPlayer.CustomProperties["Team"];
+                
+                if (myTeam == "TeamA") 
+                    targetSpawnPos = spawnPointA.position;
+                else if (myTeam == "TeamB") 
+                    targetSpawnPos = spawnPointB.position;
             }
+
+            PhotonNetwork.Instantiate(playerPrefab.name, targetSpawnPos, Quaternion.identity);
         }
         else
         {

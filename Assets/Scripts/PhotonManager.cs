@@ -6,7 +6,6 @@ using Photon.Pun;
 using TMPro;
 using Photon.Realtime;
 using System.Text.RegularExpressions;
-using ExitGames.Client.Photon;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
@@ -40,8 +39,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject roomListParent;
 
     private Dictionary <string, GameObject> roomListGameobject;
-    private Dictionary <int, GameObject> playerListGameobject;
-
 
     [Header("Inside Room Panel")]
     public GameObject InsideRoomPanel;
@@ -55,6 +52,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     [SerializeField] private int maxNameLength = 13;
     [SerializeField] private int maxRepeatingChars = 3;
+
+    [Header("Lobby UI")]
+    public TMP_Text playerNameDisplay;
 
     private Coroutine hideErrorCoroutine;
 
@@ -71,12 +71,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         HideError();
     }
-
-    void Update()
-    {
-        //Debug.Log("Network state:" + PhotonNetwork.NetworkClientState);
-    }
-    
     #endregion
 
     #region UiMethods
@@ -104,18 +98,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             {
                 ShowGlobalError("Hiện tại chỉ có chế độ 2vs2!");
                 gameModeDropdown.value = 0; 
-                
                 return; 
             }
 
-            int maxPlayers = 4;
-            string gameModeName = "2vs2";
-
             RoomOptions roomOptions = new RoomOptions();
-            roomOptions.MaxPlayers = (byte)maxPlayers;
+            roomOptions.MaxPlayers = 4;
 
             ExitGames.Client.Photon.Hashtable customRoomProperties = new ExitGames.Client.Photon.Hashtable();
-            customRoomProperties.Add("gm", gameModeName);
+            customRoomProperties.Add("gm", "2vs2");
 
             if (!string.IsNullOrEmpty(password))
             {
@@ -171,11 +161,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 ShowGlobalError("Mật khẩu sai!");
             }
         }
-        else
-        {
-            ShowGlobalError("Phòng không còn tồn tại!");
-            joinPasswordPanel.SetActive(false);
-        }
     }
 
     public void OnCancelPasswordJoin()
@@ -229,10 +214,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
             hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }
-        else
-        {
-            Debug.LogWarning("Chưa gán Global Bug Panel! Lỗi là: " + message);
-        }
     }
 
     IEnumerator AutoHideError(float delay)
@@ -260,144 +241,107 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void RoomListBtnClicked()
     {
-        if (!PhotonNetwork.InLobby)
-        {
-            PhotonNetwork.JoinLobby();
-        }
         ActivateMyPanel(RoomListPanel.name);
     }
 
     public void BackFromRoomList()
     {
-        if(PhotonNetwork.InLobby)
-        {
-            PhotonNetwork.LeaveLobby();
-        }
         ActivateMyPanel(LobbyPanel.name);
     }
 
-    public void BackFromPlayerList()
+    public void OnClickLeaveRoomButton()
     {
         if(PhotonNetwork.InRoom)
         {
-            PhotonNetwork.LeaveRoom();
+            PhotonNetwork.LeaveRoom(); 
         }
-        ActivateMyPanel(LobbyPanel.name);
+        else
+        {
+            ActivateMyPanel(LobbyPanel.name);
+        }
     }
-
     #endregion
 
     #region PHOTON_CALLBACKS
-    public override void OnConnected()
-    {
-        Debug.Log("Connected to Internet!");
-    }
-
     public override void OnConnectedToMaster()
     {
-        Debug.Log(PhotonNetwork.LocalPlayer.NickName + " is connected to photon...");
-        ActivateMyPanel(LobbyPanel.name);
+        if (!PhotonNetwork.InLobby)
+        {
+            PhotonNetwork.JoinLobby();
+        }
     }
 
-    public override void OnCreatedRoom()
+    public override void OnJoinedLobby()
     {
-        Debug.Log(PhotonNetwork.CurrentRoom.Name + " Created !");
+        Debug.Log("Đã vào Lobby. Chuyển từ Loading sang Lobby Panel.");
+        ActivateMyPanel(LobbyPanel.name);
+
+        if (playerNameDisplay != null)
+        {
+            playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
+        }
     }
 
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
-        Debug.LogWarning("Tạo phòng thất bại: " + message);
         ShowGlobalError("Tên phòng đã tồn tại!");
     }
 
     public override void OnJoinedRoom()
     {
-        Debug.Log(PhotonNetwork.LocalPlayer.NickName + "Room Joined !");
         ActivateMyPanel(InsideRoomPanel.name);
-
-        if (playerListGameobject == null)
-        {
-            playerListGameobject = new Dictionary<int, GameObject>();
-        }
-
-        if(PhotonNetwork.IsMasterClient)
-        {
-            PlayButton.SetActive(true);
-        }
-        else
-        {
-            PlayButton.SetActive(false);
-        }
-
-        foreach(Player p in PhotonNetwork.PlayerList)
-        {
-            GameObject playerListItem = Instantiate(playerListItemPrefab);
-            playerListItem.transform.SetParent(playerListItemParent.transform);
-            playerListItem.transform.localScale = Vector3.one;
-
-            playerListItem.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text=p.NickName;
-            if (p.ActorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
-            {
-                playerListItem.transform.GetChild(1).gameObject.SetActive(true);
-            }
-            else
-            {
-                playerListItem.transform.GetChild(1).gameObject.SetActive(false);
-            }
-
-            playerListGameobject.Add(p.ActorNumber, playerListItem);
-
-        }
+        UpdatePlayerListUI();
     }
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
-        GameObject playerListItem = Instantiate(playerListItemPrefab);
-            playerListItem.transform.SetParent(playerListItemParent.transform);
-            playerListItem.transform.localScale = Vector3.one;
-
-            playerListItem.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text=newPlayer.NickName;
-            if (newPlayer.ActorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
-            {
-                playerListItem.transform.GetChild(1).gameObject.SetActive(true);
-            }
-            else
-            {
-                playerListItem.transform.GetChild(1).gameObject.SetActive(false);
-            }
-
-            playerListGameobject.Add(newPlayer.ActorNumber, playerListItem);
+        // Thông báo khi có người tham gia
+        ShowGlobalError($"{newPlayer.NickName} đã vào phòng!");
+        UpdatePlayerListUI();
     }
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
-        Destroy(playerListGameobject[otherPlayer.ActorNumber]);
-        playerListGameobject.Remove(otherPlayer.ActorNumber);
+        // Thông báo khi có người thoát
+        ShowGlobalError($"{otherPlayer.NickName} đã rời phòng!");
+        UpdatePlayerListUI();
+    }
 
-        if(PhotonNetwork.IsMasterClient)
+    private void UpdatePlayerListUI()
+    {
+        for (int i = playerListItemParent.transform.childCount - 1; i >= 0; i--)
         {
-            PlayButton.SetActive(true);
+            Destroy(playerListItemParent.transform.GetChild(i).gameObject);
         }
-        else
+
+        foreach (Player p in PhotonNetwork.PlayerList)
         {
-            PlayButton.SetActive(false);
+            GameObject playerListItem = Instantiate(playerListItemPrefab, playerListItemParent.transform);
+            playerListItem.transform.localScale = Vector3.one;
+            
+            playerListItem.name = p.ActorNumber.ToString();
+            playerListItem.transform.GetChild(0).GetComponent<TMP_Text>().text = p.NickName;
+            playerListItem.transform.GetChild(1).gameObject.SetActive(p.IsLocal);
         }
+
+        if (PlayButton != null) PlayButton.SetActive(PhotonNetwork.IsMasterClient);
     }
 
     public void OnClickPlayButton()
     {
         if(PhotonNetwork.IsMasterClient)
         {
-            PhotonNetwork.LoadLevel("Game");
+            PhotonNetwork.LoadLevel("TeamSelection"); 
         }
     }
 
     public override void OnLeftRoom()
     {
-        ActivateMyPanel(LobbyPanel.name);
-        foreach (GameObject obj in playerListGameobject.Values)
+        ActivateMyPanel(LoadingPanel.name); 
+        
+        for (int i = playerListItemParent.transform.childCount - 1; i >= 0; i--)
         {
-            Destroy(obj);
+            Destroy(playerListItemParent.transform.GetChild(i).gameObject);
         }
     }
 
@@ -425,17 +369,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             roomListItemObject.transform.localScale = Vector3.one;
             roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text = roomItem.Name;
 
-            string modeDisplay = "Unknown";
-            if (roomItem.CustomProperties.ContainsKey("gm"))
-            {
-                modeDisplay = (string)roomItem.CustomProperties["gm"];
-            }
-            else 
-            {
-                if (roomItem.MaxPlayers == 4) modeDisplay = "2vs2";
-                else if (roomItem.MaxPlayers == 6) modeDisplay = "3vs3";
-                else if (roomItem.MaxPlayers == 10) modeDisplay = "5vs5";
-            }
+            string modeDisplay = (roomItem.CustomProperties.ContainsKey("gm")) ? (string)roomItem.CustomProperties["gm"] : "Unknown";
             
             roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = modeDisplay;
             roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>().onClick.AddListener(() => OnRoomItemClick(roomItem.Name));
@@ -448,30 +382,21 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         ClearRoomList();
         roomListData.Clear();
     }
-
     #endregion
 
     #region Public_Methods
-
     public void RoomJoinFromList(string roomName)
     {
-        if(PhotonNetwork.InLobby)
-        {
-            PhotonNetwork.LeaveLobby();
-        }
         PhotonNetwork.JoinRoom(roomName);
     }
 
     public void ClearRoomList()
     {
-        if(roomListGameobject.Count > 0)
+        foreach(var v in roomListGameobject.Values)
         {
-            foreach(var v in roomListGameobject.Values)
-            {
-                Destroy(v);
-            }
-            roomListGameobject.Clear();
+            Destroy(v);
         }
+        roomListGameobject.Clear();
     }
 
     public void ActivateMyPanel(string panelName)
@@ -484,9 +409,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
 
         if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
-
         HideError();
     }
     #endregion
-
 }
