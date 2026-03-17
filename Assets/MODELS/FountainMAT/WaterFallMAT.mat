@@ -51,18 +51,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BottomStrength: 100
+    - _BottomBrightness: 17.61
+    - _BottomStrength: 52.2
+    - _Erosion: 0
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _RipplesAmount: 1.5
+    - _RipplesAmount: 0.4
     - _VectorOffsetAmount: 0.0015
-    - _VoronoiScale: 18
-    - _VoronoiSpeed: 5
+    - _VoronoiScale: 1.3
+    - _VoronoiSpeed: 3
     m_Colors:
     - _RipplesAmount: {r: 2, g: 0, b: 0, a: 0}
-    - _RipplesColor: {r: 0, g: 1.9050832, b: 2.670157, a: 1}
-    - _RipplesSpeed: {r: 0, g: 0.4, b: 0, a: 0}
+    - _RipplesColor: {r: 0.012014951, g: 0.15502833, b: 0.509434, a: 1}
+    - _RipplesSpeed: {r: 0, g: 0, b: 0, a: 0}
     - _VoroinoiScale: {r: 10, g: 0, b: 0, a: 0}
     - _VoroinoiSpeed: {r: 12, g: 0, b: 0, a: 0}
+    - _VoronoiSpeedVector2: {r: 0.06, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
