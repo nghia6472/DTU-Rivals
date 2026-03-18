@@ -7,7 +7,7 @@ public class BulletPool : MonoBehaviour
 
     [Header("Pool Settings")]
     [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private int poolSize = 20;
+    [SerializeField] private int poolSize = 10;
 
     private List<GameObject> _pooledBullets;
 

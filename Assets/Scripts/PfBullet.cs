@@ -14,6 +14,9 @@ public class PfBullet : MonoBehaviour
     [Tooltip("Thời gian bay thẳng trước khi bắt đầu chịu trọng lực")]
     [SerializeField] private float flatDistance = 60f;
 
+    [Header("Damage")]
+    public float baseDamage = 20f;
+
     [Tooltip("Đồ thị độ mạnh của trọng lực theo thời gian")]
     [SerializeField] private AnimationCurve gravityCurve = new AnimationCurve(
         new Keyframe(0f, 0f),
@@ -69,7 +72,6 @@ public class PfBullet : MonoBehaviour
         }
         
         _lastPosition = transform.position;
-
         _rb.linearVelocity = direction * speed;
     }
 
@@ -88,10 +90,9 @@ public class PfBullet : MonoBehaviour
         if (distanceTraveled < flatDistance) return;
 
         float timeAlive = Time.time - _timeSpawned;
-
         float gravityStrength = gravityCurve.Evaluate(timeAlive);
-
         Vector3 gravityForce = Vector3.down * gravityScale * gravityStrength;
+        
         _rb.AddForce(gravityForce, ForceMode.Acceleration);
     }
 
@@ -105,17 +106,29 @@ public class PfBullet : MonoBehaviour
         if (Physics.Raycast(_lastPosition, direction.normalized, out RaycastHit hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
         {
             transform.position = hit.point;
-
             Vector3 spawnPoint = hit.point + (hit.normal * 0.01f);
 
             HandleImpact(hit.collider, spawnPoint, Quaternion.LookRotation(hit.normal));
         }
     }
 
+
     private void HandleImpact(Collider other, Vector3 hitPos, Quaternion hitRot)
     {
-        if (_impactHandler == null) _impactHandler = GetComponent<BulletImpactHandler>();
+        Debug.Log("Viên đạn vừa đập vào: " + other.gameObject.name + " | Có Layer là: " + LayerMask.LayerToName(other.gameObject.layer));
 
+        Hitbox hitPart = other.GetComponent<Hitbox>();
+        if (hitPart != null)
+        {
+            Debug.Log("Đã tìm thấy Hitbox! Đang truyền sát thương...");
+            hitPart.OnHit(baseDamage);
+        }
+        else 
+        {
+            Debug.LogWarning("Vật thể này KHÔNG CÓ script Hitbox!");
+        }
+
+        if (_impactHandler == null) _impactHandler = GetComponent<BulletImpactHandler>();
         if (_impactHandler != null)
         {
             _impactHandler.ProcessImpact(other, hitPos, hitRot);
@@ -124,10 +137,16 @@ public class PfBullet : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+        Vector3 hitPoint = collision.contacts[0].point;
+        Quaternion hitRotation = Quaternion.LookRotation(collision.contacts[0].normal);
+        HandleImpact(collision.collider, hitPoint, hitRotation);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.isTrigger) return;
-
         if (((1 << other.gameObject.layer) & collisionLayers) == 0) return;
 
         HandleImpact(other, transform.position, Quaternion.LookRotation(-transform.forward));

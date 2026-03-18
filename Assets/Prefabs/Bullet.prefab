@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6739986959466765544}
   - component: {fileID: 8793127901050579565}
   - component: {fileID: 6129569953927250128}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Bullet
   m_TagString: Bullet
   m_Icon: {fileID: 0}
@@ -153,8 +153,9 @@ MonoBehaviour:
   lifeTime: 5
   collisionLayers:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 513
   flatDistance: 60
+  baseDamage: 20
   gravityCurve:
     serializedVersion: 2
     m_Curve:

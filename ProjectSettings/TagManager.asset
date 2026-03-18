@@ -12,14 +12,14 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - PlayerMovement
   - Water
   - UI
   - Player
   - PlayerKCC
   - FirstPersonView
-  - 
-  - 
+  - Hitbox
+  - Bullet
   - 
   - 
   - 
