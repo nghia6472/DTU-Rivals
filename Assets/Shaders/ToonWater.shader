@@ -3,10 +3,10 @@
     Properties
     {
 		// What color the water will sample when the surface below is shallow.
-		_DepthGradientShallow("Depth Gradient Shallow", Color) = (0.325, 0.807, 0.971, 0.725)
+		[HDR]_DepthGradientShallow("Depth Gradient Shallow", Color) = (0.325, 0.807, 0.971, 0.725)
 
 		// What color the water will sample when the surface below is at its deepest.
-		_DepthGradientDeep("Depth Gradient Deep", Color) = (0.086, 0.407, 1, 0.749)
+		[HDR]_DepthGradientDeep("Depth Gradient Deep", Color) = (0.086, 0.407, 1, 0.749)
 
 		// Maximum distance the surface below the water will affect the color gradient.
 		_DepthMaxDistance("Depth Maximum Distance", Float) = 1
