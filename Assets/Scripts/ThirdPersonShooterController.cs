@@ -243,7 +243,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             else 
             {
                  // Play empty clip sound effect here
-                 // Ví dụ: AudioManager.Instance.Play("EmptyClipSound");
+                 // VD: AudioManager.Instance.Play("EmptyClipSound");
             }
         }
 

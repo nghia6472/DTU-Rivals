@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Lobby.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/TeamSelection.unity
-    guid: 883a05edc148f9a4193721f0d908d1c8
-  - enabled: 1
     path: Assets/Scenes/Game.unity
     guid: a4cf7aaf0aeafe84c98a50e043376481
   m_configObjects:
