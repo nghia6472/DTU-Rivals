@@ -9,8 +9,6 @@ public class Hitbox : MonoBehaviour
     public void OnHit(float rawDamage)
     {
         float finalDamage = rawDamage * _damageMultiplier;
-        Debug.Log($"Hitbox {gameObject.name} bị trúng! Nhận {finalDamage} sát thương.");
-
         _healthScript.TakeDamage(finalDamage);
     }
 }

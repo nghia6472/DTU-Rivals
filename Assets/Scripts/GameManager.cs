@@ -2,69 +2,141 @@ using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
 using TMPro;
+using System.Collections;
+using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class GameManager : MonoBehaviourPunCallbacks
 {
-    [Header("Player Prefab")]
+    [Header("Player Prefab & Spawns")]
     [SerializeField] GameObject playerPrefab;
-
-    [Header("Spawn Points")]
     [SerializeField] Transform spawnPointA;
     [SerializeField] Transform spawnPointB;
-
-    [Header("UI & Camera")]
+    [SerializeField] GameObject sceneCamera;
     [SerializeField] GameObject teamSelectionPanel;
-    [SerializeField] GameObject sceneCamera; 
 
-    [Header("Game Over UI")]
-    [Tooltip("Kéo GameOverPanel vào đây")]
-    [SerializeField] GameObject gameOverPanel;
-    [Tooltip("Kéo cái Text bên trong GameOverPanel vào đây")]
-    [SerializeField] TMP_Text gameOverText;
+    [Header("Match Settings")]
+    public int roundsToWin = 2;
+    public float roundDuration = 120f;
+    public float delayBetweenRounds = 5f; 
+
+    [Header("Match UI")]
+    public TMP_Text timerText;
+    public TMP_Text teamAScoreText;
+    public TMP_Text teamBScoreText;
+
+    [Header("Round & Game Over UI")]
+    public GameObject roundAnnouncementPanel;
+    public TMP_Text roundAnnouncementText;
+    public GameObject gameOverPanel;
+    public TMP_Text gameOverText;
+
+    private int scoreTeamA = 0;
+    private int scoreTeamB = 0;
+    private bool isPlaying = false;
+    private string myTeam = "";
+    private GameObject myPlayerInstance;
 
     void Start()
     {
         teamSelectionPanel.SetActive(true);
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
     }
 
-    public void OnJoinTeamA() => SpawnWithTeam("TeamA", spawnPointA.position);
-    public void OnJoinTeamB() => SpawnWithTeam("TeamB", spawnPointB.position);
+    private void Update()
+    {
+        if (isPlaying && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("RoundStartTime"))
+        {
+            double startTime = (double)PhotonNetwork.CurrentRoom.CustomProperties["RoundStartTime"];
+            double timePassed = PhotonNetwork.Time - startTime;
+            float timeRemaining = roundDuration - (float)timePassed;
 
-    private void SpawnWithTeam(string teamName, Vector3 spawnPos)
+            if (timeRemaining < 0) timeRemaining = 0;
+
+            if (timerText != null)
+            {
+                int minutes = Mathf.FloorToInt(timeRemaining / 60f);
+                int seconds = Mathf.FloorToInt(timeRemaining % 60f);
+                timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+            }
+
+            if (timeRemaining <= 0 && PhotonNetwork.IsMasterClient)
+            {
+                photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
+            }
+        }
+    }
+
+    public void OnJoinTeamA() => JoinTeam("TeamA");
+    public void OnJoinTeamB() => JoinTeam("TeamB");
+
+    private void JoinTeam(string teamName)
+    {
+        myTeam = teamName;
+        teamSelectionPanel.SetActive(false);
+
+        SpawnMyPlayer();
+
+        if (PhotonNetwork.IsMasterClient && !isPlaying)
+        {
+            SetRoundStartTime();
+            photonView.RPC("RPC_StartRound", RpcTarget.All);
+        }
+    }
+
+    private void SpawnMyPlayer()
     {
         Hashtable hash = new Hashtable();
-        hash.Add("Team", teamName);
+        hash.Add("Team", myTeam);
         hash.Add("IsDead", false);
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-        teamSelectionPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(false);
 
-        PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
+        if (myPlayerInstance != null)
+        {
+            PhotonNetwork.Destroy(myPlayerInstance);
+        }
+
+        Vector3 spawnPos = (myTeam == "TeamA") ? spawnPointA.position : spawnPointB.position;
+        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
     }
+
+    private void SetRoundStartTime()
+    {
+        Hashtable roomProps = new Hashtable();
+        roomProps.Add("RoundStartTime", PhotonNetwork.Time);
+        PhotonNetwork.CurrentRoom.SetCustomProperties(roomProps);
+    }
+
 
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, Hashtable changedProps)
     {
+        if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
+
         if (changedProps.ContainsKey("IsDead"))
         {
-            CheckWinCondition();
+            bool isDead = (bool)changedProps["IsDead"];
+
+            if (isDead == true)
+            {
+                CheckRoundWinCondition();
+            }
         }
     }
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
-        CheckWinCondition();
+        if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
+        CheckRoundWinCondition();
     }
 
-    private void CheckWinCondition()
+    private void CheckRoundWinCondition()
     {
-        int teamA_Alive = 0;
-        int teamA_Total = 0;
-        int teamB_Alive = 0;
-        int teamB_Total = 0;
+        int teamA_Alive = 0, teamA_Total = 0;
+        int teamB_Alive = 0, teamB_Total = 0;
 
         foreach (Player p in PhotonNetwork.PlayerList)
         {
@@ -73,43 +145,82 @@ public class GameManager : MonoBehaviourPunCallbacks
                 string team = (string)p.CustomProperties["Team"];
                 bool isDead = p.CustomProperties.ContainsKey("IsDead") && (bool)p.CustomProperties["IsDead"];
 
-                if (team == "TeamA")
-                {
-                    teamA_Total++;
-                    if (!isDead) teamA_Alive++;
-                }
-                else if (team == "TeamB")
-                {
-                    teamB_Total++;
-                    if (!isDead) teamB_Alive++;
-                }
+                if (team == "TeamA") { teamA_Total++; if (!isDead) teamA_Alive++; }
+                else if (team == "TeamB") { teamB_Total++; if (!isDead) teamB_Alive++; }
             }
         }
 
         if (teamA_Total > 0 && teamB_Total > 0)
         {
-            if (teamA_Alive == 0)
-            {
-                ShowGameOver("TeamB");
-            }
-            else if (teamB_Alive == 0)
-            {
-                ShowGameOver("TeamA");
-            }
+            if (teamA_Alive == 0) photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
+            else if (teamB_Alive == 0) photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamA");
+        }
+    }
+
+    [PunRPC]
+    private void RPC_StartRound()
+    {
+        isPlaying = true;
+        if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
+    }
+
+    [PunRPC]
+    private void RPC_EndRound(string winnerTeam)
+    {
+        if (!isPlaying) return;
+        isPlaying = false;
+
+        if (winnerTeam == "TeamA") scoreTeamA++;
+        else if (winnerTeam == "TeamB") scoreTeamB++;
+
+        if (teamAScoreText != null) teamAScoreText.text = scoreTeamA.ToString();
+        if (teamBScoreText != null) teamBScoreText.text = scoreTeamB.ToString();
+
+        if (roundAnnouncementPanel != null)
+        {
+            roundAnnouncementPanel.SetActive(true);
+            if (winnerTeam == "TimeOut") roundAnnouncementText.text = "OVER TIME";
+            else roundAnnouncementText.text = winnerTeam + "VICTORY";
+        }
+
+        if (scoreTeamA >= roundsToWin)
+        {
+            ShowGameOver("TeamA");
+        }
+        else if (scoreTeamB >= roundsToWin)
+        {
+            ShowGameOver("TeamB");
+        }
+        else
+        {
+            StartCoroutine(NextRoundRoutine());
+        }
+    }
+
+    private IEnumerator NextRoundRoutine()
+    {
+        yield return new WaitForSeconds(delayBetweenRounds);
+
+        if (!string.IsNullOrEmpty(myTeam))
+        {
+            SpawnMyPlayer(); 
+        }
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            SetRoundStartTime();
+            photonView.RPC("RPC_StartRound", RpcTarget.All);
         }
     }
 
     private void ShowGameOver(string winningTeam)
     {
+        if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
-
-        string myTeam = "";
-        if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
-        {
-            myTeam = (string)PhotonNetwork.LocalPlayer.CustomProperties["Team"];
-        }
-       
         if (sceneCamera != null) sceneCamera.SetActive(true);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         if (myTeam == winningTeam)
         {
@@ -121,5 +232,48 @@ public class GameManager : MonoBehaviourPunCallbacks
             gameOverText.text = "DEFEAT!";
             gameOverText.color = Color.red;
         }
+    }
+
+
+    public void ReturnToInsideRoom()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+        hash.Add("Team", "");
+        hash.Add("IsDead", false);
+        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            PhotonNetwork.LoadLevel("Lobby"); 
+        }
+        else
+        {
+            if (gameOverText != null)
+            {
+                gameOverText.text = "Đang chờ Chủ phòng đưa về sảnh...";
+                gameOverText.color = Color.yellow;
+            }
+        }
+    }
+
+    public void LeaveRoomAndQuit()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+        hash.Add("Team", "");
+        hash.Add("IsDead", false);
+        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
+        PhotonNetwork.LeaveRoom();
+    }
+
+    public override void OnLeftRoom()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby");
     }
 }

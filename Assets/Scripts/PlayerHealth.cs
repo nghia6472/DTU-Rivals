@@ -1,6 +1,7 @@
 using UnityEngine;
 using Photon.Pun;
 using UnityEngine.UI;
+using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
 {
@@ -8,7 +9,12 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
     public float maxHealth = 100f;
     public float currentHealth;
 
-    private Image _healthBarFill; 
+    [Header("UI (Filled Image)")]
+    private Image _healthBarFill;
+
+    [Header("Death Effects")]
+    [Tooltip("Drag Player Object")]
+    [SerializeField] GameObject playerModel;
 
     private void Start()
     {
@@ -22,32 +28,31 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
                 _healthBarFill = uiObject.GetComponent<Image>();
                 UpdateHealthUI();
             }
-            else
-            {
-                Debug.LogWarning("Không tìm thấy object tên là 'HealthBarFill' trên màn hình!");
-            }
         }
     }
 
     public void TakeDamage(float damage)
     {
-        if (!photonView.IsMine) return;
-
-        photonView.RPC("TakeDamageRPC", RpcTarget.AllBuffered, damage);
+        photonView.RPC("RPC_MasterCalculateDamage", RpcTarget.MasterClient, damage);
     }
 
     [PunRPC]
-    private void TakeDamageRPC(float damage)
+    private void RPC_MasterCalculateDamage(float damage)
     {
+        if (!PhotonNetwork.IsMasterClient || currentHealth <= 0) return;
+
         currentHealth -= damage;
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
 
-        Debug.Log($"Nhân vật {gameObject.name} của {photonView.Owner.NickName} còn {currentHealth} máu.");
+        photonView.RPC("RPC_SyncHealth", RpcTarget.All, currentHealth);
+    }
 
-        if (photonView.IsMine)
-        {
-            UpdateHealthUI();
-        }
+    [PunRPC]
+    private void RPC_SyncHealth(float newHealth)
+    {
+        currentHealth = newHealth;
+        
+        if (photonView.IsMine) UpdateHealthUI();
 
         if (currentHealth <= 0)
         {
@@ -65,27 +70,31 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
 
     private void Die()
     {
+        if (playerModel != null) playerModel.SetActive(false);
+
+        MonoBehaviour[] scripts = GetComponents<MonoBehaviour>();
+        foreach (MonoBehaviour script in scripts)
+        {
+            if (script != this && script is not PhotonView && script is not PhotonTransformView)
+            {
+                script.enabled = false;
+            }
+        }
+        
+        foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        if (GetComponent<Rigidbody>()) GetComponent<Rigidbody>().isKinematic = true;
+
         if (photonView.IsMine)
         {
-            Debug.Log("Tôi đã chết!");
-
-            ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+            Hashtable hash = new Hashtable();
             hash.Add("IsDead", true);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
-
-            PhotonNetwork.Destroy(gameObject);
         }
     }
 
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-        if (stream.IsWriting)
-        {
-            stream.SendNext(currentHealth);
-        }
-        else
-        {
-            currentHealth = (float)stream.ReceiveNext();
-        }
+        if (stream.IsWriting) stream.SendNext(currentHealth);
+        else currentHealth = (float)stream.ReceiveNext();
     }
 }

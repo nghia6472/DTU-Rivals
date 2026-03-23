@@ -43,6 +43,10 @@ MonoBehaviour:
   - RPC_MasterLeftRoom
   - TakeDamageRPC
   - RPC_FireBullet
+  - RPC_EndRound
+  - RPC_StartRound
+  - RPC_MasterCalculateDamage
+  - RPC_SyncHealth
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

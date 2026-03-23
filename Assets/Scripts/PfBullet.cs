@@ -112,20 +112,12 @@ public class PfBullet : MonoBehaviour
         }
     }
 
-
     private void HandleImpact(Collider other, Vector3 hitPos, Quaternion hitRot)
     {
-        Debug.Log("Viên đạn vừa đập vào: " + other.gameObject.name + " | Có Layer là: " + LayerMask.LayerToName(other.gameObject.layer));
-
         Hitbox hitPart = other.GetComponent<Hitbox>();
         if (hitPart != null)
         {
-            Debug.Log("Đã tìm thấy Hitbox! Đang truyền sát thương...");
             hitPart.OnHit(baseDamage);
-        }
-        else 
-        {
-            Debug.LogWarning("Vật thể này KHÔNG CÓ script Hitbox!");
         }
 
         if (_impactHandler == null) _impactHandler = GetComponent<BulletImpactHandler>();

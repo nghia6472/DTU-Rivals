@@ -70,6 +70,25 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
 
         HideError();
+
+        if (PhotonNetwork.InRoom)
+        {
+            ActivateMyPanel(InsideRoomPanel.name);
+            UpdatePlayerListUI();
+        }
+        else if (PhotonNetwork.IsConnectedAndReady)
+        {
+            ActivateMyPanel(LobbyPanel.name);
+            
+            if (playerNameDisplay != null)
+            {
+                playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
+            }
+        }
+        else
+        {
+            ActivateMyPanel(LoginPanel.name);
+        }
     }
     #endregion
 
@@ -273,12 +292,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnJoinedLobby()
     {
-        Debug.Log("Đã vào Lobby. Chuyển từ Loading sang Lobby Panel.");
-        ActivateMyPanel(LobbyPanel.name);
-
-        if (playerNameDisplay != null)
+        if (!PhotonNetwork.InRoom)
         {
-            playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
+            ActivateMyPanel(LobbyPanel.name);
+
+            if (playerNameDisplay != null)
+            {
+                playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
+            }
         }
     }
 
