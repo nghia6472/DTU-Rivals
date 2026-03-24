@@ -25,7 +25,6 @@ public class PlayerShooting : MonoBehaviourPun
             }
             else
             {
-                Debug.Log("Hết đạn! Hãy gọi hàm Reload ở đây.");
             }
         }
     }

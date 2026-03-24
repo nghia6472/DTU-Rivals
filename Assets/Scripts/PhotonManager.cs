@@ -108,6 +108,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickRoomCreate()
     {
+        if (!PhotonNetwork.IsConnectedAndReady)
+        {
+            ShowGlobalError("Chưa kết nối ổn định với máy chủ! Vui lòng chờ giây lát...");
+            return;
+        }
+
         string roomName = roomNameText.text;
         string password = passwordInput.text;
 
@@ -316,14 +322,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
-        // Thông báo khi có người tham gia
         ShowGlobalError($"{newPlayer.NickName} đã vào phòng!");
         UpdatePlayerListUI();
     }
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
-        // Thông báo khi có người thoát
         ShowGlobalError($"{otherPlayer.NickName} đã rời phòng!");
         UpdatePlayerListUI();
     }
@@ -402,6 +406,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         ClearRoomList();
         roomListData.Clear();
+    }
+
+    public override void OnDisconnected(DisconnectCause cause)
+    {
+        Debug.Log("Bị ngắt kết nối khỏi máy chủ Photon. Lý do: " + cause.ToString());
+        ShowGlobalError("Mất kết nối mạng! Vui lòng đăng nhập lại.");
+        
+        ActivateMyPanel(LoginPanel.name);
     }
     #endregion
 
