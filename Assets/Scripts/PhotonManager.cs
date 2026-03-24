@@ -45,6 +45,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject playerListItemPrefab;
     public GameObject playerListItemParent;
     public GameObject PlayButton;
+    
+    [Header("Player Avatars")]
+    public Sprite[] avatars;
 
     [Header("Validation Settings")]
     [SerializeField] private int minPlayerNameLength = 5;
@@ -101,6 +104,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             HideError();
             PhotonNetwork.LocalPlayer.NickName = name;
+
+            int savedAvatarID = PlayerPrefs.GetInt("PlayerAvatarIndex", 0);
+            ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+            hash.Add("AvatarID", savedAvatarID);
+            PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
             PhotonNetwork.ConnectUsingSettings();
             ActivateMyPanel(LoadingPanel.name);
         }
@@ -190,7 +199,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnCancelPasswordJoin()
     {
-        joinPasswordPanel.SetActive(false);
+        if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
     }
 
     private bool ValidateInput(string text, string fieldName, int minLength)
@@ -332,11 +341,25 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         UpdatePlayerListUI();
     }
 
+    public override void OnPlayerPropertiesUpdate(Player targetPlayer, ExitGames.Client.Photon.Hashtable changedProps)
+    {
+        if (changedProps.ContainsKey("AvatarID") && PhotonNetwork.InRoom)
+        {
+            UpdatePlayerListUI();
+        }
+    }
+
     private void UpdatePlayerListUI()
     {
+        if (playerListItemParent == null) return; 
+
         for (int i = playerListItemParent.transform.childCount - 1; i >= 0; i--)
         {
-            Destroy(playerListItemParent.transform.GetChild(i).gameObject);
+            Transform child = playerListItemParent.transform.GetChild(i);
+            if (child != null && child.gameObject != null)
+            {
+                Destroy(child.gameObject);
+            }
         }
 
         foreach (Player p in PhotonNetwork.PlayerList)
@@ -345,8 +368,22 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             playerListItem.transform.localScale = Vector3.one;
             
             playerListItem.name = p.ActorNumber.ToString();
+            
             playerListItem.transform.GetChild(0).GetComponent<TMP_Text>().text = p.NickName;
             playerListItem.transform.GetChild(1).gameObject.SetActive(p.IsLocal);
+
+            if (p.CustomProperties.ContainsKey("AvatarID") && avatars != null && avatars.Length > 0)
+            {
+                int avatarID = (int)p.CustomProperties["AvatarID"];
+                if (avatarID >= 0 && avatarID < avatars.Length)
+                {
+                    Image avatarImage = playerListItem.transform.GetChild(2).GetComponent<Image>();
+                    if (avatarImage != null)
+                    {
+                        avatarImage.sprite = avatars[avatarID];
+                    }
+                }
+            }
         }
 
         if (PlayButton != null) PlayButton.SetActive(PhotonNetwork.IsMasterClient);
@@ -364,9 +401,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         ActivateMyPanel(LoadingPanel.name); 
         
-        for (int i = playerListItemParent.transform.childCount - 1; i >= 0; i--)
+        if (playerListItemParent != null)
         {
-            Destroy(playerListItemParent.transform.GetChild(i).gameObject);
+            for (int i = playerListItemParent.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = playerListItemParent.transform.GetChild(i);
+                if (child != null && child.gameObject != null)
+                {
+                    Destroy(child.gameObject);
+                }
+            }
         }
     }
 
@@ -389,6 +433,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         foreach(RoomInfo roomItem in roomListData.Values)
         {
+            if (roomListParent == null) break; 
+
             GameObject roomListItemObject = Instantiate(roomListPrefabs);
             roomListItemObject.transform.SetParent(roomListParent.transform);
             roomListItemObject.transform.localScale = Vector3.one;
@@ -410,9 +456,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnDisconnected(DisconnectCause cause)
     {
-        Debug.Log("Bị ngắt kết nối khỏi máy chủ Photon. Lý do: " + cause.ToString());
+        Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
         ShowGlobalError("Mất kết nối mạng! Vui lòng đăng nhập lại.");
-        
         ActivateMyPanel(LoginPanel.name);
     }
     #endregion
@@ -427,19 +472,19 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         foreach(var v in roomListGameobject.Values)
         {
-            Destroy(v);
+            if (v != null) Destroy(v); 
         }
         roomListGameobject.Clear();
     }
 
     public void ActivateMyPanel(string panelName)
     {
-        LobbyPanel.SetActive(panelName.Equals(LobbyPanel.name));
-        LoginPanel.SetActive(panelName.Equals(LoginPanel.name));
-        CreateRoomPanel.SetActive(panelName.Equals(CreateRoomPanel.name));
-        LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
-        RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
-        InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
+        if (LobbyPanel != null) LobbyPanel.SetActive(panelName.Equals(LobbyPanel.name));
+        if (LoginPanel != null) LoginPanel.SetActive(panelName.Equals(LoginPanel.name));
+        if (CreateRoomPanel != null) CreateRoomPanel.SetActive(panelName.Equals(CreateRoomPanel.name));
+        if (LoadingPanel != null) LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
+        if (RoomListPanel != null) RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
+        if (InsideRoomPanel != null) InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
 
         if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
         HideError();
