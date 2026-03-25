@@ -97,7 +97,10 @@ public class PlayerController : MonoBehaviourPun
         {
              _lastMovementState = _playerState.CurrentPlayerMovementState;
              bool canRun = CanRun();
-             bool isMovementInput = _playerLocomotionInput.MovementInput != Vector2.zero;            
+             
+             Vector2 input = GameManager.isMatchStarted ? _playerLocomotionInput.MovementInput : Vector2.zero;
+             
+             bool isMovementInput = input != Vector2.zero;            
              bool isMovingLaterally = IsMovingLaterally();                                                
              bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally;          
              bool isWalking = isMovingLaterally && (!canRun || _playerLocomotionInput.WalkToggledOn); 
@@ -106,6 +109,11 @@ public class PlayerController : MonoBehaviourPun
              PlayerMovementState lateralState = isWalking ? PlayerMovementState.Walking :
                                                 isSprinting ? PlayerMovementState.Sprinting :
                                                 isMovingLaterally || isMovementInput ? PlayerMovementState.Running : PlayerMovementState.Idling;
+
+             if (!GameManager.isMatchStarted) 
+             {
+                 lateralState = PlayerMovementState.Idling;
+             }
 
              _playerState.SetPlayerMovementState(lateralState);
 
@@ -132,7 +140,8 @@ public class PlayerController : MonoBehaviourPun
             bool isGrounded = _playerState.InGroundedState();
             _verticalVelocity -= gravity * Time.deltaTime;
             if (isGrounded && _verticalVelocity < 0) _verticalVelocity = -_antiBump;
-            if (_playerLocomotionInput.JumpPressed && isGrounded)
+
+            if (_playerLocomotionInput.JumpPressed && isGrounded && GameManager.isMatchStarted)
             {
                 _verticalVelocity += Mathf.Sqrt(jumpSpeed * 3 * gravity);
                 _jumpedLastFrame = true;
@@ -152,7 +161,15 @@ public class PlayerController : MonoBehaviourPun
 
             Vector3 cameraForwardXZ = new Vector3(_playerCamera.transform.forward.x, 0f, _playerCamera.transform.forward.z).normalized;
             Vector3 cameraRightXZ = new Vector3(_playerCamera.transform.right.x, 0f, _playerCamera.transform.right.z).normalized;
-            Vector3 movementDirection = cameraRightXZ * _playerLocomotionInput.MovementInput.x + cameraForwardXZ * _playerLocomotionInput.MovementInput.y;
+            
+            Vector2 movementInput = _playerLocomotionInput.MovementInput;
+
+            if (!GameManager.isMatchStarted)
+            {
+                movementInput = Vector2.zero;
+            }
+
+            Vector3 movementDirection = cameraRightXZ * movementInput.x + cameraForwardXZ * movementInput.y;
 
             Vector3 movementDelta = movementDirection * lateralAcceleration * Time.deltaTime;
             Vector3 newVelocity = _characterController.velocity + movementDelta;
@@ -161,6 +178,7 @@ public class PlayerController : MonoBehaviourPun
             Vector3 currentDrag = newVelocity.normalized * dragMagnitude * Time.deltaTime;
             newVelocity = (newVelocity.magnitude > dragMagnitude * Time.deltaTime) ? newVelocity - currentDrag : Vector3.zero;
             newVelocity = Vector3.ClampMagnitude(new Vector3(newVelocity.x, 0f, newVelocity.z), clampLateralMagnitude);
+            
             newVelocity.y += _verticalVelocity;
             newVelocity = !isGrounded ? HandleSteepWalls(newVelocity) : newVelocity;
 

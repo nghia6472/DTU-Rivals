@@ -38,19 +38,19 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Base_Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 27507c4d6d56b614db2fec68c4c8d568, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Emissive_Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: ea56c33b66fab3541a4ed977dbb94f8d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: a99eea6a63b6e6940aeb58b85ab7caad, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ORM_Texture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: e71436980cbbc8242bebb33c5a81bcc1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -67,13 +67,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AO_Value: 0
-    - _Alpha_Value: 0.2
-    - _Emissive_Intensity: 0
-    - _NormalValue: 1
+    - _AO_Value: 1.74
+    - _Alpha_Value: -4.5
+    - _Emissive_Intensity: 1.51
+    - _NormalValue: 0.94
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Roughness_Value: 1
+    - _Roughness_Value: -1.42
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

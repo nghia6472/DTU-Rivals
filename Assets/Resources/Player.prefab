@@ -1910,7 +1910,6 @@ GameObject:
   - component: {fileID: 2784856711318250373}
   - component: {fileID: 3951484282717233035}
   - component: {fileID: 7397207017359265612}
-  - component: {fileID: 1340583820530592318}
   - component: {fileID: 7608778734569373219}
   m_Layer: 6
   m_Name: Player
@@ -2398,20 +2397,6 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   playerModel: {fileID: 5074592007885636405}
---- !u!114 &1340583820530592318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5074592007885636405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e81fa50a757886e4a8e166b435f92148, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  currentWeapon: {fileID: 3011212074926130290, guid: ec56a821d02d16e43b81ad0388ee79cd, type: 3}
-  playerCamera: {fileID: 8078220154559428486}
 --- !u!114 &7608778734569373219
 MonoBehaviour:
   m_ObjectHideFlags: 0

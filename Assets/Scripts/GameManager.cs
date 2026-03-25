@@ -19,11 +19,17 @@ public class GameManager : MonoBehaviourPunCallbacks
     public int roundsToWin = 2;
     public float roundDuration = 120f;
     public float delayBetweenRounds = 5f; 
+    
+    [Tooltip("Freeze Player Time")]
+    public float prepDuration = 30f; 
 
     [Header("Match UI")]
     public TMP_Text timerText;
     public TMP_Text teamAScoreText;
     public TMP_Text teamBScoreText;
+    
+    [Tooltip("Prep Text")]
+    public GameObject prepTextObj;
 
     [Header("Round & Game Over UI")]
     public GameObject roundAnnouncementPanel;
@@ -31,11 +37,19 @@ public class GameManager : MonoBehaviourPunCallbacks
     public GameObject gameOverPanel;
     public TMP_Text gameOverText;
 
+    [Header("Audio")]
+    public AudioSource matchAudioSource;
+    public AudioClip tickSound;  
+    public AudioClip startSound; 
+
     private int scoreTeamA = 0;
     private int scoreTeamB = 0;
     private bool isPlaying = false;
     private string myTeam = "";
     private GameObject myPlayerInstance;
+    private int lastTickSecond = -1; 
+
+    public static bool isMatchStarted = false; 
 
     void Start()
     {
@@ -43,6 +57,9 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
+        if (prepTextObj != null) prepTextObj.SetActive(false);
+        
+        isMatchStarted = false; 
     }
 
     private void Update()
@@ -50,21 +67,76 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (isPlaying && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("RoundStartTime"))
         {
             double startTime = (double)PhotonNetwork.CurrentRoom.CustomProperties["RoundStartTime"];
-            double timePassed = PhotonNetwork.Time - startTime;
-            float timeRemaining = roundDuration - (float)timePassed;
+            double currentTime = PhotonNetwork.Time;
 
-            if (timeRemaining < 0) timeRemaining = 0;
-
-            if (timerText != null)
+            if (currentTime < startTime)
             {
-                int minutes = Mathf.FloorToInt(timeRemaining / 60f);
-                int seconds = Mathf.FloorToInt(timeRemaining % 60f);
-                timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+                isMatchStarted = false; 
+                float prepTimeRemaining = (float)(startTime - currentTime);
+                int currentSecond = Mathf.CeilToInt(prepTimeRemaining);
+
+                if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
+                
+                if (prepTextObj != null && !prepTextObj.activeSelf) prepTextObj.SetActive(true);
+
+                if (timerText != null)
+                {
+                    int minutes = Mathf.FloorToInt(prepTimeRemaining / 60f);
+                    int seconds = Mathf.FloorToInt(prepTimeRemaining % 60f);
+                    timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+                    
+                    timerText.color = Color.red; 
+                }
+
+                if (matchAudioSource != null && currentSecond <= 5 && currentSecond != lastTickSecond)
+                {
+                    lastTickSecond = currentSecond; 
+                    
+                    if (currentSecond > 0 && tickSound != null)
+                    {
+                        matchAudioSource.PlayOneShot(tickSound); 
+                    }
+                }
             }
-
-            if (timeRemaining <= 0 && PhotonNetwork.IsMasterClient)
+            else
             {
-                photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
+                if (!isMatchStarted)
+                {
+                    isMatchStarted = true; 
+                    
+                    if (prepTextObj != null) prepTextObj.SetActive(false);
+                    
+                    if (matchAudioSource != null && startSound != null)
+                    {
+                        matchAudioSource.PlayOneShot(startSound); 
+                    }
+                }
+
+                double timePassed = currentTime - startTime;
+                float timeRemaining = roundDuration - (float)timePassed;
+
+                if (timeRemaining < 0) timeRemaining = 0;
+
+                if (timerText != null)
+                {
+                    int minutes = Mathf.FloorToInt(timeRemaining / 60f);
+                    int seconds = Mathf.FloorToInt(timeRemaining % 60f);
+                    timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+
+                    if (timeRemaining <= 30f)
+                    {
+                        timerText.color = Color.red;
+                    }
+                    else
+                    {
+                        timerText.color = Color.green;
+                    }
+                }
+
+                if (timeRemaining <= 0 && PhotonNetwork.IsMasterClient)
+                {
+                    photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
+                }
             }
         }
     }
@@ -107,7 +179,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void SetRoundStartTime()
     {
         Hashtable roomProps = new Hashtable();
-        roomProps.Add("RoundStartTime", PhotonNetwork.Time);
+        roomProps.Add("RoundStartTime", PhotonNetwork.Time + prepDuration);
         PhotonNetwork.CurrentRoom.SetCustomProperties(roomProps);
     }
 
@@ -169,6 +241,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (!isPlaying) return;
         isPlaying = false;
+        isMatchStarted = false; 
 
         if (winnerTeam == "TeamA") scoreTeamA++;
         else if (winnerTeam == "TeamB") scoreTeamB++;
@@ -180,7 +253,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         {
             roundAnnouncementPanel.SetActive(true);
             if (winnerTeam == "TimeOut") roundAnnouncementText.text = "OVER TIME";
-            else roundAnnouncementText.text = winnerTeam + "VICTORY";
+            else roundAnnouncementText.text = winnerTeam + " VICTORY";
         }
 
         if (scoreTeamA >= roundsToWin)
@@ -233,7 +306,6 @@ public class GameManager : MonoBehaviourPunCallbacks
             gameOverText.color = Color.red;
         }
     }
-
 
     public void ReturnToInsideRoom()
     {

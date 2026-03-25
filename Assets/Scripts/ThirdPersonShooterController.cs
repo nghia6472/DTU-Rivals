@@ -66,32 +66,19 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void Start()
     {
-        if (!PhotonNetwork.IsConnected)
-        {
-            PhotonNetwork.OfflineMode = true;
-            PhotonNetwork.JoinRandomRoom();
-        }
-
         if (photonView.IsMine)
         {
             _inventoryController.Init(0);
 
             GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
-            if (currentAmmoObj != null) 
-            {
-                currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
-            }
+            if (currentAmmoObj != null) currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
 
             GameObject totalAmmoObj = GameObject.Find("TotalAmmoText");
-            if (totalAmmoObj != null) 
-            {
-                totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
-            }
+            if (totalAmmoObj != null) totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
 
             UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
         }
-
-        if (!photonView.IsMine)
+        else
         {
             if (_scopeController != null) _scopeController.enabled = false;
             var cams = GetComponentsInChildren<Unity.Cinemachine.CinemachineCamera>(true);
@@ -152,6 +139,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleWeaponSwitching()
     {
+        if (!GameManager.isMatchStarted || _isReloading) return;
+
         float scroll = Mouse.current.scroll.y.ReadValue();
         if (scroll > 0) _inventoryController.EquipNext();
         else if (scroll < 0) _inventoryController.EquipPrevious();
@@ -162,14 +151,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (_animator == null) return;  
 
         bool isAiming = _aimAction != null && _aimAction.IsPressed();
-        bool isShootingInput = _shootAction != null && _shootAction.IsPressed();
+        bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted;
 
         float animSpeed = 10f;
         float targetWeight = (isAiming || isShootingInput || _isReloading) ? 1f : 0f;
         _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
 
         bool playRifleRun = isShootingInput && !isAiming;
-
         _animator.SetBool(_animIDIsShooting, playRifleRun);
     }
 
@@ -228,6 +216,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleShooting()
     {
+        // Khóa bắn súng trong Freeze Time
+        if (!GameManager.isMatchStarted) return; 
+
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         if (currentWeapon == null || _isReloading) return;
 
@@ -239,11 +230,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
                 _nextFireTime = Time.time + currentWeapon.fireRate;
                 Shoot(currentWeapon);
                 UpdateAmmoUI(currentWeapon);
-            }
-            else 
-            {
-                 // Play empty clip sound effect here
-                 // VD: AudioManager.Instance.Play("EmptyClipSound");
             }
         }
 
@@ -292,7 +278,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (_recoilSystem != null)
         {
             bool isAiming = _scopeController != null && _scopeController.IsAiming;
-            
             _recoilSystem.GenerateRecoil(isAiming);
         }
     }
@@ -325,14 +310,12 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
 
         float targetIkWeight = (isAiming && !_isReloading) ? 1f : 0f; 
-        
         _ikWeightSmooth = Mathf.Lerp(_ikWeightSmooth, targetIkWeight, Time.deltaTime * 10f);
 
         if (currentWeapon.gripLocation != null)
         {
             _animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, _ikWeightSmooth);
             _animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, _ikWeightSmooth);
-
             _animator.SetIKPosition(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.position);
             _animator.SetIKRotation(AvatarIKGoal.LeftHand, currentWeapon.gripLocation.rotation);
         }
@@ -346,7 +329,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         {
             _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
             _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
-
             _animator.SetIKPosition(AvatarIKGoal.RightHand, rightHandAimTarget.position);
             _animator.SetIKRotation(AvatarIKGoal.RightHand, rightHandAimTarget.rotation);
         }
