@@ -55,16 +55,16 @@ public class AvatarManager : MonoBehaviour
     /// </summary>
     public void ImportAvatarFromPC()
     {
-#if UNITY_EDITOR
+        #if UNITY_EDITOR
         string path = UnityEditor.EditorUtility.OpenFilePanel("Chọn ảnh Avatar", "", "png,jpg,jpeg");
         if (!string.IsNullOrEmpty(path))
         {
             LoadImageFromPath(path);
             avatarSelectionPanel.SetActive(false);
         }
-#else
+        
         Debug.LogWarning("Chức năng mở cửa sổ chọn file khi Build cần dùng Plugin ngoài.");
-#endif
+        #endif
     }
 
     private void LoadImageFromPath(string path)

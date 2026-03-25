@@ -47,6 +47,7 @@ MonoBehaviour:
   - RPC_StartRound
   - RPC_MasterCalculateDamage
   - RPC_SyncHealth
+  - RPC_BeKicked
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

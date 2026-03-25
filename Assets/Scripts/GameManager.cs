@@ -241,7 +241,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (!isPlaying) return;
         isPlaying = false;
-        isMatchStarted = false; 
 
         if (winnerTeam == "TeamA") scoreTeamA++;
         else if (winnerTeam == "TeamB") scoreTeamB++;

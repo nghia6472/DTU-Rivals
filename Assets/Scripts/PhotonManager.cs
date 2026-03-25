@@ -15,7 +15,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [Header("GLOBAL ERROR UI")]
     public GameObject globalBugPanel; 
     public TMP_Text globalBugText;
-
+    
     [Header("Room UI")]
     public TMP_InputField roomNameText;
     public TMP_Dropdown gameModeDropdown;
@@ -46,6 +46,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject playerListItemParent;
     public GameObject PlayButton;
     
+    [Header("Kick Player UI")]
+    public GameObject confirmKickPanel;
+    public TMP_Text confirmKickText;
+    private Player playerToKick;
+
     [Header("Player Avatars")]
     public Sprite[] avatars;
 
@@ -60,6 +65,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public TMP_Text playerNameDisplay;
 
     private Coroutine hideErrorCoroutine;
+    
+    private bool wasKicked = false;
 
     #region UnityMethods
     void Start()
@@ -73,6 +80,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
 
         HideError();
+        
+        if (confirmKickPanel != null) confirmKickPanel.SetActive(false);
 
         if (PhotonNetwork.InRoom)
         {
@@ -312,6 +321,48 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             ActivateMyPanel(LobbyPanel.name);
         }
     }
+
+    public void OpenConfirmKickPanel(Player targetPlayer)
+    {
+        if (PhotonNetwork.IsMasterClient)
+        {
+            playerToKick = targetPlayer;
+            
+            if (confirmKickPanel != null)
+            {
+                confirmKickPanel.SetActive(true);
+                confirmKickPanel.transform.SetAsLastSibling(); 
+                
+                if (confirmKickText != null)
+                {
+                    confirmKickText.text = "Bạn muốn kick người chơi này?";
+                }
+            }
+        }
+    }
+
+    public void ConfirmKickPlayer()
+    {
+        if (PhotonNetwork.IsMasterClient && playerToKick != null)
+        {
+            photonView.RPC("RPC_BeKicked", playerToKick);
+        }
+        
+        CloseConfirmKickPanel();
+    }
+
+    public void CloseConfirmKickPanel()
+    {
+        playerToKick = null;
+        if (confirmKickPanel != null) confirmKickPanel.SetActive(false);
+    }
+
+    [PunRPC]
+    private void RPC_BeKicked()
+    {
+        wasKicked = true;
+        PhotonNetwork.LeaveRoom();
+    }
     #endregion
 
     #region PHOTON_CALLBACKS
@@ -327,7 +378,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.InRoom)
         {
-            ActivateMyPanel(LobbyPanel.name);
+            if (wasKicked)
+            {
+                ActivateMyPanel(RoomListPanel.name);
+                ShowGlobalError("Bạn đã bị kick khỏi phòng!");
+                wasKicked = false;
+            }
+            else
+            {
+                ActivateMyPanel(LobbyPanel.name);
+            }
 
             if (playerNameDisplay != null)
             {
@@ -357,6 +417,19 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         ShowGlobalError($"{otherPlayer.NickName} đã rời phòng!");
         UpdatePlayerListUI();
+    }
+
+    public override void OnMasterClientSwitched(Player newMasterClient)
+    {
+        if (PhotonNetwork.InRoom)
+        {
+            UpdatePlayerListUI();
+            
+            if (!PhotonNetwork.IsMasterClient && confirmKickPanel != null && confirmKickPanel.activeSelf)
+            {
+                CloseConfirmKickPanel();
+            }
+        }
     }
 
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, ExitGames.Client.Photon.Hashtable changedProps)
@@ -402,6 +475,18 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                     }
                 }
             }
+
+            if (playerListItem.transform.childCount >= 4)
+            {
+                Button kickBtn = playerListItem.transform.GetChild(3).GetComponent<Button>();
+                if (kickBtn != null)
+                {
+                    kickBtn.gameObject.SetActive(PhotonNetwork.IsMasterClient && !p.IsLocal);
+                    
+                    kickBtn.onClick.RemoveAllListeners();
+                    kickBtn.onClick.AddListener(() => OpenConfirmKickPanel(p));
+                }
+            }
         }
 
         if (PlayButton != null) PlayButton.SetActive(PhotonNetwork.IsMasterClient);
@@ -417,7 +502,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftRoom()
     {
-        ActivateMyPanel(LoadingPanel.name); 
+        if (!wasKicked) 
+        {
+            ActivateMyPanel(LoadingPanel.name); 
+        }
+        
+        CloseConfirmKickPanel();
         
         if (playerListItemParent != null)
         {
