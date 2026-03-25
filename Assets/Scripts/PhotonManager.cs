@@ -115,6 +115,24 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
     }
 
+    public void OnGuestLoginClick()
+    {
+        HideError();
+
+        int randomNum = Random.Range(100, 1000); 
+        string guestName = $"Guest{randomNum}";
+        
+        PhotonNetwork.LocalPlayer.NickName = guestName;
+
+        int savedAvatarID = PlayerPrefs.GetInt("PlayerAvatarIndex", 0);
+        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+        hash.Add("AvatarID", savedAvatarID);
+        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
+        PhotonNetwork.ConnectUsingSettings();
+        ActivateMyPanel(LoadingPanel.name);
+    }
+
     public void OnClickRoomCreate()
     {
         if (!PhotonNetwork.IsConnectedAndReady)
