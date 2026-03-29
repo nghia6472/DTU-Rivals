@@ -15,7 +15,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [Header("GLOBAL ERROR UI")]
     public GameObject globalBugPanel; 
     public TMP_Text globalBugText;
-    
+
     [Header("Room UI")]
     public TMP_InputField roomNameText;
     public TMP_Dropdown gameModeDropdown;
@@ -485,6 +485,15 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                     
                     kickBtn.onClick.RemoveAllListeners();
                     kickBtn.onClick.AddListener(() => OpenConfirmKickPanel(p));
+                }
+            }
+
+            if (playerListItem.transform.childCount >= 5)
+            {
+                GameObject crownIcon = playerListItem.transform.GetChild(4).gameObject;
+                if (crownIcon != null)
+                {
+                    crownIcon.SetActive(p.IsMasterClient);
                 }
             }
         }
