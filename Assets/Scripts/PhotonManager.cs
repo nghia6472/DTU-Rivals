@@ -142,6 +142,22 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         ActivateMyPanel(LoadingPanel.name);
     }
 
+    public void QuitGame()
+    {
+        Debug.Log("Đang thoát game...");
+        
+        if (PhotonNetwork.IsConnected)
+        {
+            PhotonNetwork.Disconnect();
+        }
+
+        Application.Quit();
+
+        #if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+        #endif
+    }
+
     public void OnClickRoomCreate()
     {
         if (!PhotonNetwork.IsConnectedAndReady)
