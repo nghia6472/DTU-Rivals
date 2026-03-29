@@ -32,6 +32,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject CreateRoomPanel;
     public GameObject LoadingPanel;
     public GameObject RoomListPanel;
+    public GameObject SettingsPanel; 
 
     private Dictionary <string, RoomInfo> roomListData;
 
@@ -82,6 +83,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         HideError();
         
         if (confirmKickPanel != null) confirmKickPanel.SetActive(false);
+        if (SettingsPanel != null) SettingsPanel.SetActive(false); // Giấu Settings lúc mới vào
 
         if (PhotonNetwork.InRoom)
         {
@@ -205,7 +207,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             if (!info.IsOpen)
             {
                 ShowGlobalError("Phòng này đã bắt đầu!");
-                return;
+                return; 
             }
             
             if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
@@ -282,6 +284,23 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         else
         {
             ShowGlobalError("Không tìm thấy phòng phù hợp!");
+        }
+    }
+
+    public void OpenSettingsPanel()
+    {
+        if (SettingsPanel != null)
+        {
+            SettingsPanel.SetActive(true);
+            SettingsPanel.transform.SetAsLastSibling();
+        }
+    }
+
+    public void CloseSettingsPanel()
+    {
+        if (SettingsPanel != null) 
+        {
+            SettingsPanel.SetActive(false);
         }
     }
 
@@ -681,7 +700,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (LoadingPanel != null) LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
         if (RoomListPanel != null) RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
         if (InsideRoomPanel != null) InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
-
         if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
         HideError();
     }
