@@ -202,6 +202,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             RoomInfo info = roomListData[roomName];
             
+            if (!info.IsOpen)
+            {
+                ShowGlobalError("Phòng này đã bắt đầu!");
+                return;
+            }
+            
             if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
             {
                 selectedRoomName = roomName;
@@ -243,6 +249,40 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public void OnCancelPasswordJoin()
     {
         if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
+    }
+
+    public void OnJoinRandomRoomClick()
+    {
+        if (!PhotonNetwork.IsConnectedAndReady)
+        {
+            ShowGlobalError("Chưa kết nối máy chủ!");
+            return;
+        }
+
+        List<string> validRooms = new List<string>();
+
+        foreach (RoomInfo room in roomListData.Values)
+        {
+            if (room.IsOpen && room.IsVisible && room.PlayerCount < room.MaxPlayers)
+            {
+                bool hasPassword = room.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)room.CustomProperties["pw"]);
+                
+                if (!hasPassword)
+                {
+                    validRooms.Add(room.Name);
+                }
+            }
+        }
+
+        if (validRooms.Count > 0)
+        {
+            int randomIndex = Random.Range(0, validRooms.Count);
+            PhotonNetwork.JoinRoom(validRooms[randomIndex]);
+        }
+        else
+        {
+            ShowGlobalError("Không tìm thấy phòng phù hợp!");
+        }
     }
 
     private bool ValidateInput(string text, string fieldName, int minLength)
@@ -521,6 +561,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if(PhotonNetwork.IsMasterClient)
         {
+            PhotonNetwork.CurrentRoom.IsOpen = false; 
+            
             PhotonNetwork.LoadLevel("Game"); 
         }
     }
@@ -553,7 +595,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         foreach (RoomInfo rooms in roomList)
         {
-            if(!rooms.IsOpen || !rooms.IsVisible || rooms.RemovedFromList)
+            if(!rooms.IsVisible || rooms.RemovedFromList)
             {
                 if(roomListData.ContainsKey(rooms.Name)) roomListData.Remove(rooms.Name);
             }
@@ -571,12 +613,33 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             GameObject roomListItemObject = Instantiate(roomListPrefabs);
             roomListItemObject.transform.SetParent(roomListParent.transform);
             roomListItemObject.transform.localScale = Vector3.one;
+            
             roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text = roomItem.Name;
 
             string modeDisplay = (roomItem.CustomProperties.ContainsKey("gm")) ? (string)roomItem.CustomProperties["gm"] : "Unknown";
-            
             roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = modeDisplay;
-            roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>().onClick.AddListener(() => OnRoomItemClick(roomItem.Name));
+            
+            Button joinBtn = roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>();
+            joinBtn.onClick.RemoveAllListeners();
+            joinBtn.interactable = true;
+            joinBtn.onClick.AddListener(() => OnRoomItemClick(roomItem.Name));
+
+            if (roomListItemObject.transform.childCount >= 4)
+            {
+                TMP_Text statusText = roomListItemObject.transform.GetChild(3).gameObject.GetComponent<TMP_Text>();
+                
+                if (!roomItem.IsOpen) 
+                {
+                    statusText.text = "Đang trong trận";
+                    statusText.color = Color.red;
+                }
+                else
+                {
+                    statusText.text = "Chưa bắt đầu";
+                    statusText.color = Color.green;
+                }
+            }
+
             roomListGameobject.Add(roomItem.Name, roomListItemObject);  
         }
     }
