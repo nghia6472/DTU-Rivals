@@ -145,9 +145,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     }
 
     public void QuitGame()
-    {
-        Debug.Log("Đang thoát game...");
-        
+    { 
         if (PhotonNetwork.IsConnected)
         {
             PhotonNetwork.Disconnect();

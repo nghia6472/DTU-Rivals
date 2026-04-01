@@ -15148,7 +15148,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1041363927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23299,7 +23299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256ff95e2a57a5748b69e8615b1e742c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 5074592007885636405, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
+  playerPrefab: {fileID: 3020357406182227700, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
   spawnPointA: {fileID: 1643466568}
   spawnPointB: {fileID: 327344450}
   sceneCamera: {fileID: 2140031819}
