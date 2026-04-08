@@ -59,7 +59,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (sceneCamera != null) sceneCamera.SetActive(true);
         if (prepTextObj != null) prepTextObj.SetActive(false);
         
-        isMatchStarted = false; 
+        isMatchStarted = false;
+        
+        if (CursorController.Instance != null) 
+        {
+            CursorController.Instance.SetCursorState(false);
+        }
     }
 
     private void Update()
@@ -150,6 +155,11 @@ public class GameManager : MonoBehaviourPunCallbacks
         teamSelectionPanel.SetActive(false);
 
         SpawnMyPlayer();
+
+        if (CursorController.Instance != null) 
+        {
+            CursorController.Instance.SetCursorState(true);
+        }
 
         if (PhotonNetwork.IsMasterClient && !isPlaying)
         {
@@ -290,9 +300,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (sceneCamera != null) sceneCamera.SetActive(true);
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
         if (myTeam == winningTeam)
         {
@@ -308,8 +316,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void ReturnToInsideRoom()
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");
@@ -332,8 +339,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void LeaveRoomAndQuit()
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");

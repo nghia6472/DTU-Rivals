@@ -86,9 +86,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             return;
         }
 
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
-
         if (_playerInput != null)
         {
             _aimAction = _playerInput.actions[aimActionName];
@@ -103,7 +100,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         if (!photonView.IsMine) return;
 
-        HandleCursor();
         HandleWeaponSwitching();
         HandleAimingLogic();
         HandleRotation(); 
@@ -166,15 +162,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         _animator.SetBool(_animIDIsShooting, playRifleRun);
     }
 
-    private void HandleCursor()
-    {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
-        }
-    }
-
     private void HandleAimingLogic()
     {
         bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading;
@@ -221,7 +208,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleShooting()
     {
-        // Khóa bắn súng trong Freeze Time
         if (!GameManager.isMatchStarted) return; 
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
