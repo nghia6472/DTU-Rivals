@@ -117,6 +117,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (!photonView.IsMine) return;
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
         
+        if (_animator != null)
+        {
+            _animator.speed = isAiming ? 0f : 1f; 
+        }
+
         if (isAiming && spineBone != null)
         {
             spineBone.Rotate(Vector3.right, _spineRotationX, Space.Self);
