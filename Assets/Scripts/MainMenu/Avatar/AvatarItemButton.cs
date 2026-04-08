@@ -3,11 +3,11 @@ using UnityEngine.UI;
 
 public class AvatarItemButton : MonoBehaviour
 {
-    public int avatarIdex;             
+    public int avatarIndex;             
     public AvatarSelectorUI selectorUI;     
 
     public void OnClick()
     {
-        selectorUI.SelectAvatar(avatarIdex);
+        selectorUI.SelectAvatar(avatarIndex);
     }
 }
