@@ -30,11 +30,29 @@ public class ProfileCreateValidator : MonoBehaviour
     [SerializeField] private int maxNameLength = 13;
     [SerializeField] private int maxRepeatingChars = 3;
 
+    private string customAvatarPath;
+
     private void Start()
     {
+        customAvatarPath = Application.persistentDataPath + "/customAvatar.png";
+
         if (continueButton != null) continueButton.SetActive(false);
-        if (nameInputField != null) nameInputField.characterLimit = maxNameLength;
+        
+        if (nameInputField != null) 
+        {
+            nameInputField.characterLimit = maxNameLength;
+            nameInputField.onValueChanged.AddListener(OnNameInputChanged);
+        }
         HideError();
+    }
+
+    private void OnNameInputChanged(string input)
+    {
+        if (input.Contains(" "))
+        {
+            ShowGlobalError("Tên không được chứa dấu cách!");
+            nameInputField.text = input.Replace(" ", "");
+        }
     }
 
     public void OnClickContinue()
@@ -50,7 +68,7 @@ public class ProfileCreateValidator : MonoBehaviour
             PlayerPrefs.SetInt("PlayerAvatarIndex", ProfileDataManager.AvatarIndex);
             PlayerPrefs.Save();
 
-            StartCoroutine(LoadSceneSequence("MainMenu"));
+            StartCoroutine(LoadSceneSequence("Lobby"));
         }
     }
 
@@ -73,7 +91,7 @@ public class ProfileCreateValidator : MonoBehaviour
         PlayerPrefs.SetInt("PlayerAvatarIndex", finalAvatarIndex); 
         PlayerPrefs.Save();
 
-        StartCoroutine(LoadSceneSequence("MainMenu"));
+        StartCoroutine(LoadSceneSequence("Lobby"));
     }
 
     public void ImportAvatarFromPC()
@@ -109,6 +127,9 @@ public class ProfileCreateValidator : MonoBehaviour
                         avatarSelector.avatarSelectPanel.SetActive(false);
                 }
 
+
+                File.WriteAllBytes(customAvatarPath, imageBytes);
+
                 ProfileDataManager.AvatarIndex = -1;
                 SetAvatarSelected(); 
             }
@@ -124,6 +145,12 @@ public class ProfileCreateValidator : MonoBehaviour
         if (string.IsNullOrEmpty(text))
         {
             ShowGlobalError($"Vui lòng nhập {fieldName}!");
+            return false;
+        }
+
+        if (text.Contains(" "))
+        {
+            ShowGlobalError($"{fieldName} không được chứa khoảng trắng (dấu cách)!");
             return false;
         }
 
