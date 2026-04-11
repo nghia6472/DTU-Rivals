@@ -7,7 +7,7 @@ public class InventoryController : MonoBehaviour
     private WeaponController equippedWeapon;
     private int equippedIndex = -1;
 
-    public void Init(int startIndex = 0)
+    public void Init(string defaultWeaponName = "Anubis")
     {
         weapons = GetComponentsInChildren<WeaponController>(true);
 
@@ -15,7 +15,8 @@ public class InventoryController : MonoBehaviour
         {
             weapon.gameObject.SetActive(false);
         }
-        Equip(startIndex);
+        
+        EquipByName(defaultWeaponName);
     }
 
     public void Equip(int index)
@@ -50,5 +51,21 @@ public class InventoryController : MonoBehaviour
     public WeaponController GetCurrentWeapon()
     {
         return equippedWeapon;
+    }
+
+    public void EquipByName(string targetWeaponName)
+    {
+        if (weapons == null || weapons.Length == 0) return;
+
+        for (int i = 0; i < weapons.Length; i++)
+        {
+            if (weapons[i].weaponName == targetWeaponName)
+            {
+                Equip(i); 
+                return;
+            }
+        }
+        
+        Debug.LogWarning("Không tìm thấy súng: " + targetWeaponName);
     }
 }

@@ -13,6 +13,9 @@ public class WeaponController : MonoBehaviour
     public int totalAmmo = 90;
     public float reloadTime = 2.5f;
 
+    [Header("UI Visuals")]
+    public Sprite weaponIcon;
+
     [Header("References")]
     public GameObject bulletPrefab;
     public Transform spawnBulletPosition;

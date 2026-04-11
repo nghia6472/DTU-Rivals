@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Animations;
 using System.Collections;
 using TMPro;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(ScopeController))]
 [RequireComponent(typeof(CameraSensitivityController))]
@@ -19,7 +20,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [SerializeField] private LayerMask aimColliderLayerMask = new LayerMask();
 
     [Header("True ADS Rotation")]
-    [Tooltip("Kéo xương Spine1 vào đây để nhìn lên xuống")]
     [SerializeField] private Transform spineBone;
 
     [Header("ADS Style")]
@@ -29,9 +29,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [Header("Ammo UI")]
     public TMP_Text currentAmmoText;
     public TMP_Text totalAmmoText;
+    public Image weaponIconDisplay;
     private bool _isReloading = false;
     
-    [Tooltip("Góc ngước lên/xuống tối đa")]
     [SerializeField] private float lookLimitV = 60f;
     
     private float _spineRotationX = 0f; 
@@ -68,13 +68,16 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         if (photonView.IsMine)
         {
-            _inventoryController.Init(0);
+            _inventoryController.Init("Anubis"); 
 
             GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
             if (currentAmmoObj != null) currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
 
             GameObject totalAmmoObj = GameObject.Find("TotalAmmoText");
             if (totalAmmoObj != null) totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
+
+            GameObject iconObj = GameObject.Find("WeaponIconDisplay");
+            if (iconObj != null) weaponIconDisplay = iconObj.GetComponent<Image>();
 
             UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
         }
@@ -143,8 +146,16 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (!GameManager.isMatchStarted || _isReloading) return;
 
         float scroll = Mouse.current.scroll.y.ReadValue();
-        if (scroll > 0) _inventoryController.EquipNext();
-        else if (scroll < 0) _inventoryController.EquipPrevious();
+        if (scroll > 0) 
+        {
+            _inventoryController.EquipNext();
+            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+        }
+        else if (scroll < 0) 
+        {
+            _inventoryController.EquipPrevious();
+            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+        }
     }
 
     private void HandleAnimation()
@@ -255,6 +266,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (currentAmmoText != null) currentAmmoText.text = weapon.currentAmmo.ToString();
         if (totalAmmoText != null) totalAmmoText.text = "/ " + weapon.totalAmmo.ToString();
+
+        if (weaponIconDisplay != null && weapon.weaponIcon != null)
+        {
+            weaponIconDisplay.sprite = weapon.weaponIcon;
+        }
     }
 
     private void Shoot(WeaponController weapon)

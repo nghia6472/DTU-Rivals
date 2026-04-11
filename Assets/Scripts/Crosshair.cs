@@ -11,13 +11,10 @@ public class Crosshair : MonoBehaviourPun
     #region FIELDS SERIALIZED
 
     [Header("References")]
-    [Tooltip("Kéo object 'Holder' vào đây")]
     [SerializeField] private CanvasGroup linesCanvasGroup;
 
-    [Tooltip("Kéo object 'Crosshair Dot Holder' vào đây")]
     [SerializeField] private CanvasGroup dotCanvasGroup;
     
-    [Tooltip("Kéo object 'Holder' vào đây (để giãn nở)")]
     [SerializeField] private RectTransform holderRectTransform;
 
     [Header("Settings")]
