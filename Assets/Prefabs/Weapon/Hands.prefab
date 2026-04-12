@@ -52,6 +52,8 @@ MonoBehaviour:
   totalAmmo: 0
   reloadTime: 0
   weaponIcon: {fileID: -986369926, guid: 8b66225cdf9f99c47b57e712e9ad5722, type: 3}
+  iconUISize: {x: 200, y: 100}
+  category: 2
   bulletPrefab: {fileID: 0}
   spawnBulletPosition: {fileID: 0}
   gripLocation: {fileID: 0}

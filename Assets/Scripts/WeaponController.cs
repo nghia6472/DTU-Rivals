@@ -17,12 +17,15 @@ public class WeaponController : MonoBehaviour
     public Sprite weaponIcon;
     public Vector2 iconUISize = new Vector2(200f, 100f);
 
+    public enum WeaponCategory { Pistol, Rifle, Melee }
+    
+    [Header("Weapon Type")]
+    public WeaponCategory category;
+
     [Header("References")]
     public GameObject bulletPrefab;
     public Transform spawnBulletPosition;
     public Transform gripLocation;
-
-    [Tooltip("Vị trí mắt camera khi ngắm")]
     public Transform sightPosition; 
 
     private void Awake()

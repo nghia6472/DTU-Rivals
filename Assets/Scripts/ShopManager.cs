@@ -50,7 +50,7 @@ public class ShopManager : MonoBehaviour
         {
             if (player.GetComponent<Photon.Pun.PhotonView>().IsMine)
             {
-                player.EquipByName(weaponName);
+                player.BuyAndEquip(weaponName);
 
                 ThirdPersonShooterController shooter = player.GetComponent<ThirdPersonShooterController>();
                 if (shooter != null)
@@ -62,7 +62,7 @@ public class ShopManager : MonoBehaviour
                 break;
             }
         }
-        
+
         CloseShop();
     }
 
