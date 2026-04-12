@@ -536,6 +536,7 @@ MonoBehaviour:
   totalAmmo: 120
   reloadTime: 2.5
   weaponIcon: {fileID: 1832495202, guid: 12932cb225419ec44b0b24ec70f9bd7d, type: 3}
+  iconUISize: {x: 250, y: 60}
   bulletPrefab: {fileID: 7269346893491797837, guid: 3404efed87a86ab4aa623b4d737f7345, type: 3}
   spawnBulletPosition: {fileID: 1716692610632111933}
   gripLocation: {fileID: 1422159584501776878}

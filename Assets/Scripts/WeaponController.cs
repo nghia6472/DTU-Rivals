@@ -15,6 +15,7 @@ public class WeaponController : MonoBehaviour
 
     [Header("UI Visuals")]
     public Sprite weaponIcon;
+    public Vector2 iconUISize = new Vector2(200f, 100f);
 
     [Header("References")]
     public GameObject bulletPrefab;

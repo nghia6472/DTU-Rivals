@@ -270,6 +270,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (weaponIconDisplay != null && weapon.weaponIcon != null)
         {
             weaponIconDisplay.sprite = weapon.weaponIcon;
+            weaponIconDisplay.preserveAspect = true;
+            weaponIconDisplay.rectTransform.sizeDelta = weapon.iconUISize;
         }
     }
 
