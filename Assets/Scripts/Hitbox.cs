@@ -6,9 +6,9 @@ public class Hitbox : MonoBehaviour
 
     [SerializeField] private float _damageMultiplier = 1f;
 
-    public void OnHit(float rawDamage)
+    public void OnHit(float rawDamage, int shooterID) 
     {
         float finalDamage = rawDamage * _damageMultiplier;
-        _healthScript.TakeDamage(finalDamage);
+        _healthScript.TakeDamage(finalDamage, shooterID); 
     }
 }

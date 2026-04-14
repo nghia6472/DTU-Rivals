@@ -529,12 +529,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponName: Solar
-  fireRate: 0.1
+  fireRate: 0.11
   bulletSpeed: 150
-  magSize: 30
+  weaponDamage: 28
+  hipfireVerticalRecoil: {x: 1.2, y: 2}
+  hipfireHorizontalRecoil: {x: -1.5, y: 1.5}
+  adsVerticalRecoil: {x: 0.6, y: 1.2}
+  adsHorizontalRecoil: {x: -0.8, y: 0.8}
+  snappiness: 25
+  returnSpeed: 2
+  resetCooldown: 0.2
+  magSize: 25
   currentAmmo: 0
-  totalAmmo: 120
-  reloadTime: 2.5
+  totalAmmo: 75
+  reloadTime: 2.2
   weaponIcon: {fileID: -748527034, guid: 6a9c3804c1dca3f4fa3b717ce0e8f2a7, type: 3}
   iconUISize: {x: 250, y: 60}
   category: 1

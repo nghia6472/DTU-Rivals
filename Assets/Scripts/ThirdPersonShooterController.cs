@@ -223,8 +223,19 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         if (currentWeapon == null || _isReloading) return;
+        
+        bool wantsToShoot = false;
+        
+        if (currentWeapon.isAutomatic)
+        {
+            wantsToShoot = _shootAction.IsPressed(); 
+        }
+        else
+        {
+            wantsToShoot = _shootAction.WasPressedThisFrame(); 
+        }
 
-        if (_shootAction.IsPressed() && Time.time >= _nextFireTime)
+        if (wantsToShoot && Time.time >= _nextFireTime)
         {
             if (currentWeapon.currentAmmo > 0) 
             {
@@ -282,17 +293,17 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         Vector3 targetPoint = GetMouseWorldPosition();
         Vector3 aimDirection = (targetPoint - weapon.spawnBulletPosition.position).normalized;
 
-        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed);
+        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed, weapon.weaponDamage);
 
         if (_recoilSystem != null)
         {
             bool isAiming = _scopeController != null && _scopeController.IsAiming;
-            _recoilSystem.GenerateRecoil(isAiming);
+            _recoilSystem.GenerateRecoil(isAiming, weapon); 
         }
     }
 
     [PunRPC]
-    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, PhotonMessageInfo info)
+    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, float damage, PhotonMessageInfo info)
     {
         GameObject bulletObj = BulletPool.Instance.GetBullet();
         bulletObj.transform.position = spawnPos;
@@ -307,7 +318,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (bulletScript != null)
         {
             float lag = (float)(PhotonNetwork.Time - info.SentServerTime);
-            bulletScript.Initialize(direction, speed, lag);
+            
+            bulletScript.Initialize(direction, speed, lag, info.Sender.ActorNumber, damage);
         }
     }
 

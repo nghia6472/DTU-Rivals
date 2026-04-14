@@ -529,12 +529,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponName: Demon
-  fireRate: 0.1
-  bulletSpeed: 150
-  magSize: 30
+  isAutomatic: 0
+  fireRate: 1.5
+  bulletSpeed: 300
+  weaponDamage: 150
+  hipfireVerticalRecoil: {x: 6, y: 9}
+  hipfireHorizontalRecoil: {x: -2, y: 2}
+  adsVerticalRecoil: {x: 4, y: 6}
+  adsHorizontalRecoil: {x: -1, y: 1}
+  snappiness: 35
+  returnSpeed: 1.5
+  resetCooldown: 1
+  magSize: 5
   currentAmmo: 0
-  totalAmmo: 120
-  reloadTime: 2.5
+  totalAmmo: 15
+  reloadTime: 3
   weaponIcon: {fileID: 1832495202, guid: 12932cb225419ec44b0b24ec70f9bd7d, type: 3}
   iconUISize: {x: 250, y: 60}
   category: 1

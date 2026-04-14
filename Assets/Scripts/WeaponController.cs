@@ -4,8 +4,21 @@ public class WeaponController : MonoBehaviour
 {
     [Header("Settings")]
     public string weaponName = "Rifle";
+    public bool isAutomatic = true;
     public float fireRate = 0.1f;
     public float bulletSpeed = 600f;
+    public float weaponDamage = 30f;
+
+    [Header("Recoil Settings")]
+    public Vector2 hipfireVerticalRecoil = new Vector2(1f, 2.5f);
+    public Vector2 hipfireHorizontalRecoil = new Vector2(-1.5f, 1.5f);
+    
+    public Vector2 adsVerticalRecoil = new Vector2(0.5f, 1.2f);
+    public Vector2 adsHorizontalRecoil = new Vector2(-0.5f, 0.5f);
+    
+    public float snappiness = 20f;
+    public float returnSpeed = 2f;
+    public float resetCooldown = 0.3f;
 
     [Header("Ammo Settings")]
     public int magSize = 30;

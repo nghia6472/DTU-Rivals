@@ -1,5 +1,6 @@
 using UnityEngine;
 using Photon.Pun;
+using Photon.Realtime;
 using UnityEngine.UI;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
@@ -56,13 +57,13 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
         if (photonView.IsMine) UpdateUI();
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, int shooterID)
     {
-        photonView.RPC("RPC_MasterCalculateDamage", RpcTarget.MasterClient, damage);
+        photonView.RPC("RPC_MasterCalculateDamage", RpcTarget.MasterClient, damage, shooterID);
     }
 
     [PunRPC]
-    private void RPC_MasterCalculateDamage(float damage)
+    private void RPC_MasterCalculateDamage(float damage, int shooterID)
     {
         if (!PhotonNetwork.IsMasterClient || currentHealth <= 0) return;
 
@@ -86,10 +87,33 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
             currentHealth -= damage;
         }
 
+        if (currentHealth <= 0)
+        {
+            RewardKiller(shooterID, 300);
+        }
+
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
         photonView.RPC("RPC_SyncHealthAndArmor", RpcTarget.All, currentHealth, currentArmor);
     }
 
+    private void RewardKiller(int killerID, int rewardAmount)
+    {
+        Player killer = PhotonNetwork.CurrentRoom.GetPlayer(killerID);
+        
+        if (killer != null && killer.CustomProperties.ContainsKey("Cash"))
+        {
+            int currentCash = (int)killer.CustomProperties["Cash"];
+            currentCash += rewardAmount;
+            
+            if (currentCash > 9000) currentCash = 9000;
+
+            ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+            hash.Add("Cash", currentCash);
+            killer.SetCustomProperties(hash);
+            
+            Debug.Log($"Đã cộng ${rewardAmount} cho người chơi {killer.NickName}");
+        }
+    }
     [PunRPC]
     private void RPC_SyncHealthAndArmor(float newHealth, float newArmor)
     {

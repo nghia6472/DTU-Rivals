@@ -13,9 +13,6 @@ public class PfBullet : MonoBehaviour
     [Header("Ballistics")]
     [SerializeField] private float flatDistance = 60f;
 
-    [Header("Damage")]
-    public float baseDamage = 20f;
-
     [SerializeField] private AnimationCurve gravityCurve = new AnimationCurve(
         new Keyframe(0f, 0f),
         new Keyframe(1f, 0.35f),
@@ -29,6 +26,9 @@ public class PfBullet : MonoBehaviour
     private Vector3 _lastPosition;
     private Vector3 _startPosition;
     private float _timeSpawned;
+    
+    private int _shooterID; 
+    private float _currentDamage;
 
     private void Awake()
     {
@@ -56,9 +56,12 @@ public class PfBullet : MonoBehaviour
         StopAllCoroutines();
     }
 
-    public void Initialize(Vector3 direction, float speed, float lag)
+    public void Initialize(Vector3 direction, float speed, float lag, int shooterID, float damage)
     {
         if (_rb == null) return;
+
+        _shooterID = shooterID;
+        _currentDamage = damage;
 
         _rb.useGravity = false; 
         _rb.isKinematic = false;
@@ -114,7 +117,7 @@ public class PfBullet : MonoBehaviour
         Hitbox hitPart = other.GetComponent<Hitbox>();
         if (hitPart != null)
         {
-            hitPart.OnHit(baseDamage);
+            hitPart.OnHit(_currentDamage, _shooterID);
         }
 
         if (_impactHandler == null) _impactHandler = GetComponent<BulletImpactHandler>();

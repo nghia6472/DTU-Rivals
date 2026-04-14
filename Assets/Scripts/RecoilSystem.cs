@@ -5,29 +5,15 @@ public class RecoilSystem : MonoBehaviour
     [Header("Recoil Pattern")]
     public AnimationCurve recoilCurve;
 
-    [Header("Trạng Thái: Hipfire")]
-    public Vector2 hipfireVerticalRecoil = new Vector2(1f, 2.5f);
-    public Vector2 hipfireHorizontalRecoil = new Vector2(-1.5f, 1.5f);
-
-    [Header("Trạng Thái: ADS")]
-    public Vector2 adsVerticalRecoil = new Vector2(0.5f, 1.2f);
-    public Vector2 adsHorizontalRecoil = new Vector2(-0.5f, 0.5f);
-
-    [Header("Cảm giác súng (Feel Settings)")]
-    [Tooltip("Tốc độ nảy lên của súng (Cao = Giật gắt, Thấp = Giật đầm)")]
-    public float snappiness = 20f;
-    
-    [Tooltip("Tốc độ tự động hạ nòng súng.")]
-    public float returnSpeed = 2f;
-    
-    [Tooltip("Sau bao nhiêu giây ngừng bắn thì reset lại chuỗi sấy?")]
-    public float resetCooldown = 0.3f;
-
     private Vector3 _currentRotation;
     private Vector3 _targetRotation;
     
     private int _shotsFiredInBurst = 0;
     private float _timeSinceLastShot = 0f;
+
+    private float _currentReturnSpeed = 2f;
+    private float _currentSnappiness = 20f;
+    private float _currentCooldown = 0.3f;
 
     private void Awake()
     {
@@ -49,20 +35,25 @@ public class RecoilSystem : MonoBehaviour
     {
         _timeSinceLastShot += Time.deltaTime;
 
-        if (_timeSinceLastShot > resetCooldown && _shotsFiredInBurst > 0)
+        if (_timeSinceLastShot > _currentCooldown && _shotsFiredInBurst > 0)
         {
             _shotsFiredInBurst = 0;
         }
     }
 
-    /// <summary>
-    /// </summary>
-    public void GenerateRecoil(bool isAiming)
+    public void GenerateRecoil(bool isAiming, WeaponController weapon)
     {
+        if (weapon == null) return;
+
         _timeSinceLastShot = 0f;
 
-        Vector2 vertRecoil = isAiming ? adsVerticalRecoil : hipfireVerticalRecoil;
-        Vector2 horzRecoil = isAiming ? adsHorizontalRecoil : hipfireHorizontalRecoil;
+        // Cập nhật thông số độ mượt theo súng
+        _currentReturnSpeed = weapon.returnSpeed;
+        _currentSnappiness = weapon.snappiness;
+        _currentCooldown = weapon.resetCooldown;
+
+        Vector2 vertRecoil = isAiming ? weapon.adsVerticalRecoil : weapon.hipfireVerticalRecoil;
+        Vector2 horzRecoil = isAiming ? weapon.adsHorizontalRecoil : weapon.hipfireHorizontalRecoil;
 
         float baseRecY = Random.Range(vertRecoil.x, vertRecoil.y);
         float baseRecX = Random.Range(horzRecoil.x, horzRecoil.y);
@@ -79,10 +70,8 @@ public class RecoilSystem : MonoBehaviour
 
     public Vector2 CalculateRecoilDelta()
     {
-        _targetRotation = Vector3.Lerp(_targetRotation, Vector3.zero, returnSpeed * Time.deltaTime);
-        
-        Vector3 nextRotation = Vector3.Slerp(_currentRotation, _targetRotation, snappiness * Time.deltaTime);
-        
+        _targetRotation = Vector3.Lerp(_targetRotation, Vector3.zero, _currentReturnSpeed * Time.deltaTime);
+        Vector3 nextRotation = Vector3.Slerp(_currentRotation, _targetRotation, _currentSnappiness * Time.deltaTime);
         Vector3 difference = nextRotation - _currentRotation;
         _currentRotation = nextRotation;
 

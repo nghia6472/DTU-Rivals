@@ -226,7 +226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthScript: {fileID: 6290507403376337499}
-  _damageMultiplier: 1.5
+  _damageMultiplier: 4
 --- !u!1 &1073804209682494042
 GameObject:
   m_ObjectHideFlags: 0
@@ -505,7 +505,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthScript: {fileID: 6290507403376337499}
-  _damageMultiplier: 0.5
+  _damageMultiplier: 0.75
 --- !u!136 &1816783604220430287
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -663,7 +663,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthScript: {fileID: 6290507403376337499}
-  _damageMultiplier: 0.5
+  _damageMultiplier: 0.75
 --- !u!1 &3011895822709300544
 GameObject:
   m_ObjectHideFlags: 0
@@ -1808,7 +1808,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthScript: {fileID: 6290507403376337499}
-  _damageMultiplier: 0.5
+  _damageMultiplier: 0.75
 --- !u!1 &4568176064807304505
 GameObject:
   m_ObjectHideFlags: 0
@@ -1919,7 +1919,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _healthScript: {fileID: 6290507403376337499}
-  _damageMultiplier: 0.5
+  _damageMultiplier: 0.75
 --- !u!136 &4369965432882521677
 CapsuleCollider:
   m_ObjectHideFlags: 0

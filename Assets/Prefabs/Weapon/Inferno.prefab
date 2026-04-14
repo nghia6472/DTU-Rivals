@@ -529,11 +529,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponName: Inferno
-  fireRate: 0.1
-  bulletSpeed: 150
+  fireRate: 0.13
+  bulletSpeed: 180
+  weaponDamage: 38
+  hipfireVerticalRecoil: {x: 1.5, y: 2.8}
+  hipfireHorizontalRecoil: {x: -1, y: 1.2}
+  adsVerticalRecoil: {x: 0.8, y: 1.5}
+  adsHorizontalRecoil: {x: -0.5, y: 0.6}
+  snappiness: 30
+  returnSpeed: 2.5
+  resetCooldown: 0.25
   magSize: 30
   currentAmmo: 0
-  totalAmmo: 120
+  totalAmmo: 90
   reloadTime: 2.5
   weaponIcon: {fileID: -353558888, guid: 4ea0fcc85b9191a4ba420f8b5cde5c46, type: 3}
   iconUISize: {x: 250, y: 60}

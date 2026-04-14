@@ -101,7 +101,6 @@ public class GameManager : MonoBehaviourPunCallbacks
                     if (currentSecond > 0 && tickSound != null) matchAudioSource.PlayOneShot(tickSound); 
                 }
             }
-
             else
             {
                 if (!isMatchStarted)
@@ -161,6 +160,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         Hashtable hash = new Hashtable();
         hash.Add("Team", myTeam);
         hash.Add("IsDead", false);
+        
+        if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
+        {
+            hash.Add("Cash", 800); 
+        }
+
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
         if (sceneCamera != null) sceneCamera.SetActive(false);
@@ -240,6 +245,24 @@ public class GameManager : MonoBehaviourPunCallbacks
         isPlaying = false;
         
         if (shopManager != null) shopManager.CloseShop(); 
+
+        if (!string.IsNullOrEmpty(myTeam) && PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
+        {
+            int currentCash = (int)PhotonNetwork.LocalPlayer.CustomProperties["Cash"];
+            int bonus = 0;
+
+            if (winnerTeam == "TimeOut") bonus = 1000;
+            else if (myTeam == winnerTeam) bonus = 3000;
+            else bonus = 1900;
+
+            currentCash += bonus;
+            
+            if (currentCash > 9000) currentCash = 9000;
+
+            Hashtable hash = new Hashtable();
+            hash.Add("Cash", currentCash);
+            PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+        }
 
         if (winnerTeam == "TeamA") scoreTeamA++;
         else if (winnerTeam == "TeamB") scoreTeamB++;

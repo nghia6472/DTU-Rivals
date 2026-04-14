@@ -337,14 +337,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponName: Mustang
-  fireRate: 0.3
-  bulletSpeed: 100
-  magSize: 12
+  isAutomatic: 0
+  fireRate: 0.4
+  bulletSpeed: 130
+  weaponDamage: 45
+  hipfireVerticalRecoil: {x: 3, y: 4.5}
+  hipfireHorizontalRecoil: {x: -1, y: 1}
+  adsVerticalRecoil: {x: 2, y: 3}
+  adsHorizontalRecoil: {x: -0.5, y: 0.5}
+  snappiness: 40
+  returnSpeed: 3
+  resetCooldown: 0.35
+  magSize: 7
   currentAmmo: 0
-  totalAmmo: 48
-  reloadTime: 1.5
+  totalAmmo: 28
+  reloadTime: 2
   weaponIcon: {fileID: 354592031, guid: f60f3269191564c42845ba81bcbaf139, type: 3}
   iconUISize: {x: 100, y: 60}
+  category: 0
   bulletPrefab: {fileID: 7269346893491797837, guid: 3404efed87a86ab4aa623b4d737f7345, type: 3}
   spawnBulletPosition: {fileID: 2061750197626775266}
   gripLocation: {fileID: 122633042198337736}
@@ -554,7 +564,7 @@ Transform:
   m_GameObject: {fileID: 8684973607954002988}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0, y: 0.084, z: 0.0197}
+  m_LocalPosition: {x: -0, y: 0.0685, z: 0.0197}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
