@@ -43,8 +43,6 @@ public class ShopManager : MonoBehaviour
 
     public void BuyWeapon(string weaponName)
     {
-        Debug.Log("Shop: Đang mua súng " + weaponName);
-
         InventoryController[] allPlayers = FindObjectsOfType<InventoryController>();
         foreach (InventoryController player in allPlayers)
         {
@@ -58,7 +56,21 @@ public class ShopManager : MonoBehaviour
                     shooter.UpdateAmmoUI(player.GetCurrentWeapon());
                 }
 
-                Debug.Log("Shop: Trang bị " + weaponName + " thành công!");
+                break;
+            }
+        }
+
+        CloseShop();
+    }
+
+    public void BuyArmor(float armorAmount)
+    {
+        PlayerHealth[] allPlayers = FindObjectsOfType<PlayerHealth>();
+        foreach (PlayerHealth player in allPlayers)
+        {
+            if (player.GetComponent<Photon.Pun.PhotonView>().IsMine)
+            {
+                player.BuyArmor(armorAmount);
                 break;
             }
         }

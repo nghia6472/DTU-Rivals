@@ -11,20 +11,17 @@ public class PfBullet : MonoBehaviour
     [SerializeField] private LayerMask collisionLayers = ~0;
 
     [Header("Ballistics")]
-    [Tooltip("Thời gian bay thẳng trước khi bắt đầu chịu trọng lực")]
     [SerializeField] private float flatDistance = 60f;
 
     [Header("Damage")]
     public float baseDamage = 20f;
 
-    [Tooltip("Đồ thị độ mạnh của trọng lực theo thời gian")]
     [SerializeField] private AnimationCurve gravityCurve = new AnimationCurve(
         new Keyframe(0f, 0f),
         new Keyframe(1f, 0.35f),
         new Keyframe(3f, 1f)
     );
 
-    [Tooltip("Độ lớn tổng thể của trọng lực")]
     [SerializeField] private float gravityScale = 9.81f;
 
     private Rigidbody _rb;

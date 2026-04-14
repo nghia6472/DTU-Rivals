@@ -98,7 +98,5 @@ public class InventoryController : MonoBehaviour
                 return;
             }
         }
-        
-        Debug.LogWarning("Không tìm thấy súng: " + targetWeaponName);
     }
 }

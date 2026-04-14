@@ -9,26 +9,51 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
     public float maxHealth = 100f;
     public float currentHealth;
 
-    [Header("UI (Filled Image)")]
+    [Header("Armor Settings")]
+    public float maxArmor = 100f;
+    public float currentArmor; 
+
+    [Header("UI References")]
     private Image _healthBarFill;
+    private Image _armorBarFill; 
+    private GameObject _armorPanel;
 
     [Header("Death Effects")]
-    [Tooltip("Drag Player Object")]
     [SerializeField] GameObject playerModel;
 
     private void Start()
     {
         currentHealth = maxHealth;
+        currentArmor = 0f; 
 
         if (photonView.IsMine)
         {
-            GameObject uiObject = GameObject.Find("HealthBarFill");
-            if (uiObject != null)
-            {
-                _healthBarFill = uiObject.GetComponent<Image>();
-                UpdateHealthUI();
-            }
+            GameObject hpObject = GameObject.Find("HealthBarFill");
+            if (hpObject != null) _healthBarFill = hpObject.GetComponent<Image>();
+
+            GameObject armorFillObject = GameObject.Find("ArmorBarFill");
+            if (armorFillObject != null) _armorBarFill = armorFillObject.GetComponent<Image>();
+            _armorPanel = GameObject.Find("ArmorPanel");
+
+            UpdateUI();
         }
+    }
+
+    public void BuyArmor(float armorAmount)
+    {
+        if (photonView.IsMine)
+        {
+            photonView.RPC("RPC_SetArmor", RpcTarget.All, armorAmount);
+        }
+    }
+
+    [PunRPC]
+    private void RPC_SetArmor(float armorAmount)
+    {
+        currentArmor = armorAmount;
+        if (currentArmor > maxArmor) currentArmor = maxArmor;
+        
+        if (photonView.IsMine) UpdateUI();
     }
 
     public void TakeDamage(float damage)
@@ -41,18 +66,37 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
     {
         if (!PhotonNetwork.IsMasterClient || currentHealth <= 0) return;
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        if (currentArmor > 0)
+        {
+            float damageToArmor = damage * 0.6f; 
+            float damageToHealth = damage - damageToArmor; 
 
-        photonView.RPC("RPC_SyncHealth", RpcTarget.All, currentHealth);
+            currentArmor -= damageToArmor;
+
+            if (currentArmor <= 0)
+            {
+                damageToHealth += Mathf.Abs(currentArmor);
+                currentArmor = 0;
+            }
+
+            currentHealth -= damageToHealth;
+        }
+        else
+        {
+            currentHealth -= damage;
+        }
+
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        photonView.RPC("RPC_SyncHealthAndArmor", RpcTarget.All, currentHealth, currentArmor);
     }
 
     [PunRPC]
-    private void RPC_SyncHealth(float newHealth)
+    private void RPC_SyncHealthAndArmor(float newHealth, float newArmor)
     {
         currentHealth = newHealth;
+        currentArmor = newArmor;
         
-        if (photonView.IsMine) UpdateHealthUI();
+        if (photonView.IsMine) UpdateUI();
 
         if (currentHealth <= 0)
         {
@@ -60,11 +104,21 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
         }
     }
 
-    private void UpdateHealthUI()
+    private void UpdateUI()
     {
         if (_healthBarFill != null)
         {
             _healthBarFill.fillAmount = currentHealth / maxHealth;
+        }
+
+        if (_armorBarFill != null)
+        {
+            _armorBarFill.fillAmount = currentArmor / maxArmor;
+        }
+
+        if (_armorPanel != null)
+        {
+            _armorPanel.SetActive(currentArmor > 0);
         }
     }
 
@@ -94,7 +148,15 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
 
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-        if (stream.IsWriting) stream.SendNext(currentHealth);
-        else currentHealth = (float)stream.ReceiveNext();
+        if (stream.IsWriting) 
+        {
+            stream.SendNext(currentHealth);
+            stream.SendNext(currentArmor);
+        }
+        else 
+        {
+            currentHealth = (float)stream.ReceiveNext();
+            currentArmor = (float)stream.ReceiveNext();
+        }
     }
 }

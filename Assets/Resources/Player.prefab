@@ -1208,6 +1208,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   currentHealth: 0
+  maxArmor: 100
+  currentArmor: 0
   playerModel: {fileID: 3020357406182227700}
 --- !u!114 &2697946925949880216
 MonoBehaviour:
