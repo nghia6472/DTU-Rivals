@@ -6,12 +6,10 @@ using Photon.Pun;
 using TMPro;
 using Photon.Realtime;
 using System.Text.RegularExpressions;
+using UnityEngine.SceneManagement;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
-    [Header("Login UI")]
-    public TMP_InputField userNameText;
-
     [Header("GLOBAL ERROR UI")]
     public GameObject globalBugPanel; 
     public TMP_Text globalBugText;
@@ -27,7 +25,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private string selectedRoomName;
 
     [Header("Panels")]
-    public GameObject LoginPanel;
     public GameObject LobbyPanel;
     public GameObject CreateRoomPanel;
     public GameObject LoadingPanel;
@@ -56,9 +53,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public Sprite[] avatars;
 
     [Header("Validation Settings")]
-    [SerializeField] private int minPlayerNameLength = 5;
     [SerializeField] private int minRoomNameLength = 5;
-
     [SerializeField] private int maxNameLength = 13;
     [SerializeField] private int maxRepeatingChars = 3;
 
@@ -66,24 +61,23 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public TMP_Text playerNameDisplay;
 
     private Coroutine hideErrorCoroutine;
-    
     private bool wasKicked = false;
 
     #region UnityMethods
     void Start()
     {
-        ActivateMyPanel(LoginPanel.name);
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
         PhotonNetwork.AutomaticallySyncScene = true;
 
-        if (userNameText != null) userNameText.characterLimit = maxNameLength;
         if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
 
         HideError();
         
         if (confirmKickPanel != null) confirmKickPanel.SetActive(false);
-        if (SettingsPanel != null) SettingsPanel.SetActive(false); // Giấu Settings lúc mới vào
+        if (SettingsPanel != null) SettingsPanel.SetActive(false); 
+
+        string savedName = PlayerPrefs.GetString("PlayerName", "");
 
         if (PhotonNetwork.InRoom)
         {
@@ -93,28 +87,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         else if (PhotonNetwork.IsConnectedAndReady)
         {
             ActivateMyPanel(LobbyPanel.name);
-            
-            if (playerNameDisplay != null)
-            {
-                playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
-            }
+            if (playerNameDisplay != null) playerNameDisplay.text = PhotonNetwork.LocalPlayer.NickName;
         }
-        else
+        else if (!string.IsNullOrEmpty(savedName))
         {
-            ActivateMyPanel(LoginPanel.name);
-        }
-    }
-    #endregion
-
-    #region UiMethods
-    public void OnLoginClick()
-    {
-        string name = userNameText.text;
-
-        if (ValidateInput(name, "Tên nhân vật", minPlayerNameLength))
-        {
-            HideError();
-            PhotonNetwork.LocalPlayer.NickName = name;
+            PhotonNetwork.LocalPlayer.NickName = savedName;
 
             int savedAvatarID = PlayerPrefs.GetInt("PlayerAvatarIndex", 0);
             ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
@@ -124,38 +101,49 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             PhotonNetwork.ConnectUsingSettings();
             ActivateMyPanel(LoadingPanel.name);
         }
+        else
+        {
+            SceneManager.LoadScene("Login Scene"); 
+        }
     }
+    #endregion
 
-    public void OnGuestLoginClick()
-    {
-        HideError();
-
-        int randomNum = Random.Range(100, 1000); 
-        string guestName = $"Guest{randomNum}";
-        
-        PhotonNetwork.LocalPlayer.NickName = guestName;
-
-        int savedAvatarID = PlayerPrefs.GetInt("PlayerAvatarIndex", 0);
-        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
-        hash.Add("AvatarID", savedAvatarID);
-        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
-
-        PhotonNetwork.ConnectUsingSettings();
-        ActivateMyPanel(LoadingPanel.name);
-    }
-
+    #region UiMethods
     public void QuitGame()
-    { 
+    {
         if (PhotonNetwork.IsConnected)
         {
             PhotonNetwork.Disconnect();
         }
 
-        Application.Quit();
+        PlayerPrefs.DeleteKey("PlayerName");
+        PlayerPrefs.Save();
 
-        #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-        #endif
+        StartCoroutine(LoadLoginSceneSequence("Login Scene"));
+    }
+
+    IEnumerator LoadLoginSceneSequence(string sceneName)
+    {
+        if (LoadingPanel != null) LoadingPanel.SetActive(true);
+        
+        yield return new WaitForSecondsRealtime(0.5f); 
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        operation.allowSceneActivation = false;
+
+        float minLoadTime = 2f;
+        float timer = 0f;
+        
+        while (!operation.isDone)
+        {
+            timer += Time.unscaledDeltaTime;
+            
+            if (operation.progress >= 0.9f && timer >= minLoadTime)
+            {
+                operation.allowSceneActivation = true;
+            }
+            yield return null;
+        }
     }
 
     public void OnClickRoomCreate()
@@ -670,8 +658,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnDisconnected(DisconnectCause cause)
     {
         Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
-        ShowGlobalError("Mất kết nối mạng! Vui lòng đăng nhập lại.");
-        ActivateMyPanel(LoginPanel.name);
+        
+        SceneManager.LoadScene("Login Scene"); 
     }
     #endregion
 
@@ -693,7 +681,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public void ActivateMyPanel(string panelName)
     {
         if (LobbyPanel != null) LobbyPanel.SetActive(panelName.Equals(LobbyPanel.name));
-        if (LoginPanel != null) LoginPanel.SetActive(panelName.Equals(LoginPanel.name));
         if (CreateRoomPanel != null) CreateRoomPanel.SetActive(panelName.Equals(CreateRoomPanel.name));
         if (LoadingPanel != null) LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
         if (RoomListPanel != null) RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));

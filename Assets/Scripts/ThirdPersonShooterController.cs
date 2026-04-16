@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Animations;
 using System.Collections;
 using TMPro;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(ScopeController))]
 [RequireComponent(typeof(CameraSensitivityController))]
@@ -19,7 +20,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [SerializeField] private LayerMask aimColliderLayerMask = new LayerMask();
 
     [Header("True ADS Rotation")]
-    [Tooltip("Kéo xương Spine1 vào đây để nhìn lên xuống")]
     [SerializeField] private Transform spineBone;
 
     [Header("ADS Style")]
@@ -29,9 +29,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [Header("Ammo UI")]
     public TMP_Text currentAmmoText;
     public TMP_Text totalAmmoText;
+    public Image weaponIconDisplay;
     private bool _isReloading = false;
     
-    [Tooltip("Góc ngước lên/xuống tối đa")]
     [SerializeField] private float lookLimitV = 60f;
     
     private float _spineRotationX = 0f; 
@@ -68,13 +68,16 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         if (photonView.IsMine)
         {
-            _inventoryController.Init(0);
+            _inventoryController.Init("Anubis"); 
 
             GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
             if (currentAmmoObj != null) currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
 
             GameObject totalAmmoObj = GameObject.Find("TotalAmmoText");
             if (totalAmmoObj != null) totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
+
+            GameObject iconObj = GameObject.Find("WeaponIconDisplay");
+            if (iconObj != null) weaponIconDisplay = iconObj.GetComponent<Image>();
 
             UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
         }
@@ -85,9 +88,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             foreach (var cam in cams) cam.gameObject.SetActive(false);
             return;
         }
-
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
 
         if (_playerInput != null)
         {
@@ -103,7 +103,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         if (!photonView.IsMine) return;
 
-        HandleCursor();
         HandleWeaponSwitching();
         HandleAimingLogic();
         HandleRotation(); 
@@ -147,8 +146,16 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (!GameManager.isMatchStarted || _isReloading) return;
 
         float scroll = Mouse.current.scroll.y.ReadValue();
-        if (scroll > 0) _inventoryController.EquipNext();
-        else if (scroll < 0) _inventoryController.EquipPrevious();
+        if (scroll > 0) 
+        {
+            _inventoryController.EquipNext();
+            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+        }
+        else if (scroll < 0) 
+        {
+            _inventoryController.EquipPrevious();
+            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+        }
     }
 
     private void HandleAnimation()
@@ -164,15 +171,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         bool playRifleRun = isShootingInput && !isAiming;
         _animator.SetBool(_animIDIsShooting, playRifleRun);
-    }
-
-    private void HandleCursor()
-    {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
-        }
     }
 
     private void HandleAimingLogic()
@@ -221,13 +219,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleShooting()
     {
-        // Khóa bắn súng trong Freeze Time
         if (!GameManager.isMatchStarted) return; 
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         if (currentWeapon == null || _isReloading) return;
+        
+        bool wantsToShoot = false;
+        
+        if (currentWeapon.isAutomatic)
+        {
+            wantsToShoot = _shootAction.IsPressed(); 
+        }
+        else
+        {
+            wantsToShoot = _shootAction.WasPressedThisFrame(); 
+        }
 
-        if (_shootAction.IsPressed() && Time.time >= _nextFireTime)
+        if (wantsToShoot && Time.time >= _nextFireTime)
         {
             if (currentWeapon.currentAmmo > 0) 
             {
@@ -269,6 +277,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (currentAmmoText != null) currentAmmoText.text = weapon.currentAmmo.ToString();
         if (totalAmmoText != null) totalAmmoText.text = "/ " + weapon.totalAmmo.ToString();
+
+        if (weaponIconDisplay != null && weapon.weaponIcon != null)
+        {
+            weaponIconDisplay.sprite = weapon.weaponIcon;
+            weaponIconDisplay.preserveAspect = true;
+            weaponIconDisplay.rectTransform.sizeDelta = weapon.iconUISize;
+        }
     }
 
     private void Shoot(WeaponController weapon)
@@ -278,17 +293,17 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         Vector3 targetPoint = GetMouseWorldPosition();
         Vector3 aimDirection = (targetPoint - weapon.spawnBulletPosition.position).normalized;
 
-        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed);
+        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed, weapon.weaponDamage);
 
         if (_recoilSystem != null)
         {
             bool isAiming = _scopeController != null && _scopeController.IsAiming;
-            _recoilSystem.GenerateRecoil(isAiming);
+            _recoilSystem.GenerateRecoil(isAiming, weapon); 
         }
     }
 
     [PunRPC]
-    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, PhotonMessageInfo info)
+    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, float damage, PhotonMessageInfo info)
     {
         GameObject bulletObj = BulletPool.Instance.GetBullet();
         bulletObj.transform.position = spawnPos;
@@ -303,7 +318,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (bulletScript != null)
         {
             float lag = (float)(PhotonNetwork.Time - info.SentServerTime);
-            bulletScript.Initialize(direction, speed, lag);
+            
+            bulletScript.Initialize(direction, speed, lag, info.Sender.ActorNumber, damage);
         }
     }
 

@@ -48,6 +48,8 @@ MonoBehaviour:
   - RPC_MasterCalculateDamage
   - RPC_SyncHealth
   - RPC_BeKicked
+  - RPC_SetArmor
+  - RPC_SyncHealthAndArmor
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

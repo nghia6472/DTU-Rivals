@@ -21,7 +21,7 @@ public class AvatarSelectorUI : MonoBehaviour
 
     private void Start()
     {
-        animator.SetBool("isStart",true);
+        if(animator != null) animator.SetBool("isStart",true);
     }
 
     public void OpenPanel()
@@ -29,7 +29,6 @@ public class AvatarSelectorUI : MonoBehaviour
         if (avatarSelectPanel != null)
             avatarSelectPanel.SetActive(true);
     }
-
 
     public void SelectAvatar(int index)
     {
@@ -40,17 +39,28 @@ public class AvatarSelectorUI : MonoBehaviour
         }
 
         currentAvatarIndex = index;
-        currentAvatarImage.sprite = AvatarDatabase.Instance.avatars[index];
-
+        
+        if (currentAvatarImage != null)
+        {
+            currentAvatarImage.sprite = AvatarDatabase.Instance.avatars[index];
+        }
 
         ProfileDataManager.AvatarIndex = index;
+        PlayerPrefs.SetInt("PlayerAvatarIndex", index);
+        PlayerPrefs.Save();
 
         avatarSelectPanel.SetActive(false);
-        animator.SetBool("isStart", false);
+        if(animator != null) animator.SetBool("isStart", false);
       
         if (validator != null)
         {
             validator.SetAvatarSelected();
+        }
+        
+        AvatarManager avatarManager = FindObjectOfType<AvatarManager>();
+        if (avatarManager != null)
+        {
+            avatarManager.OnAvatarSelectedFromScrollView(index);
         }
     }
 
