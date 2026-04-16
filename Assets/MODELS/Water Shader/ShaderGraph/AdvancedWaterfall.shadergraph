@@ -3281,8 +3281,8 @@
     "m_ObjectId": "01b1598957e2419bb3e2866fea8906fe",
     "m_Title": "RenderTexture UV/ Ripples",
     "m_Position": {
-        "x": 424.80029296875,
-        "y": 3770.39990234375
+        "x": 426.0,
+        "y": 3772.0
     }
 }
 
@@ -4001,8 +4001,8 @@
     "m_ObjectId": "0e6d210cd21a43c99df611ef14535521",
     "m_Title": "Foam Line",
     "m_Position": {
-        "x": 831.2001953125,
-        "y": 1312.0001220703125
+        "x": 832.0,
+        "y": 1313.0
     }
 }
 
@@ -5256,8 +5256,8 @@
     "m_ObjectId": "1f1b7b248f4a4ee988d00e1f7658ee74",
     "m_Title": "Side Foam/ Edge foam/ Ripples combined",
     "m_Position": {
-        "x": 4334.39990234375,
-        "y": 499.199951171875
+        "x": 4335.0,
+        "y": 501.0
     }
 }
 
@@ -7364,8 +7364,8 @@
     "m_ObjectId": "36987e0bfcf340b9abff234a8421fa15",
     "m_Title": "Reflections",
     "m_Position": {
-        "x": 1368.7998046875,
-        "y": 2912.0
+        "x": 1370.0,
+        "y": 2913.0
     }
 }
 
@@ -8043,8 +8043,8 @@
     "m_ObjectId": "3f11ed41a3c5478598a7e44e80cc81be",
     "m_Title": "RippleSpeed",
     "m_Position": {
-        "x": -6965.60009765625,
-        "y": -963.2000122070313
+        "x": -6965.0,
+        "y": -962.0
     }
 }
 
@@ -9133,8 +9133,8 @@
     "m_ObjectId": "4b89952a281a479db2bfdb5bcfdd5e02",
     "m_Title": "Refraction",
     "m_Position": {
-        "x": 1586.39990234375,
-        "y": 2186.39990234375
+        "x": 1587.0,
+        "y": 2188.0
     }
 }
 
@@ -10053,8 +10053,8 @@
     "m_ObjectId": "5c49ac7f969c43dfa615311badcd165a",
     "m_Title": "Depth Colors",
     "m_Position": {
-        "x": 2100.800048828125,
-        "y": 1090.39990234375
+        "x": 2101.0,
+        "y": 1092.0
     }
 }
 
@@ -10287,8 +10287,8 @@
     "m_ObjectId": "6108e34ebf154e6a82b77475a31b2d3f",
     "m_Title": "Flow Speed & Direction",
     "m_Position": {
-        "x": -3671.199951171875,
-        "y": -1223.2001953125
+        "x": -3671.0,
+        "y": -1222.0
     }
 }
 
@@ -11170,8 +11170,8 @@
     "m_ObjectId": "6bc514bdde034b3bb6069c145eef06ee",
     "m_Title": "Triplanar Lerp Together Top and Side Textures Based on World NOrmals",
     "m_Position": {
-        "x": -1787.2001953125,
-        "y": 778.39990234375
+        "x": -1787.0,
+        "y": 779.0
     }
 }
 
@@ -12584,8 +12584,8 @@
     "m_ObjectId": "7fc11badddc6471a850eedf840766bf1",
     "m_Title": "Top/Side Shine/Foam",
     "m_Position": {
-        "x": -276.0001220703125,
-        "y": -2605.60009765625
+        "x": -275.0,
+        "y": -2604.0
     }
 }
 
@@ -13488,8 +13488,8 @@
     "m_ObjectId": "8d31f877d55646219070855d654e7af0",
     "m_Title": "Controlling",
     "m_Position": {
-        "x": -5971.19921875,
-        "y": -639.2000122070313
+        "x": -5971.0,
+        "y": -638.0
     }
 }
 
@@ -15765,8 +15765,8 @@
     "m_ObjectId": "ae17abfb7d404088acc6fe75c0f6a1ae",
     "m_Title": "Ripple Center",
     "m_Position": {
-        "x": -7456.0009765625,
-        "y": -516.0
+        "x": -7455.0,
+        "y": -515.0
     }
 }
 
@@ -16148,8 +16148,8 @@
     "m_ObjectId": "b42140c121d74f4c960afe6771ba4c5d",
     "m_Title": "World Positions",
     "m_Position": {
-        "x": -3040.000244140625,
-        "y": -420.0000305175781
+        "x": -3040.0,
+        "y": -419.0
     }
 }
 
@@ -17457,8 +17457,8 @@
     "m_ObjectId": "c3f71299048f4a568042434bf14c428e",
     "m_Title": "Foam Line with noise and cutoffs",
     "m_Position": {
-        "x": 2636.800048828125,
-        "y": 1690.39990234375
+        "x": 2637.0,
+        "y": 1691.0
     }
 }
 
@@ -18051,8 +18051,8 @@
     "m_ObjectId": "ca4ad1c1a4614d9291b3c3de98a54808",
     "m_Title": "Normals",
     "m_Position": {
-        "x": 2244.800048828125,
-        "y": -604.800048828125
+        "x": 2245.0,
+        "y": -603.0
     }
 }
 
@@ -21321,8 +21321,8 @@
     "m_ObjectId": "f46267eac462463b88103f4356ab16ca",
     "m_Title": "Top Texture",
     "m_Position": {
-        "x": -1659.2001953125,
-        "y": -1221.60009765625
+        "x": -1658.0,
+        "y": -1221.0
     }
 }
 
@@ -21694,8 +21694,8 @@
     "m_ObjectId": "fa946bd34ec84fa0ac63e96988d15a2c",
     "m_Title": "Side Textures",
     "m_Position": {
-        "x": -1571.2001953125,
-        "y": -516.800048828125
+        "x": -1571.0,
+        "y": -516.0
     }
 }
 
