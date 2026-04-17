@@ -207,8 +207,10 @@ public class MainMenuManager : MonoBehaviour
             case var panel when panel == RoomCreatePanel:
                 StartCoroutine(CloseRoomCreatePanelThen(OpenJoinCreateRoomPanel));
                 break;
-
+            case var panel when panel == MainMenuPanel:
+                break;
             default:
+                OpenOptionsPanel();
                 break;
         }
     }
@@ -247,6 +249,7 @@ public class MainMenuManager : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
+            Debug.Log("Back");
             Back();
         }
     }
