@@ -8604,7 +8604,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.0007742001, y: -0.00047302246}
+  m_AnchoredPosition: {x: -0.0007742001, y: -0.0016937256}
   m_SizeDelta: {x: 0, y: 222.05}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1008943190
@@ -9504,7 +9504,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   avatars:
-  - {fileID: 2117103998, guid: 6a891de35a416ae409ff2aba1d9a2db2, type: 3}
+  - {fileID: 424421857, guid: 52115da1585de254d8a3ef304797c206, type: 3}
   - {fileID: -835076291, guid: 825cf4eae40dba847bd2b7886287fe42, type: 3}
   - {fileID: -234509165, guid: d9710085ed21e3a498613115c8b38b01, type: 3}
   - {fileID: -487607975, guid: 210171bca021ff744a3f750c47b02f70, type: 3}
@@ -10302,7 +10302,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2117103998, guid: 6a891de35a416ae409ff2aba1d9a2db2, type: 3}
+  m_Sprite: {fileID: 865967008, guid: 72922f5f39858f5488c9b39273531954, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
