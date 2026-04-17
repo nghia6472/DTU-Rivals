@@ -1187,13 +1187,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  hipfireVerticalRecoil: {x: 1, y: 2.5}
-  hipfireHorizontalRecoil: {x: -1.5, y: 1.5}
-  adsVerticalRecoil: {x: 0.5, y: 1.2}
-  adsHorizontalRecoil: {x: -0.5, y: 0.5}
-  snappiness: 20
-  returnSpeed: 0
-  resetCooldown: 0.3
 --- !u!114 &6290507403376337499
 MonoBehaviour:
   m_ObjectHideFlags: 0

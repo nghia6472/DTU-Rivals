@@ -45,8 +45,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponName: Hands
+  isAutomatic: 1
   fireRate: 0
   bulletSpeed: 0
+  weaponDamage: 30
+  hipfireVerticalRecoil: {x: 0, y: 0}
+  hipfireHorizontalRecoil: {x: 0, y: 0}
+  adsVerticalRecoil: {x: 0, y: 0}
+  adsHorizontalRecoil: {x: 0, y: 0}
+  snappiness: 0
+  returnSpeed: 0
+  resetCooldown: 0
   magSize: 0
   currentAmmo: 0
   totalAmmo: 0
