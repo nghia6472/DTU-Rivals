@@ -143,7 +143,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleWeaponSwitching()
     {
-        if (!GameManager.isMatchStarted || _isReloading) return;
+        if (_isReloading) return; 
 
         float scroll = Mouse.current.scroll.y.ReadValue();
         if (scroll > 0) 
@@ -165,8 +165,15 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         bool isAiming = _aimAction != null && _aimAction.IsPressed();
         bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted;
 
+        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
+        
+        _animator.SetBool("IsArmed", isArmed);
+
         float animSpeed = 10f;
-        float targetWeight = (isAiming || isShootingInput || _isReloading) ? 1f : 0f;
+    
+        float targetWeight = (isAiming || isShootingInput || _isReloading || !isArmed) ? 1f : 0f;
+        
         _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
 
         bool playRifleRun = isShootingInput && !isAiming;
@@ -175,7 +182,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleAimingLogic()
     {
-        bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading;
+        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
+        bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading && isArmed;
         
         if (_scopeController != null) _scopeController.ToggleScope(isAimingInput);
         if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(isAimingInput);

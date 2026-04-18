@@ -2644,7 +2644,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &401074722
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5607,7 +5607,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &771242855
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12108,7 +12108,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1913442448
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12573,7 +12573,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10296245, guid: b35e8b51434bbc548956d214dff875e7, type: 3}
+  m_Sprite: {fileID: -1068350618, guid: 3b7d4480a0ad05243b6f7d7edf523005, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -13140,7 +13140,7 @@ MonoBehaviour:
   confirmKickPanel: {fileID: 599423179}
   confirmKickText: {fileID: 742393214}
   avatars:
-  - {fileID: 2117103998, guid: 6a891de35a416ae409ff2aba1d9a2db2, type: 3}
+  - {fileID: 424421857, guid: 52115da1585de254d8a3ef304797c206, type: 3}
   - {fileID: -835076291, guid: 825cf4eae40dba847bd2b7886287fe42, type: 3}
   - {fileID: -234509165, guid: d9710085ed21e3a498613115c8b38b01, type: 3}
   - {fileID: -487607975, guid: 210171bca021ff744a3f750c47b02f70, type: 3}

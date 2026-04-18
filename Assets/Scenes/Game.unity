@@ -27580,7 +27580,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256ff95e2a57a5748b69e8615b1e742c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 3020357406182227700, guid: a64de40814b42724fbf64780d0dc69b5, type: 3}
+  playerPrefab: {fileID: 8423204594266241582, guid: dced2de40a2bfd6498bf88d23425a28e, type: 3}
   spawnPointA: {fileID: 1643466568}
   spawnPointB: {fileID: 327344450}
   sceneCamera: {fileID: 2140031819}
@@ -27839,11 +27839,11 @@ RectTransform:
   - {fileID: 1472108}
   - {fileID: 339302487}
   - {fileID: 589241971}
-  - {fileID: 1041363929}
   - {fileID: 1293865599}
   - {fileID: 2109586462}
-  - {fileID: 1587526407}
   - {fileID: 1800784388}
+  - {fileID: 1587526407}
+  - {fileID: 1041363929}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
