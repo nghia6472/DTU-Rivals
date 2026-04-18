@@ -13,7 +13,11 @@ public class GameManager : MonoBehaviourPunCallbacks
     [SerializeField] Transform spawnPointA;
     [SerializeField] Transform spawnPointB;
     [SerializeField] GameObject sceneCamera;
+    
+    [Header("Team & Loading UI")]
     [SerializeField] GameObject teamSelectionPanel;
+    [SerializeField] GameObject loadingPanel;
+    public float loadingDuration = 2f;
 
     [Header("Match Settings")]
     public int roundsToWin = 2;
@@ -52,7 +56,9 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     void Start()
     {
-        teamSelectionPanel.SetActive(true);
+        if (loadingPanel != null) loadingPanel.SetActive(true);
+        if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
+        
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
@@ -64,6 +70,16 @@ public class GameManager : MonoBehaviourPunCallbacks
         {
             CursorController.Instance.SetCursorState(false);
         }
+
+        StartCoroutine(TransitionToTeamSelection());
+    }
+
+    private IEnumerator TransitionToTeamSelection()
+    {
+        yield return new WaitForSeconds(loadingDuration);
+
+        if (loadingPanel != null) loadingPanel.SetActive(false);
+        if (teamSelectionPanel != null) teamSelectionPanel.SetActive(true);
     }
 
     public bool CanOpenShop()
