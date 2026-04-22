@@ -68,7 +68,7 @@ public class ProfileCreateValidator : MonoBehaviour
             PlayerPrefs.SetInt("PlayerAvatarIndex", ProfileDataManager.AvatarIndex);
             PlayerPrefs.Save();
 
-            StartCoroutine(LoadSceneSequence("Lobby"));
+            StartCoroutine(LoadSceneSequence("MainMenu"));
         }
     }
 
@@ -91,7 +91,7 @@ public class ProfileCreateValidator : MonoBehaviour
         PlayerPrefs.SetInt("PlayerAvatarIndex", finalAvatarIndex); 
         PlayerPrefs.Save();
 
-        StartCoroutine(LoadSceneSequence("Lobby"));
+        StartCoroutine(LoadSceneSequence("MainMenu"));
     }
 
     public void ImportAvatarFromPC()

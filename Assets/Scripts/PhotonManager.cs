@@ -119,7 +119,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PlayerPrefs.DeleteKey("PlayerName");
         PlayerPrefs.Save();
 
-        StartCoroutine(LoadLoginSceneSequence("Login Scene"));
+        StartCoroutine(LoadLoginSceneSequence("MainMenu"));
     }
 
     IEnumerator LoadLoginSceneSequence(string sceneName)
@@ -659,7 +659,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
         
-        SceneManager.LoadScene("Login Scene"); 
+        SceneManager.LoadScene("MainMenu"); 
     }
     #endregion
 
