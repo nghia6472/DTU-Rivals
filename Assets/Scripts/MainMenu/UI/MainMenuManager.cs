@@ -24,9 +24,12 @@ public class MainMenuManager : MonoBehaviour
     public GameObject LabelPanelTop;
     public GameObject LabelPanelBottom;
     private GameObject currentPanel;
+
     public Animator animator;
     public Animator buttonani;
     public Animator roomani;
+    public Animator roomListAni;
+    public Animator lobbyAni;
 
     private void Start()
     {
@@ -133,6 +136,8 @@ public class MainMenuManager : MonoBehaviour
         ShowPanel(Room_List_LobbyPanel, "");
         LabelPanelBottom.SetActive(true);
         UserPanel.SetActive(false);
+        
+        if (roomListAni != null) roomListAni.SetBool("Open", true);
     }
 
     public void OpenJoinRoomPanel()
@@ -180,7 +185,7 @@ public class MainMenuManager : MonoBehaviour
                 StartCoroutine(CloseRoomCreatePanelThen(OpenJoinCreateRoomPanel));
                 break;
             case var panel when panel == Room_List_LobbyPanel:
-                OpenJoinCreateRoomPanel();
+                StartCoroutine(CloseRoomListThen(OpenJoinCreateRoomPanel));
                 break;
             case var panel when panel == MainMenuPanel:
                 break;
@@ -188,6 +193,13 @@ public class MainMenuManager : MonoBehaviour
                 OpenOptionsPanel();
                 break;
         }
+    }
+
+    IEnumerator CloseRoomListThen(System.Action onClosed)
+    {
+        if (roomListAni != null) roomListAni.SetBool("Open", false);
+        yield return new WaitForSeconds(0.5f);
+        onClosed?.Invoke();
     }
 
     IEnumerator CloseRoomCreatePanelThen(System.Action onClosed)
@@ -242,6 +254,8 @@ public class MainMenuManager : MonoBehaviour
             currentPanel = Room_List_LobbyPanel;
             LabelPanelBottom.SetActive(true);
             UserPanel.SetActive(false);
+            
+            if (roomListAni != null) roomListAni.SetBool("Open", true);
         }
         else if (MainMenuPanel.activeInHierarchy && currentPanel != MainMenuPanel)
         {

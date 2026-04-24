@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 03243b36dcc494a47a792cfc82dfc4ee
+guid: a7b4a0e8c5cd02f4a84dd0a6526e76fd
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -97,13 +97,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: logo_0
+      name: logo-dh-duy-tan_0
       rect:
         serializedVersion: 2
-        x: 37
-        y: 63
-        width: 1974
-        height: 1950
+        x: 0
+        y: 0
+        width: 500
+        height: 500
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -112,8 +112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1c44b9b717633224b98af6b7465991ba
-      internalID: 1052010831
+      spriteID: e70634282f1a534418dfb68017a5b332
+      internalID: -1467909200
       vertices: []
       indices: 
       edges: []
@@ -122,7 +122,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: be3325cc8e4c69e44a29a4258c47e5c3
+    spriteID: 1a092c364cf6d514a8638470f98e044d
     internalID: 0
     vertices: []
     indices: 
@@ -132,7 +132,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      logo_0: 1052010831
+      logo-dh-duy-tan_0: -1467909200
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 61645cdda0dad63419387219edfdef2c
+guid: 6c8bb42cf1fce944cbcf048127760790
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -97,13 +97,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: crownicon_0
+      name: crown_0
       rect:
         serializedVersion: 2
-        x: 66
-        y: 46
-        width: 472
-        height: 404
+        x: 85
+        y: 118
+        width: 342
+        height: 276
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -112,8 +112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1864f6b0e5b148f438ebd22434c7788d
-      internalID: 174213095
+      spriteID: 99880064589b93f448893f36e9b99ab1
+      internalID: 1085118954
       vertices: []
       indices: 
       edges: []
@@ -122,7 +122,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 994c3cfa62cee284fac18ef9581799a8
+    spriteID: c01133081fdc61f44bb718ef82e9e461
     internalID: 0
     vertices: []
     indices: 
@@ -132,7 +132,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      crownicon_0: 174213095
+      crown_0: 1085118954
+      crown_1: 1394929362
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
