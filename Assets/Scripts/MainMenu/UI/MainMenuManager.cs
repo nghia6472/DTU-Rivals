@@ -2,7 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static System.TimeZoneInfo;
 
 public class MainMenuManager : MonoBehaviour
 {
@@ -20,8 +19,6 @@ public class MainMenuManager : MonoBehaviour
     public GameObject JoinRoomPanel;
     public GameObject PasswordPanel;
 
-
-
     [Header("Label")]
     public TextMeshProUGUI labelText;
     public GameObject LabelPanelTop;
@@ -35,8 +32,6 @@ public class MainMenuManager : MonoBehaviour
     {
         ShowMainMenu();
     }
-
-    // ================= CORE =================
 
     void HideAllPanels()
     {
@@ -73,9 +68,6 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-
-    // ================= MAIN =================
-
     public void ShowMainMenu()
     {
         ShowPanel(MainMenuPanel);
@@ -85,23 +77,19 @@ public class MainMenuManager : MonoBehaviour
     public void OpenOptionsPanel()
     {
         ShowPanel(OptionsPanel, "OPTIONS");
-        animator.SetBool("Open",true);
+        if (animator != null) animator.SetBool("Open",true);
     }
 
     public void OpenAudioPanel()
     {
-        
         StartCoroutine(CloseOptionsThen(() =>
         {
             ShowPanel(AudioPanel, "Audio");
         }));
-
     }
-
 
     public void OpenVideoPanel()
     {
-        
         StartCoroutine(CloseOptionsThen(() =>
         {
             ShowPanel(VideoPanel, "Video");
@@ -110,7 +98,6 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenControlPanel()
     {
-        
         StartCoroutine(CloseOptionsThen(() =>
         {
             ShowPanel(ControlsPanel, "Controls");
@@ -119,7 +106,6 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenKeyBindingPanel()
     {
-    
         StartCoroutine(CloseOptionsThen(() =>
         {
             ShowPanel(KeyBindingPanel, "Key Binding");
@@ -131,7 +117,7 @@ public class MainMenuManager : MonoBehaviour
         ShowPanel(Join_Create_Room_Panel, "");
         LabelPanelBottom.SetActive(true);
         UserPanel.SetActive(true);
-        buttonani.SetBool("isOpen",true);
+        if (buttonani != null) buttonani.SetBool("isOpen",true);
     }
 
     public void OpenCreateRoomPanel()
@@ -139,13 +125,13 @@ public class MainMenuManager : MonoBehaviour
         ShowPanel(RoomCreatePanel, "");
         LabelPanelBottom.SetActive(true);
         UserPanel.SetActive(false);
-        roomani.SetBool("Open", true);
+        if (roomani != null) roomani.SetBool("Open", true);
     }
 
     public void OpenRoomListPanel()
     {
         ShowPanel(Room_List_LobbyPanel, "");
-        LabelPanelBottom.SetActive(false );
+        LabelPanelBottom.SetActive(true);
         UserPanel.SetActive(false);
     }
 
@@ -161,51 +147,40 @@ public class MainMenuManager : MonoBehaviour
         PasswordPanel.SetActive(true);
     }
 
-
-    // ================= BACK =================
-
     public void ClosePasswordPanel()
     {
         PasswordPanel.SetActive(false);
     }
 
-
-    //public void Back()
-    //{
-    //    if (currentPanel == OptionsPanel)
-    //    {
-    //        StartCoroutine(CloseOptionsThen(() =>
-    //        {
-    //            ShowMainMenu();
-    //        }));
-    //    }
-    //    else if (currentPanel == Join_Create_Room_Panel)
-    //    {
-    //        StartCoroutine(CloseJoinThen(() =>
-    //        {
-    //            ShowMainMenu();
-    //        }));
-    //    }
-    //    else
-    //    {
-    //        OpenOptionsPanel();
-    //    }
-    //}
-
+    public void TransitionToRoomList()
+    {
+        StartCoroutine(CloseJoinThen(() =>
+        {
+            PhotonManager pm = Object.FindFirstObjectByType<PhotonManager>();
+            if (pm != null)
+            {
+                pm.RoomListBtnClicked();
+            }
+        }));
+    }
 
     public void Back()
     {
+        if (currentPanel == null) return; 
+
         switch (currentPanel)
         {
             case var panel when panel == OptionsPanel:
                 StartCoroutine(CloseOptionsThen(ShowMainMenu));
                 break;
-
             case var panel when panel == Join_Create_Room_Panel:
                 StartCoroutine(CloseJoinThen(ShowMainMenu));
                 break;
             case var panel when panel == RoomCreatePanel:
                 StartCoroutine(CloseRoomCreatePanelThen(OpenJoinCreateRoomPanel));
+                break;
+            case var panel when panel == Room_List_LobbyPanel:
+                OpenJoinCreateRoomPanel();
                 break;
             case var panel when panel == MainMenuPanel:
                 break;
@@ -215,42 +190,69 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-
-
-
     IEnumerator CloseRoomCreatePanelThen(System.Action onClosed)
     {
-        buttonani.SetBool("isOpen", false);
-
+        if (roomani != null) roomani.SetBool("Open", false);
         yield return new WaitForSeconds(0.5f);
-
         onClosed?.Invoke();
     }
 
     IEnumerator CloseJoinThen(System.Action onClosed)
     {
-        buttonani.SetBool("isOpen", false);
-
+        if (buttonani != null) buttonani.SetBool("isOpen", false);
         yield return new WaitForSeconds(0.5f);
-
         onClosed?.Invoke();
     }
 
     IEnumerator CloseOptionsThen(System.Action onClosed)
     {
-        animator.SetBool("Open", false);
-
+        if (animator != null) animator.SetBool("Open", false);
         yield return new WaitForSeconds(0.09f); 
-
         onClosed?.Invoke();
     }
 
     void Update()
     {
+        AutoSyncWithPhotonManager();
+
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            Debug.Log("Back");
             Back();
+        }
+    }
+
+    void AutoSyncWithPhotonManager()
+    {
+        if (Join_Create_Room_Panel.activeInHierarchy && currentPanel != Join_Create_Room_Panel)
+        {
+            currentPanel = Join_Create_Room_Panel;
+            LabelPanelBottom.SetActive(true);
+            UserPanel.SetActive(true);
+            if (buttonani != null) buttonani.SetBool("isOpen", true);
+        }
+        else if (RoomCreatePanel.activeInHierarchy && currentPanel != RoomCreatePanel)
+        {
+            currentPanel = RoomCreatePanel;
+            LabelPanelBottom.SetActive(true);
+            UserPanel.SetActive(false);
+            if (roomani != null) roomani.SetBool("Open", true);
+        }
+        else if (Room_List_LobbyPanel.activeInHierarchy && currentPanel != Room_List_LobbyPanel)
+        {
+            currentPanel = Room_List_LobbyPanel;
+            LabelPanelBottom.SetActive(true);
+            UserPanel.SetActive(false);
+        }
+        else if (MainMenuPanel.activeInHierarchy && currentPanel != MainMenuPanel)
+        {
+            currentPanel = MainMenuPanel;
+            UserPanel.SetActive(true);
+        }
+
+        if (currentPanel != null && !currentPanel.activeInHierarchy)
+        {
+            LabelPanelBottom.SetActive(false);
+            currentPanel = null;
         }
     }
 }

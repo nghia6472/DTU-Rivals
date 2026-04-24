@@ -24,12 +24,20 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public TMP_InputField joinPasswordInput;
     private string selectedRoomName;
 
+    [Header("Room Description UI")]
+    public GameObject descriptionPanel;
+    public TMP_Text descRoomNameText;
+    public TMP_Text descStatusText;
+    public TMP_Text descGameModeText;
+    public TMP_Text descMapText; 
+    public GameObject joinRoomButtonObj; 
+
     [Header("Panels")]
     public GameObject LobbyPanel;
+    public GameObject joinCreateRoomPanel; 
     public GameObject CreateRoomPanel;
     public GameObject LoadingPanel;
     public GameObject RoomListPanel;
-    public GameObject SettingsPanel; 
 
     private Dictionary <string, RoomInfo> roomListData;
 
@@ -43,6 +51,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public GameObject playerListItemPrefab;
     public GameObject playerListItemParent;
     public GameObject PlayButton;
+
+    [Header("Inside Room Info UI")]
+    public TMP_Text inRoomNameText;
+    public TMP_Text inRoomGameModeText;
+    public TMP_Text inRoomMapText;
     
     [Header("Kick Player UI")]
     public GameObject confirmKickPanel;
@@ -62,6 +75,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private Coroutine hideErrorCoroutine;
     private bool wasKicked = false;
+    private bool justLeftRoom = false;
 
     #region UnityMethods
     void Start()
@@ -75,7 +89,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         HideError();
         
         if (confirmKickPanel != null) confirmKickPanel.SetActive(false);
-        if (SettingsPanel != null) SettingsPanel.SetActive(false); 
+        if (descriptionPanel != null) descriptionPanel.SetActive(false); 
+        if (joinRoomButtonObj != null) joinRoomButtonObj.SetActive(false);
 
         string savedName = PlayerPrefs.GetString("PlayerName", "");
 
@@ -83,6 +98,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             ActivateMyPanel(InsideRoomPanel.name);
             UpdatePlayerListUI();
+            UpdateInsideRoomInfo();
         }
         else if (PhotonNetwork.IsConnectedAndReady)
         {
@@ -146,11 +162,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
     }
 
+    public void OnClickMainMenuPlay()
+    {
+        ActivateMyPanel(joinCreateRoomPanel.name);
+    }
+
     public void OnClickRoomCreate()
     {
-        if (!PhotonNetwork.IsConnectedAndReady)
+        if (!PhotonNetwork.IsConnectedAndReady || !PhotonNetwork.InLobby)
         {
-            ShowGlobalError("Chưa kết nối ổn định với máy chủ! Vui lòng chờ giây lát...");
+            ShowGlobalError("Đang kết nối lại với sảnh, vui lòng đợi...");
             return;
         }
 
@@ -188,25 +209,51 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (roomListData.ContainsKey(roomName))
         {
+            selectedRoomName = roomName;
             RoomInfo info = roomListData[roomName];
+            if (descriptionPanel != null) descriptionPanel.SetActive(true);
+            if (joinRoomButtonObj != null) joinRoomButtonObj.SetActive(true);
+
+            if (descRoomNameText != null) descRoomNameText.text = "Room name: " + info.Name;
             
-            if (!info.IsOpen)
+            string modeDisplay = info.CustomProperties.ContainsKey("gm") ? (string)info.CustomProperties["gm"] : "Unknown";
+            if (descGameModeText != null) descGameModeText.text = "Gamemode: " + modeDisplay;
+
+            if (descStatusText != null)
             {
-                ShowGlobalError("Phòng này đã bắt đầu!");
-                return; 
+                if (!info.IsOpen) descStatusText.text = "Status: In Battle";
+                else descStatusText.text = "Status: On Waiting";
             }
-            
-            if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
-            {
-                selectedRoomName = roomName;
-                joinPasswordInput.text = "";
-                joinPasswordPanel.SetActive(true);
-                joinPasswordPanel.transform.SetAsLastSibling();
-            }
-            else
-            {
-                RoomJoinFromList(roomName);
-            }
+
+            if (descMapText != null) descMapText.text = "Map: DTU University";
+        }
+    }
+
+    public void OnClickJoinSelectedRoom()
+    {
+        if (string.IsNullOrEmpty(selectedRoomName) || !roomListData.ContainsKey(selectedRoomName))
+        {
+            ShowGlobalError("Vui lòng chọn một phòng ở danh sách bên trái!");
+            return;
+        }
+
+        RoomInfo info = roomListData[selectedRoomName];
+
+        if (!info.IsOpen)
+        {
+            ShowGlobalError("Phòng này đã bắt đầu!");
+            return; 
+        }
+
+        if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
+        {
+            joinPasswordInput.text = "";
+            joinPasswordPanel.SetActive(true);
+            joinPasswordPanel.transform.SetAsLastSibling();
+        }
+        else
+        {
+            RoomJoinFromList(selectedRoomName);
         }
     }
 
@@ -270,23 +317,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         else
         {
             ShowGlobalError("Không tìm thấy phòng phù hợp!");
-        }
-    }
-
-    public void OpenSettingsPanel()
-    {
-        if (SettingsPanel != null)
-        {
-            SettingsPanel.SetActive(true);
-            SettingsPanel.transform.SetAsLastSibling();
-        }
-    }
-
-    public void CloseSettingsPanel()
-    {
-        if (SettingsPanel != null) 
-        {
-            SettingsPanel.SetActive(false);
         }
     }
 
@@ -358,7 +388,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnCancelClick()
     {
-        ActivateMyPanel(LobbyPanel.name);
+        ActivateMyPanel(joinCreateRoomPanel.name);
     }
 
     public void RoomListBtnClicked()
@@ -368,6 +398,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void BackFromRoomList()
     {
+        ActivateMyPanel(joinCreateRoomPanel.name);
+    }
+
+    public void BackToMainMenu()
+    {
         ActivateMyPanel(LobbyPanel.name);
     }
 
@@ -375,11 +410,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if(PhotonNetwork.InRoom)
         {
+            justLeftRoom = true; 
+            ActivateMyPanel(LoadingPanel.name); 
             PhotonNetwork.LeaveRoom(); 
         }
         else
         {
-            ActivateMyPanel(LobbyPanel.name);
+            ActivateMyPanel(joinCreateRoomPanel.name);
         }
     }
 
@@ -396,7 +433,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 
                 if (confirmKickText != null)
                 {
-                    confirmKickText.text = "Bạn muốn kick người chơi này?";
+                    confirmKickText.text = "Want to kick this player?";
                 }
             }
         }
@@ -447,7 +484,15 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
             else
             {
-                ActivateMyPanel(LobbyPanel.name);
+                if (justLeftRoom)
+                {
+                    ActivateMyPanel(joinCreateRoomPanel.name);
+                    justLeftRoom = false; 
+                }
+                else 
+                {
+                    ActivateMyPanel(LobbyPanel.name);
+                }
             }
 
             if (playerNameDisplay != null)
@@ -459,13 +504,41 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
-        ShowGlobalError("Tên phòng đã tồn tại!");
+        ShowGlobalError("Tên phòng đã tồn tại hoặc mạng không ổn định!");
     }
 
     public override void OnJoinedRoom()
     {
+        ActivateMyPanel(LoadingPanel.name);
+        
+        StartCoroutine(TransitionToInsideRoom());
+    }
+
+    private IEnumerator TransitionToInsideRoom()
+    {
+        yield return new WaitForSecondsRealtime(1f);
+
         ActivateMyPanel(InsideRoomPanel.name);
         UpdatePlayerListUI();
+        UpdateInsideRoomInfo();
+    }
+
+    private void UpdateInsideRoomInfo()
+    {
+        if (PhotonNetwork.InRoom)
+        {
+            if (inRoomNameText != null) 
+                inRoomNameText.text = "Room name: " + PhotonNetwork.CurrentRoom.Name;
+            
+            string modeDisplay = PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("gm") ? 
+                                 (string)PhotonNetwork.CurrentRoom.CustomProperties["gm"] : "Unknown";
+            
+            if (inRoomGameModeText != null) 
+                inRoomGameModeText.text = "Gamemode: " + modeDisplay;
+            
+            if (inRoomMapText != null) 
+                inRoomMapText.text = "Map: DTU University";
+        }
     }
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
@@ -574,11 +647,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftRoom()
     {
-        if (!wasKicked) 
-        {
-            ActivateMyPanel(LoadingPanel.name); 
-        }
-        
         CloseConfirmKickPanel();
         
         if (playerListItemParent != null)
@@ -616,33 +684,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             if (roomListParent == null) break; 
 
             GameObject roomListItemObject = Instantiate(roomListPrefabs);
-            roomListItemObject.transform.SetParent(roomListParent.transform);
+            roomListItemObject.transform.SetParent(roomListParent.transform, false);
             roomListItemObject.transform.localScale = Vector3.one;
             
             roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text = roomItem.Name;
-
-            string modeDisplay = (roomItem.CustomProperties.ContainsKey("gm")) ? (string)roomItem.CustomProperties["gm"] : "Unknown";
-            roomListItemObject.transform.GetChild(1).gameObject.GetComponent<TMP_Text>().text = modeDisplay;
             
-            Button joinBtn = roomListItemObject.transform.GetChild(2).gameObject.GetComponent<Button>();
-            joinBtn.onClick.RemoveAllListeners();
-            joinBtn.interactable = true;
-            joinBtn.onClick.AddListener(() => OnRoomItemClick(roomItem.Name));
-
-            if (roomListItemObject.transform.childCount >= 4)
+            Button itemBtn = roomListItemObject.GetComponent<Button>();
+            if (itemBtn != null)
             {
-                TMP_Text statusText = roomListItemObject.transform.GetChild(3).gameObject.GetComponent<TMP_Text>();
-                
-                if (!roomItem.IsOpen) 
-                {
-                    statusText.text = "Đang trong trận";
-                    statusText.color = Color.red;
-                }
-                else
-                {
-                    statusText.text = "Chưa bắt đầu";
-                    statusText.color = Color.green;
-                }
+                itemBtn.onClick.RemoveAllListeners();
+                itemBtn.onClick.AddListener(() => OnRoomItemClick(roomItem.Name)); 
             }
 
             roomListGameobject.Add(roomItem.Name, roomListItemObject);  
@@ -681,11 +732,20 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public void ActivateMyPanel(string panelName)
     {
         if (LobbyPanel != null) LobbyPanel.SetActive(panelName.Equals(LobbyPanel.name));
+        if (joinCreateRoomPanel != null) joinCreateRoomPanel.SetActive(panelName.Equals(joinCreateRoomPanel.name));
         if (CreateRoomPanel != null) CreateRoomPanel.SetActive(panelName.Equals(CreateRoomPanel.name));
         if (LoadingPanel != null) LoadingPanel.SetActive(panelName.Equals(LoadingPanel.name));
         if (RoomListPanel != null) RoomListPanel.SetActive(panelName.Equals(RoomListPanel.name));
         if (InsideRoomPanel != null) InsideRoomPanel.SetActive(panelName.Equals(InsideRoomPanel.name));
         if (joinPasswordPanel != null) joinPasswordPanel.SetActive(false);
+
+        if (panelName.Equals(RoomListPanel.name))
+        {
+            selectedRoomName = "";
+            if (descriptionPanel != null) descriptionPanel.SetActive(false);
+            if (joinRoomButtonObj != null) joinRoomButtonObj.SetActive(false);
+        }
+
         HideError();
     }
     #endregion
