@@ -497,12 +497,22 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.InRoom)
         {
-            if (wasKicked)
+            if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
+            {
+                ActivateMyPanel(RoomListPanel.name);
+                ShowGlobalError("Phòng đã giải tán");
+                
+                PlayerPrefs.SetInt("RoomDisbanded", 0); 
+                PlayerPrefs.Save();
+            }
+           
+            else if (wasKicked)
             {
                 ActivateMyPanel(RoomListPanel.name);
                 ShowGlobalError("Bạn đã bị kick khỏi phòng!");
                 wasKicked = false;
             }
+
             else
             {
                 if (justLeftRoom)
@@ -596,12 +606,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (PhotonNetwork.InRoom)
         {
-            UpdatePlayerListUI();
+            PlayerPrefs.SetInt("RoomDisbanded", 1);
+            PlayerPrefs.Save();
             
-            if (!PhotonNetwork.IsMasterClient && confirmKickPanel != null && confirmKickPanel.activeSelf)
-            {
-                CloseConfirmKickPanel();
-            }
+            PhotonNetwork.LeaveRoom(); 
         }
     }
 
@@ -685,8 +693,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickPlayButton()
     {
-        if(PhotonNetwork.IsMasterClient)
+        if (PhotonNetwork.IsMasterClient)
         {
+            if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
+            {
+                ShowGlobalError("Cần ít nhất 2 người chơi để bắt đầu trận đấu!");
+                return;
+            }
+
             PhotonNetwork.CurrentRoom.IsOpen = false; 
             
             PhotonNetwork.LoadLevel("Game"); 

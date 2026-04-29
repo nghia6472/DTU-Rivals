@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     public TMP_Text teamAScoreText;
     public TMP_Text teamBScoreText;
     public GameObject prepTextObj;
+    private TMP_Text prepTextComponent;
 
     [Header("Shop Integration")]
     public ShopManager shopManager;
@@ -62,7 +63,11 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
-        if (prepTextObj != null) prepTextObj.SetActive(false);
+        if (prepTextObj != null) 
+        {
+            prepTextObj.SetActive(false);
+            prepTextComponent = prepTextObj.GetComponent<TMP_Text>();
+        }
         
         isMatchStarted = false;
         
@@ -89,6 +94,17 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void Update()
     {
+        if (!string.IsNullOrEmpty(myTeam) && !PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("StartTime"))
+        {
+            if (prepTextObj != null)
+            {
+                prepTextObj.SetActive(true);
+                if (prepTextComponent != null) prepTextComponent.text = "Waiting for players...";
+            }
+            if (timerText != null) timerText.text = "--:--";
+            return;
+        }
+
         if (isPlaying && PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("StartTime"))
         {
             double startTime = (double)PhotonNetwork.CurrentRoom.CustomProperties["StartTime"];
@@ -101,7 +117,9 @@ public class GameManager : MonoBehaviourPunCallbacks
                 int currentSecond = Mathf.CeilToInt(prepTimeRemaining);
 
                 if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
+                
                 if (prepTextObj != null && !prepTextObj.activeSelf) prepTextObj.SetActive(true);
+                if (prepTextComponent != null) prepTextComponent.text = "PREP PHASE"; 
 
                 if (timerText != null)
                 {
@@ -163,12 +181,6 @@ public class GameManager : MonoBehaviourPunCallbacks
         SpawnMyPlayer();
 
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(true);
-
-        if (PhotonNetwork.IsMasterClient && !isPlaying)
-        {
-            SetRoundStartTime();
-            photonView.RPC("RPC_StartRound", RpcTarget.All);
-        }
     }
 
     private void SpawnMyPlayer()
@@ -192,6 +204,26 @@ public class GameManager : MonoBehaviourPunCallbacks
         myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
     }
 
+    private void CheckAllPlayersReady()
+    {
+        if (!PhotonNetwork.IsMasterClient || isPlaying) return;
+
+        int readyPlayers = 0;
+        foreach (Player p in PhotonNetwork.PlayerList)
+        {
+            if (p.CustomProperties.ContainsKey("Team") && !string.IsNullOrEmpty((string)p.CustomProperties["Team"]))
+            {
+                readyPlayers++;
+            }
+        }
+
+        if (readyPlayers == PhotonNetwork.CurrentRoom.PlayerCount)
+        {
+            SetRoundStartTime();
+            photonView.RPC("RPC_StartRound", RpcTarget.All);
+        }
+    }
+
     private void SetRoundStartTime()
     {
         Hashtable roomProps = new Hashtable();
@@ -201,6 +233,11 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, Hashtable changedProps)
     {
+        if (changedProps.ContainsKey("Team"))
+        {
+            CheckAllPlayersReady();
+        }
+
         if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
 
         if (changedProps.ContainsKey("IsDead"))
@@ -212,6 +249,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
+        CheckAllPlayersReady();
+
         if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
         CheckRoundWinCondition();
     }
@@ -302,13 +341,16 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(delayBetweenRounds);
 
-        if (!string.IsNullOrEmpty(myTeam)) SpawnMyPlayer(); 
-
         if (PhotonNetwork.IsMasterClient)
         {
-            SetRoundStartTime();
-            photonView.RPC("RPC_StartRound", RpcTarget.All);
+            Hashtable roomProps = new Hashtable();
+            roomProps.Add("StartTime", null); // Set null để xóa property này đi
+            PhotonNetwork.CurrentRoom.SetCustomProperties(roomProps);
+            isPlaying = false;
         }
+
+        if (!string.IsNullOrEmpty(myTeam)) SpawnMyPlayer(); 
+
     }
 
     private void ShowGameOver(string winningTeam)
@@ -339,7 +381,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         hash.Add("IsDead", false);
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-        if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("Lobby"); 
+        if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu"); 
         else
         {
             if (gameOverText != null)
@@ -364,6 +406,14 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftRoom()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby");
+        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+    }
+
+    public override void OnMasterClientSwitched(Player newMasterClient)
+    {
+        PlayerPrefs.SetInt("RoomDisbanded", 1);
+        PlayerPrefs.Save();
+
+        LeaveRoomAndQuit(); 
     }
 }
