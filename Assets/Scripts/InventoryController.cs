@@ -43,7 +43,9 @@ public class InventoryController : MonoBehaviour
     public void EquipByLoadoutIndex(int index)
     {
         if (loadoutWeapons.Count == 0) return;
+        
         if (index < 0 || index >= loadoutWeapons.Count) return;
+        
         if (equippedWeapon != null)
             equippedWeapon.gameObject.SetActive(false);
 

@@ -144,17 +144,31 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private void HandleWeaponSwitching()
     {
         if (_isReloading) return; 
+        WeaponController previousWeapon = _inventoryController.GetCurrentWeapon();
 
         float scroll = Mouse.current.scroll.y.ReadValue();
         if (scroll > 0) 
         {
             _inventoryController.EquipNext();
-            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
         }
         else if (scroll < 0) 
         {
             _inventoryController.EquipPrevious();
-            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+        }
+
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(0);
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(1);
+        if (Keyboard.current.digit3Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(2);
+
+        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        if (previousWeapon != currentWeapon)
+        {
+            UpdateAmmoUI(currentWeapon);
+            
+            if (_scopeController != null && _scopeController.IsAiming)
+            {
+                _scopeController.ToggleScope(false);
+            }
         }
     }
 
