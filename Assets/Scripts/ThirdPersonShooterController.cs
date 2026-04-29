@@ -156,9 +156,18 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             _inventoryController.EquipPrevious();
         }
 
-        if (Keyboard.current.digit1Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(0);
-        if (Keyboard.current.digit2Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(1);
-        if (Keyboard.current.digit3Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(2);
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) 
+        {
+            _inventoryController.EquipByLoadoutIndex(0);
+        }
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) 
+        {
+            _inventoryController.EquipByLoadoutIndex(1);
+        }
+        if (Keyboard.current.digit3Key.wasPressedThisFrame) 
+        {
+            _inventoryController.EquipByLoadoutIndex(2);
+        }
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         if (previousWeapon != currentWeapon)

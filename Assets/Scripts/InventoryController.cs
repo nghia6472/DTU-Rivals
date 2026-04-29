@@ -5,7 +5,7 @@ public class InventoryController : MonoBehaviour
 {
     private WeaponController[] allWeapons;
     
-    [Header("Current Loadout")]
+    [Header("Current Loadout (0:Rifle, 1:Pistol, 2:Melee)")]
     public List<WeaponController> loadoutWeapons = new List<WeaponController>();
     
     private WeaponController equippedWeapon;
@@ -21,11 +21,21 @@ public class InventoryController : MonoBehaviour
         }
 
         loadoutWeapons.Clear();
+        loadoutWeapons.Add(null);
+        loadoutWeapons.Add(null);
+        loadoutWeapons.Add(null);
 
         UnlockWeaponSilently(defaultPistol);
         UnlockWeaponSilently(defaultMelee);
 
-        EquipByLoadoutIndex(0);
+        EquipByLoadoutIndex(1);
+    }
+
+    private int GetSlotIndex(string category)
+    {
+        if (category == "Rifle") return 0;
+        if (category == "Pistol") return 1;
+        return 2;
     }
 
     private void UnlockWeaponSilently(string wName)
@@ -34,7 +44,8 @@ public class InventoryController : MonoBehaviour
         {
             if (w.weaponName == wName)
             {
-                loadoutWeapons.Add(w);
+                int slot = GetSlotIndex(w.category.ToString());
+                loadoutWeapons[slot] = w;
                 return;
             }
         }
@@ -42,9 +53,9 @@ public class InventoryController : MonoBehaviour
 
     public void EquipByLoadoutIndex(int index)
     {
-        if (loadoutWeapons.Count == 0) return;
-        
+        if (loadoutWeapons.Count < 3) return;
         if (index < 0 || index >= loadoutWeapons.Count) return;
+        if (loadoutWeapons[index] == null) return;
         
         if (equippedWeapon != null)
             equippedWeapon.gameObject.SetActive(false);
@@ -56,18 +67,34 @@ public class InventoryController : MonoBehaviour
 
     public void EquipNext()
     {
-        if (loadoutWeapons.Count <= 1) return;
-        int newIndex = equippedIndex + 1;
-        if (newIndex >= loadoutWeapons.Count) newIndex = 0;
-        EquipByLoadoutIndex(newIndex);
+        if (loadoutWeapons.Count < 3) return;
+        int newIndex = equippedIndex;
+        for (int i = 0; i < 3; i++)
+        {
+            newIndex++;
+            if (newIndex > 2) newIndex = 0;
+            if (loadoutWeapons[newIndex] != null)
+            {
+                EquipByLoadoutIndex(newIndex);
+                return;
+            }
+        }
     }
 
     public void EquipPrevious()
     {
-        if (loadoutWeapons.Count <= 1) return;
-        int newIndex = equippedIndex - 1;
-        if (newIndex < 0) newIndex = loadoutWeapons.Count - 1;
-        EquipByLoadoutIndex(newIndex);
+        if (loadoutWeapons.Count < 3) return;
+        int newIndex = equippedIndex;
+        for (int i = 0; i < 3; i++)
+        {
+            newIndex--;
+            if (newIndex < 0) newIndex = 2;
+            if (loadoutWeapons[newIndex] != null)
+            {
+                EquipByLoadoutIndex(newIndex);
+                return;
+            }
+        }
     }
 
     public WeaponController GetCurrentWeapon()
@@ -84,21 +111,31 @@ public class InventoryController : MonoBehaviour
             if (allWeapons[i].weaponName == targetWeaponName)
             {
                 WeaponController newWeapon = allWeapons[i];
+                int slot = GetSlotIndex(newWeapon.category.ToString());
 
-                int oldWeaponIndex = loadoutWeapons.FindIndex(x => x.category == newWeapon.category);
-                
-                if (oldWeaponIndex != -1)
+                if (loadoutWeapons[slot] != null)
                 {
-                    loadoutWeapons[oldWeaponIndex].gameObject.SetActive(false);
-                    loadoutWeapons.RemoveAt(oldWeaponIndex);
+                    loadoutWeapons[slot].gameObject.SetActive(false);
                 }
 
-                loadoutWeapons.Add(newWeapon);
-
-                int newIndex = loadoutWeapons.IndexOf(newWeapon);
-                EquipByLoadoutIndex(newIndex);
+                loadoutWeapons[slot] = newWeapon;
+                EquipByLoadoutIndex(slot);
                 return;
             }
+        }
+    }
+
+    public void RemoveWeaponByCategory(string category)
+    {
+        int slot = GetSlotIndex(category);
+        
+        if (slot != -1 && loadoutWeapons[slot] != null)
+        {
+            loadoutWeapons[slot].gameObject.SetActive(false);
+            
+            loadoutWeapons[slot] = null;
+
+            EquipByLoadoutIndex(1);
         }
     }
 }

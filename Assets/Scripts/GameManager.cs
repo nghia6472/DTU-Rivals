@@ -52,6 +52,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     private string myTeam = "";
     private GameObject myPlayerInstance;
     private int lastTickSecond = -1; 
+    private int currentRound = 1;
 
     public static bool isMatchStarted = false; 
 
@@ -114,7 +115,9 @@ public class GameManager : MonoBehaviourPunCallbacks
             {
                 isMatchStarted = false; 
                 float prepTimeRemaining = prepDuration - timer;
-                int currentSecond = Mathf.CeilToInt(prepTimeRemaining);
+                
+                int totalSeconds = Mathf.Max(0, Mathf.CeilToInt(prepTimeRemaining));
+                int currentSecond = totalSeconds;
 
                 if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
                 
@@ -123,8 +126,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
                 if (timerText != null)
                 {
-                    int minutes = Mathf.FloorToInt(prepTimeRemaining / 60f);
-                    int seconds = Mathf.FloorToInt(prepTimeRemaining % 60f);
+                    int minutes = totalSeconds / 60;
+                    int seconds = totalSeconds % 60;
                     timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
                     timerText.color = Color.red; 
                 }
@@ -152,17 +155,17 @@ public class GameManager : MonoBehaviourPunCallbacks
                 float timePassedInRound = timer - prepDuration;
                 float timeRemaining = roundDuration - timePassedInRound;
 
-                if (timeRemaining < 0) timeRemaining = 0;
+                int totalSecs = Mathf.Max(0, Mathf.CeilToInt(timeRemaining));
 
                 if (timerText != null)
                 {
-                    int minutes = Mathf.FloorToInt(timeRemaining / 60f);
-                    int seconds = Mathf.FloorToInt(timeRemaining % 60f);
+                    int minutes = totalSecs / 60;
+                    int seconds = totalSecs % 60;
                     timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
-                    timerText.color = (timeRemaining <= 30f) ? Color.red : Color.green;
+                    timerText.color = (totalSecs <= 30) ? Color.red : Color.green;
                 }
 
-                if (timeRemaining <= 0 && PhotonNetwork.IsMasterClient)
+                if (totalSecs <= 0 && PhotonNetwork.IsMasterClient)
                 {
                     isPlaying = false; 
                     photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
@@ -188,6 +191,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         Hashtable hash = new Hashtable();
         hash.Add("Team", myTeam);
         hash.Add("IsDead", false);
+        hash.Add("RoundReady", currentRound); 
         
         if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
         {
@@ -211,7 +215,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         int readyPlayers = 0;
         foreach (Player p in PhotonNetwork.PlayerList)
         {
-            if (p.CustomProperties.ContainsKey("Team") && !string.IsNullOrEmpty((string)p.CustomProperties["Team"]))
+            if (p.CustomProperties.ContainsKey("RoundReady") && (int)p.CustomProperties["RoundReady"] == currentRound)
             {
                 readyPlayers++;
             }
@@ -233,7 +237,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, Hashtable changedProps)
     {
-        if (changedProps.ContainsKey("Team"))
+        if (changedProps.ContainsKey("RoundReady"))
         {
             CheckAllPlayersReady();
         }
@@ -299,7 +303,16 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         isPlaying = false;
         
+        currentRound++; 
+        
         if (shopManager != null) shopManager.CloseShop(); 
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            Hashtable roomProps = new Hashtable();
+            roomProps.Add("StartTime", null);
+            PhotonNetwork.CurrentRoom.SetCustomProperties(roomProps);
+        }
 
         if (!string.IsNullOrEmpty(myTeam) && PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
         {
@@ -339,18 +352,14 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private IEnumerator NextRoundRoutine()
     {
-        yield return new WaitForSeconds(delayBetweenRounds);
-
-        if (PhotonNetwork.IsMasterClient)
+        double waitEndTime = PhotonNetwork.Time + delayBetweenRounds;
+        
+        while (PhotonNetwork.Time < waitEndTime)
         {
-            Hashtable roomProps = new Hashtable();
-            roomProps.Add("StartTime", null); // Set null để xóa property này đi
-            PhotonNetwork.CurrentRoom.SetCustomProperties(roomProps);
-            isPlaying = false;
+            yield return null; 
         }
 
         if (!string.IsNullOrEmpty(myTeam)) SpawnMyPlayer(); 
-
     }
 
     private void ShowGameOver(string winningTeam)
@@ -379,6 +388,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");
         hash.Add("IsDead", false);
+        hash.Add("RoundReady", 0);
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
         if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu"); 

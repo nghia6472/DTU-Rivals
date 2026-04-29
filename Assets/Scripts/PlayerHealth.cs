@@ -183,4 +183,10 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
             currentArmor = (float)stream.ReceiveNext();
         }
     }
+
+    public void RemoveArmor(int amount)
+    {
+        currentArmor -= amount;
+        if (currentArmor < 0) currentArmor = 0;
+    }
 }
