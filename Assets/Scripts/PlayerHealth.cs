@@ -4,7 +4,7 @@ using Photon.Realtime;
 using UnityEngine.UI;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
+public class PlayerHealth : MonoBehaviourPunCallbacks
 {
     [Header("Health Settings")]
     public float maxHealth = 100f;
@@ -44,15 +44,32 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
     {
         if (photonView.IsMine)
         {
-            photonView.RPC("RPC_SetArmor", RpcTarget.All, armorAmount);
+            photonView.RPC("RPC_AddArmor", RpcTarget.All, armorAmount);
         }
     }
 
     [PunRPC]
-    private void RPC_SetArmor(float armorAmount)
+    private void RPC_AddArmor(float armorAmount)
     {
-        currentArmor = armorAmount;
+        currentArmor += armorAmount;
         if (currentArmor > maxArmor) currentArmor = maxArmor;
+        
+        if (photonView.IsMine) UpdateUI();
+    }
+
+    public void RemoveArmor(int amount)
+    {
+        if (photonView.IsMine)
+        {
+            photonView.RPC("RPC_RemoveArmor", RpcTarget.All, (float)amount);
+        }
+    }
+
+    [PunRPC]
+    private void RPC_RemoveArmor(float amount)
+    {
+        currentArmor -= amount;
+        if (currentArmor < 0) currentArmor = 0;
         
         if (photonView.IsMine) UpdateUI();
     }
@@ -114,6 +131,7 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
             Debug.Log($"Đã cộng ${rewardAmount} cho người chơi {killer.NickName}");
         }
     }
+
     [PunRPC]
     private void RPC_SyncHealthAndArmor(float newHealth, float newArmor)
     {
@@ -168,25 +186,5 @@ public class PlayerHealth : MonoBehaviourPunCallbacks, IPunObservable
             hash.Add("IsDead", true);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
         }
-    }
-
-    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
-    {
-        if (stream.IsWriting) 
-        {
-            stream.SendNext(currentHealth);
-            stream.SendNext(currentArmor);
-        }
-        else 
-        {
-            currentHealth = (float)stream.ReceiveNext();
-            currentArmor = (float)stream.ReceiveNext();
-        }
-    }
-
-    public void RemoveArmor(int amount)
-    {
-        currentArmor -= amount;
-        if (currentArmor < 0) currentArmor = 0;
     }
 }

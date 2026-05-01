@@ -50,6 +50,8 @@ MonoBehaviour:
   - RPC_BeKicked
   - RPC_SetArmor
   - RPC_SyncHealthAndArmor
+  - RPC_AddArmor
+  - RPC_RemoveArmor
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

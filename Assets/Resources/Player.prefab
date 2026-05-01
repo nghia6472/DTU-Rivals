@@ -7067,7 +7067,6 @@ MonoBehaviour:
   ObservedComponents:
   - {fileID: 4393970310016759297}
   - {fileID: 7446935120239000306}
-  - {fileID: 3956672122160539111}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0

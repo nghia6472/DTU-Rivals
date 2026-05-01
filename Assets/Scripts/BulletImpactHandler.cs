@@ -10,30 +10,28 @@ public class BulletImpactHandler : MonoBehaviour
 
     public void ProcessImpact(Collider other, Vector3 hitPosition, Quaternion hitRotation)
     {
+        if (other.GetComponentInParent<PlayerHealth>() != null)
+        {
+            SpawnEffect(bloodImpactPrefabs, hitPosition, hitRotation, other.transform);
+            return;
+        }
+
         string tag = other.transform.tag;
 
         switch (tag)
         {
-            case "Blood":
-            case "Player":
-                SpawnEffect(bloodImpactPrefabs, hitPosition, hitRotation, other.transform);
-                break;
-            
             case "Metal":
                 SpawnEffect(metalImpactPrefabs, hitPosition, hitRotation, other.transform);
-                break;
-
-            case "Dirt":
-            case "Ground":
-            case "Terrain":
-                SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
 
             case "Concrete":
             case "Wall":
                 SpawnEffect(concreteImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
-            
+
+            case "Dirt":
+            case "Ground":
+            case "Terrain":
             default:
                 SpawnEffect(dirtImpactPrefabs, hitPosition, hitRotation, other.transform);
                 break;
