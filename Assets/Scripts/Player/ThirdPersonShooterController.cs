@@ -33,7 +33,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     
     [SerializeField] private float lookLimitV = 60f;
     
-    private float _spineRotationX = 0f; 
+    private float _spineRotationX = 0f;
+    private bool _wasAiming = false; 
 
     private PlayerInput _playerInput;
     private InputAction _aimAction;
@@ -232,6 +233,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (isAiming)
         {
+            if (!_wasAiming)
+            {
+                if (Camera.main != null)
+                {
+                    Vector3 camForward = Camera.main.transform.forward;
+                    camForward.y = 0;
+                    if (camForward != Vector3.zero)
+                    {
+                        transform.rotation = Quaternion.LookRotation(camForward);
+                    }
+
+                    float camPitch = Camera.main.transform.eulerAngles.x;
+                    if (camPitch > 180f) camPitch -= 360f; 
+                    _spineRotationX = camPitch; 
+                }
+            }
+
             float sensitivity = _sensitivityController != null ? _sensitivityController.GetAimSensitivity() : 0.5f;
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
@@ -246,6 +264,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         {
             _spineRotationX = Mathf.Lerp(_spineRotationX, 0f, Time.deltaTime * 10f);
         }
+
+        _wasAiming = isAiming; 
     }
 
     private void HandleShooting()
