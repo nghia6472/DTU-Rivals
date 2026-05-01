@@ -74,13 +74,13 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         if (photonView.IsMine) UpdateUI();
     }
 
-    public void TakeDamage(float damage, int shooterID)
+    public void TakeDamage(float damage, int shooterID, string weaponName)
     {
-        photonView.RPC("RPC_MasterCalculateDamage", RpcTarget.MasterClient, damage, shooterID);
+        photonView.RPC("RPC_MasterCalculateDamage", RpcTarget.MasterClient, damage, shooterID, weaponName);
     }
 
     [PunRPC]
-    private void RPC_MasterCalculateDamage(float damage, int shooterID)
+    private void RPC_MasterCalculateDamage(float damage, int shooterID, string weaponName)
     {
         if (!PhotonNetwork.IsMasterClient || currentHealth <= 0) return;
 
@@ -107,6 +107,11 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         if (currentHealth <= 0)
         {
             RewardKiller(shooterID, 300);
+
+            if (KillFeedManager.Instance != null)
+            {
+                KillFeedManager.Instance.BroadcastKill(shooterID, photonView.Owner.ActorNumber, weaponName);
+            }
         }
 
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);

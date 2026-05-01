@@ -59,7 +59,7 @@ public class ShopManager : MonoBehaviour
         int price = int.Parse(data[1]);
 
         InventoryController localPlayer = null;
-        InventoryController[] allPlayers = FindObjectsOfType<InventoryController>();
+        InventoryController[] allPlayers = FindObjectsByType<InventoryController>(FindObjectsSortMode.None);
         foreach (InventoryController player in allPlayers)
         {
             if (player.GetComponent<PhotonView>().IsMine)
@@ -137,7 +137,7 @@ public class ShopManager : MonoBehaviour
         {
             SubtractMoney(price);
 
-            PlayerHealth[] allPlayers = FindObjectsOfType<PlayerHealth>();
+            PlayerHealth[] allPlayers = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
             foreach (PlayerHealth player in allPlayers)
             {
                 if (player.GetComponent<PhotonView>().IsMine)
@@ -269,7 +269,7 @@ public class ShopManager : MonoBehaviour
         int price = int.Parse(data[1]);
 
         PlayerHealth localPlayer = null;
-        PlayerHealth[] allPlayers = FindObjectsOfType<PlayerHealth>();
+        PlayerHealth[] allPlayers = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
         foreach (PlayerHealth player in allPlayers)
         {
             if (player.GetComponent<PhotonView>().IsMine)

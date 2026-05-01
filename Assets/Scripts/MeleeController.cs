@@ -103,7 +103,8 @@ public class MeleeController : MonoBehaviourPun
             if (hitbox != null)
             {
                 int myActorNumber = PhotonNetwork.LocalPlayer.ActorNumber;
-                hitbox.OnHit(damageAmount, myActorNumber);
+                
+                hitbox.OnHit(damageAmount, myActorNumber, "Hands");
                 break; 
             }
         }

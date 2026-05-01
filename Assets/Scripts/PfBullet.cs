@@ -29,6 +29,8 @@ public class PfBullet : MonoBehaviour
     
     private int _shooterID; 
     private float _currentDamage;
+    
+    private string _weaponName; 
 
     private void Awake()
     {
@@ -56,12 +58,13 @@ public class PfBullet : MonoBehaviour
         StopAllCoroutines();
     }
 
-    public void Initialize(Vector3 direction, float speed, float lag, int shooterID, float damage)
+    public void Initialize(Vector3 direction, float speed, float lag, int shooterID, float damage, string weaponName)
     {
         if (_rb == null) return;
 
         _shooterID = shooterID;
         _currentDamage = damage;
+        _weaponName = weaponName;
 
         _rb.useGravity = false; 
         _rb.isKinematic = false;
@@ -117,7 +120,7 @@ public class PfBullet : MonoBehaviour
         Hitbox hitPart = other.GetComponent<Hitbox>();
         if (hitPart != null)
         {
-            hitPart.OnHit(_currentDamage, _shooterID);
+            hitPart.OnHit(_currentDamage, _shooterID, _weaponName);
         }
 
         if (_impactHandler == null) _impactHandler = GetComponent<BulletImpactHandler>();

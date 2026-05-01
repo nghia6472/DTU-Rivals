@@ -52,6 +52,7 @@ MonoBehaviour:
   - RPC_SyncHealthAndArmor
   - RPC_AddArmor
   - RPC_RemoveArmor
+  - RPC_ShowKillFeed
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

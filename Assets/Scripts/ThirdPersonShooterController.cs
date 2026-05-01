@@ -23,7 +23,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     [SerializeField] private Transform spineBone;
 
     [Header("ADS Style")]
-    [Tooltip("Điểm neo khóa tay phải lại")]
     [SerializeField] private Transform rightHandAimTarget;
 
     [Header("Ammo UI")]
@@ -325,7 +324,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         Vector3 targetPoint = GetMouseWorldPosition();
         Vector3 aimDirection = (targetPoint - weapon.spawnBulletPosition.position).normalized;
 
-        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed, weapon.weaponDamage);
+        photonView.RPC("SpawnBulletRPC", RpcTarget.All, weapon.spawnBulletPosition.position, aimDirection, weapon.bulletSpeed, weapon.weaponDamage, weapon.weaponName);
 
         if (_recoilSystem != null)
         {
@@ -335,7 +334,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     }
 
     [PunRPC]
-    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, float damage, PhotonMessageInfo info)
+    public void SpawnBulletRPC(Vector3 spawnPos, Vector3 direction, float speed, float damage, string weaponName, PhotonMessageInfo info)
     {
         GameObject bulletObj = BulletPool.Instance.GetBullet();
         bulletObj.transform.position = spawnPos;
@@ -351,7 +350,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         {
             float lag = (float)(PhotonNetwork.Time - info.SentServerTime);
             
-            bulletScript.Initialize(direction, speed, lag, info.Sender.ActorNumber, damage);
+            bulletScript.Initialize(direction, speed, lag, info.Sender.ActorNumber, damage, weaponName);
         }
     }
 
