@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Text.RegularExpressions;
-using System.IO;
 
 public class ProfileCreateValidator : MonoBehaviour
 {
@@ -17,7 +16,6 @@ public class ProfileCreateValidator : MonoBehaviour
 
     [Header("Button")]
     public GameObject continueButton;
-
     public GameObject LoadingScene;
 
     [Header("Global Error UI")]
@@ -30,12 +28,8 @@ public class ProfileCreateValidator : MonoBehaviour
     [SerializeField] private int maxNameLength = 13;
     [SerializeField] private int maxRepeatingChars = 3;
 
-    private string customAvatarPath;
-
     private void Start()
     {
-        customAvatarPath = Application.persistentDataPath + "/customAvatar.png";
-
         if (continueButton != null) continueButton.SetActive(false);
         
         if (nameInputField != null) 
@@ -62,13 +56,7 @@ public class ProfileCreateValidator : MonoBehaviour
         if (ValidateInput(inputName, "Họ & Tên", minPlayerNameLength))
         {
             HideError();
-
-            ProfileDataManager.SaveProfile(inputName, ProfileDataManager.AvatarIndex);
-            PlayerPrefs.SetString("PlayerName", inputName);
-            PlayerPrefs.SetInt("PlayerAvatarIndex", ProfileDataManager.AvatarIndex);
-            PlayerPrefs.Save();
-
-            StartCoroutine(LoadSceneSequence("MainMenu"));
+            SaveAndLoadMainMenu(inputName, ProfileDataManager.AvatarIndex);
         }
     }
 
@@ -85,59 +73,17 @@ public class ProfileCreateValidator : MonoBehaviour
         }
 
         int finalAvatarIndex = hasSelectedAvatar ? ProfileDataManager.AvatarIndex : 0;
+        SaveAndLoadMainMenu(guestName, finalAvatarIndex);
+    }
 
-        ProfileDataManager.SaveProfile(guestName, finalAvatarIndex);
-        PlayerPrefs.SetString("PlayerName", guestName);
-        PlayerPrefs.SetInt("PlayerAvatarIndex", finalAvatarIndex); 
+    private void SaveAndLoadMainMenu(string playerName, int avatarIndex)
+    {
+        ProfileDataManager.SaveProfile(playerName, avatarIndex);
+        PlayerPrefs.SetString("PlayerName", playerName);
+        PlayerPrefs.SetInt("PlayerAvatarIndex", avatarIndex);
         PlayerPrefs.Save();
 
         StartCoroutine(LoadSceneSequence("MainMenu"));
-    }
-
-    public void ImportAvatarFromPC()
-    {
-        #if UNITY_EDITOR
-        string path = UnityEditor.EditorUtility.OpenFilePanel("Chọn ảnh Avatar", "", "png,jpg,jpeg");
-        
-        if (!string.IsNullOrEmpty(path))
-        {
-            LoadImageFromPath(path);
-        }
-        #else
-        ShowGlobalError("Chức năng tải ảnh từ máy tính chỉ hoạt động trong Editor hoặc cần cài thêm Plugin khi Build game!");
-        #endif
-    }
-
-    private void LoadImageFromPath(string path)
-    {
-        if (File.Exists(path))
-        {
-            byte[] imageBytes = File.ReadAllBytes(path);
-            Texture2D texture = new Texture2D(2, 2);
-            
-            if (texture.LoadImage(imageBytes)) 
-            {
-                Sprite customSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
-                
-                if (avatarSelector != null && avatarSelector.currentAvatarImage != null)
-                {
-                    avatarSelector.currentAvatarImage.sprite = customSprite;
-                    
-                    if (avatarSelector.avatarSelectPanel != null)
-                        avatarSelector.avatarSelectPanel.SetActive(false);
-                }
-
-
-                File.WriteAllBytes(customAvatarPath, imageBytes);
-
-                ProfileDataManager.AvatarIndex = -1;
-                SetAvatarSelected(); 
-            }
-            else
-            {
-                ShowGlobalError("Không thể đọc được file ảnh này!");
-            }
-        }
     }
 
     private bool ValidateInput(string text, string fieldName, int minLength)
@@ -145,12 +91,6 @@ public class ProfileCreateValidator : MonoBehaviour
         if (string.IsNullOrEmpty(text))
         {
             ShowGlobalError($"Vui lòng nhập {fieldName}!");
-            return false;
-        }
-
-        if (text.Contains(" "))
-        {
-            ShowGlobalError($"{fieldName} không được chứa khoảng trắng (dấu cách)!");
             return false;
         }
 
@@ -185,10 +125,7 @@ public class ProfileCreateValidator : MonoBehaviour
             globalBugPanel.SetActive(true);
             globalBugPanel.transform.SetAsLastSibling();
 
-            if (globalBugText != null)
-            {
-                globalBugText.text = message;
-            }
+            if (globalBugText != null) globalBugText.text = message;
 
             hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }

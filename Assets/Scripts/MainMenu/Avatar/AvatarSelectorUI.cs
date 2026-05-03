@@ -11,6 +11,9 @@ public class AvatarSelectorUI : MonoBehaviour
     public Animator animator;
     public ProfileCreateValidator validator;
 
+    [Header("Avatar Database")]
+    public AvatarDatabaseSO avatarDatabase;
+
     private int currentAvatarIndex = -1;
 
     private void Awake()
@@ -32,9 +35,9 @@ public class AvatarSelectorUI : MonoBehaviour
 
     public void SelectAvatar(int index)
     {
-        if (index < 0 || index >= AvatarDatabase.Instance.avatars.Length)
+        if (avatarDatabase == null || index < 0 || index >= avatarDatabase.avatars.Length)
         {
-            Debug.LogError("Avatar index không hợp lệ: " + index);
+            Debug.LogError("Avatar index không hợp lệ hoặc chưa kéo thả Avatar Database vào Inspector: " + index);
             return;
         }
 
@@ -42,7 +45,7 @@ public class AvatarSelectorUI : MonoBehaviour
         
         if (currentAvatarImage != null)
         {
-            currentAvatarImage.sprite = AvatarDatabase.Instance.avatars[index];
+            currentAvatarImage.sprite = avatarDatabase.GetAvatar(index);
         }
 
         ProfileDataManager.AvatarIndex = index;

@@ -4917,58 +4917,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1636038766}
   m_CullTransparentMesh: 1
---- !u!1 &1642561337
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1642561339}
-  - component: {fileID: 1642561338}
-  m_Layer: 0
-  m_Name: AvatarDatabase
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1642561338
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1642561337}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a290683583534349a1e852ffd363afa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  avatars:
-  - {fileID: -1467909200, guid: a7b4a0e8c5cd02f4a84dd0a6526e76fd, type: 3}
-  - {fileID: -835076291, guid: 825cf4eae40dba847bd2b7886287fe42, type: 3}
-  - {fileID: -234509165, guid: d9710085ed21e3a498613115c8b38b01, type: 3}
-  - {fileID: -487607975, guid: 210171bca021ff744a3f750c47b02f70, type: 3}
-  - {fileID: 40609192, guid: 4ada4bf40d07771428c87a9b702bc7e6, type: 3}
-  - {fileID: -253006905, guid: b6a68884f8048e040ae8bbbe321aee9e, type: 3}
-  - {fileID: -1420771950, guid: 450bdebf4b3f77b4c9125557e4886510, type: 3}
---- !u!4 &1642561339
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1642561337}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1276.0719, y: 248.50397, z: 54.82596}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1787810048
 GameObject:
   m_ObjectHideFlags: 0
@@ -5343,6 +5291,7 @@ MonoBehaviour:
   currentAvatarImage: {fileID: 1263340603}
   animator: {fileID: 1263340605}
   validator: {fileID: 1872965887}
+  avatarDatabase: {fileID: 11400000, guid: 8862eec4fb6de4f468c52eb444d392c1, type: 2}
 --- !u!4 &1872965886
 Transform:
   m_ObjectHideFlags: 0
@@ -5537,7 +5486,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_TargetDisplay: 0
 --- !u!224 &1914641932
 RectTransform:
@@ -6293,9 +6242,8 @@ SceneRoots:
   - {fileID: 850545862}
   - {fileID: 1549687901}
   - {fileID: 1460650909}
-  - {fileID: 216304110}
-  - {fileID: 1642561339}
   - {fileID: 1914641932}
   - {fileID: 1872965886}
   - {fileID: 651546800}
   - {fileID: 850054357}
+  - {fileID: 216304110}

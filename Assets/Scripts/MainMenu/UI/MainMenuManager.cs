@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Photon.Pun;
 
 public class MainMenuManager : MonoBehaviour
 {
@@ -33,7 +34,14 @@ public class MainMenuManager : MonoBehaviour
 
     private void Start()
     {
-        ShowMainMenu();
+        if (PhotonNetwork.InRoom)
+        {
+            HideAllPanels();
+        }
+        else
+        {
+            ShowMainMenu();
+        }
     }
 
     void HideAllPanels()

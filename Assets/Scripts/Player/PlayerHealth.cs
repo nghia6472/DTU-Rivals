@@ -1,11 +1,13 @@
 using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
-using UnityEngine.UI;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class PlayerHealth : MonoBehaviourPunCallbacks
 {
+    public static PlayerHealth LocalPlayerInstance;
+    public int currentArmorPrice = 0;
+    
     [Header("Health Settings")]
     public float maxHealth = 100f;
     public float currentHealth;
@@ -15,9 +17,8 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
     public float currentArmor; 
 
     [Header("UI References")]
-    private Image _healthBarFill;
-    private Image _armorBarFill; 
     private GameObject _armorPanel;
+    private GameManager _gameManager;
 
     [Header("Death Effects")]
     [SerializeField] GameObject playerModel;
@@ -29,29 +30,27 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
 
         if (photonView.IsMine)
         {
-            GameObject hpObject = GameObject.Find("HealthBarFill");
-            if (hpObject != null) _healthBarFill = hpObject.GetComponent<Image>();
-
-            GameObject armorFillObject = GameObject.Find("ArmorBarFill");
-            if (armorFillObject != null) _armorBarFill = armorFillObject.GetComponent<Image>();
-            _armorPanel = GameObject.Find("ArmorPanel");
+            LocalPlayerInstance = this;
+            _gameManager = FindObjectOfType<GameManager>();
+            _armorPanel = GameObject.Find("Armor Panel"); 
 
             UpdateUI();
         }
     }
 
-    public void BuyArmor(float armorAmount)
+    public void SetArmor(float armorAmount, int price)
     {
         if (photonView.IsMine)
         {
-            photonView.RPC("RPC_AddArmor", RpcTarget.All, armorAmount);
+            currentArmorPrice = price;
+            photonView.RPC("RPC_SetArmor", RpcTarget.All, armorAmount);
         }
     }
 
     [PunRPC]
-    private void RPC_AddArmor(float armorAmount)
+    private void RPC_SetArmor(float armorAmount)
     {
-        currentArmor += armorAmount;
+        currentArmor = armorAmount;
         if (currentArmor > maxArmor) currentArmor = maxArmor;
         
         if (photonView.IsMine) UpdateUI();
@@ -84,6 +83,9 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.IsMasterClient || currentHealth <= 0) return;
 
+        float startingHealth = currentHealth;
+        float startingArmor = currentArmor;
+
         if (currentArmor > 0)
         {
             float damageToArmor = damage * 0.6f; 
@@ -104,17 +106,45 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             currentHealth -= damage;
         }
 
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+
+        float actualDamageDealt = (startingHealth - currentHealth) + (startingArmor - currentArmor);
+        
+        Player shooter = PhotonNetwork.CurrentRoom.GetPlayer(shooterID);
+        Player victim = photonView.Owner;
+
+        if (shooter != null)
+        {
+            float currentShooterDamage = shooter.CustomProperties.ContainsKey("Damage") ? System.Convert.ToSingle(shooter.CustomProperties["Damage"]) : 0f;
+            currentShooterDamage += actualDamageDealt;
+
+            Hashtable shooterHash = new Hashtable();
+            shooterHash.Add("Damage", currentShooterDamage);
+
+            if (currentHealth <= 0)
+            {
+                int kills = shooter.CustomProperties.ContainsKey("Kills") ? (int)shooter.CustomProperties["Kills"] : 0;
+                shooterHash.Add("Kills", kills + 1);
+            }
+
+            shooter.SetCustomProperties(shooterHash);
+        }
+
         if (currentHealth <= 0)
         {
             RewardKiller(shooterID, 300);
 
+            int deaths = victim.CustomProperties.ContainsKey("Deaths") ? (int)victim.CustomProperties["Deaths"] : 0;
+            Hashtable victimHash = new Hashtable();
+            victimHash.Add("Deaths", deaths + 1);
+            victim.SetCustomProperties(victimHash);
+
             if (KillFeedManager.Instance != null)
             {
-                KillFeedManager.Instance.BroadcastKill(shooterID, photonView.Owner.ActorNumber, weaponName);
+                KillFeedManager.Instance.BroadcastKill(shooterID, victim.ActorNumber, weaponName);
             }
         }
 
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
         photonView.RPC("RPC_SyncHealthAndArmor", RpcTarget.All, currentHealth, currentArmor);
     }
 
@@ -129,11 +159,9 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             
             if (currentCash > 9000) currentCash = 9000;
 
-            ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
+            Hashtable hash = new Hashtable();
             hash.Add("Cash", currentCash);
             killer.SetCustomProperties(hash);
-            
-            Debug.Log($"Đã cộng ${rewardAmount} cho người chơi {killer.NickName}");
         }
     }
 
@@ -153,14 +181,10 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
 
     private void UpdateUI()
     {
-        if (_healthBarFill != null)
+        if (_gameManager != null)
         {
-            _healthBarFill.fillAmount = currentHealth / maxHealth;
-        }
-
-        if (_armorBarFill != null)
-        {
-            _armorBarFill.fillAmount = currentArmor / maxArmor;
+            _gameManager.UpdateHealthUI(Mathf.CeilToInt(currentHealth));
+            _gameManager.UpdateArmorUI(Mathf.CeilToInt(currentArmor));
         }
 
         if (_armorPanel != null)

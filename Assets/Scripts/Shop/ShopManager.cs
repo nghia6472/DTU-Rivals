@@ -130,22 +130,34 @@ public class ShopManager : MonoBehaviour
 
         if (data.Length < 2) return;
 
-        int armorAmount = int.Parse(data[0]);
-        int price = int.Parse(data[1]);
+        int targetArmorAmount = int.Parse(data[0]);
+        int targetPrice = int.Parse(data[1]);
 
-        if (currentMoney >= price)
+        PlayerHealth localPlayer = PlayerHealth.LocalPlayerInstance;
+        if (localPlayer == null) return;
+
+        if (localPlayer.currentArmor == targetArmorAmount) 
         {
-            SubtractMoney(price);
+            Debug.Log("Bạn đã trang bị loại giáp này rồi!");
+            return;
+        }
 
-            PlayerHealth[] allPlayers = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
-            foreach (PlayerHealth player in allPlayers)
-            {
-                if (player.GetComponent<PhotonView>().IsMine)
-                {
-                    player.BuyArmor(armorAmount);
-                    break;
-                }
-            }
+        int refundAmount = localPlayer.currentArmorPrice;
+        int actualCost = targetPrice - refundAmount;
+
+        if (currentMoney >= actualCost)
+        {
+            SubtractMoney(actualCost);
+            localPlayer.SetArmor(targetArmorAmount, targetPrice);
+
+            if (actualCost > 0)
+                Debug.Log($"Đã nâng cấp lên giáp to. Bù thêm ${actualCost}");
+            else if (actualCost < 0)
+                Debug.Log($"Đã hạ cấp xuống giáp nhỏ. Nhận lại ${-actualCost}");
+        }
+        else
+        {
+            Debug.Log($"Không đủ tiền! Cần bù thêm ${actualCost}");
         }
     }
 
@@ -268,16 +280,7 @@ public class ShopManager : MonoBehaviour
         int armorAmount = int.Parse(data[0]);
         int price = int.Parse(data[1]);
 
-        PlayerHealth localPlayer = null;
-        PlayerHealth[] allPlayers = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
-        foreach (PlayerHealth player in allPlayers)
-        {
-            if (player.GetComponent<PhotonView>().IsMine)
-            {
-                localPlayer = player;
-                break;
-            }
-        }
+        PlayerHealth localPlayer = PlayerHealth.LocalPlayerInstance;
 
         if (localPlayer != null)
         {
@@ -285,6 +288,8 @@ public class ShopManager : MonoBehaviour
             {
                 SubtractMoney(-price);
                 localPlayer.RemoveArmor(armorAmount);
+                localPlayer.currentArmorPrice = 0; 
+                
                 Debug.Log($"Đã bán {armorAmount} giáp, nhận lại ${price}");
             }
             else

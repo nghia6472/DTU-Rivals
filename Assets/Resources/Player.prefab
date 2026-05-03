@@ -7257,6 +7257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 456936f5d61232a4ea3ccac0b80cbb49, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  currentArmorPrice: 0
   maxHealth: 100
   currentHealth: 0
   maxArmor: 100

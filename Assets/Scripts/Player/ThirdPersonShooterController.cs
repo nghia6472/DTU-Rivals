@@ -259,13 +259,14 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             _spineRotationX -= (mouseDelta.y * sensitivity);
             _spineRotationX += recoilDelta.y;
             _spineRotationX = Mathf.Clamp(_spineRotationX, -lookLimitV, lookLimitV);
+
+            _wasAiming = true; 
         }
         else
         {
             _spineRotationX = Mathf.Lerp(_spineRotationX, 0f, Time.deltaTime * 10f);
+            _wasAiming = false;
         }
-
-        _wasAiming = isAiming; 
     }
 
     private void HandleShooting()

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using Photon.Pun;
 using Photon.Realtime;
 using TMPro;
@@ -13,7 +14,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     [SerializeField] Transform spawnPointA;
     [SerializeField] Transform spawnPointB;
     [SerializeField] GameObject sceneCamera;
-    
+
     [Header("Team & Loading UI")]
     [SerializeField] GameObject teamSelectionPanel;
     [SerializeField] GameObject loadingPanel;
@@ -22,8 +23,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     [Header("Match Settings")]
     public int roundsToWin = 2;
     public float roundDuration = 120f;
-    public float delayBetweenRounds = 5f; 
-    public float prepDuration = 30f; 
+    public float delayBetweenRounds = 5f;
+    public float prepDuration = 30f;
 
     [Header("Match UI")]
     public TMP_Text timerText;
@@ -32,52 +33,100 @@ public class GameManager : MonoBehaviourPunCallbacks
     public GameObject prepTextObj;
     private TMP_Text prepTextComponent;
 
+    [Header("Health & Armor UI")]
+    public TMP_Text healthText;
+    public TMP_Text armorText;
+
     [Header("Shop Integration")]
     public ShopManager shopManager;
 
-    [Header("Round & Game Over UI")]
+    [Header("Round UI")]
     public GameObject roundAnnouncementPanel;
     public TMP_Text roundAnnouncementText;
+
+    [Header("Game Over UI - Main")]
     public GameObject gameOverPanel;
-    public TMP_Text gameOverText;
+    public GameObject victoryPanel;
+    public GameObject defeatPanel;
+
+    [Header("Game Over UI - Victory Elements")]
+    public TMP_Text victoryMyScoreText;
+    public TMP_Text victoryEnemyScoreText;
+    public TMP_Text victoryMvpNameText;
+    public TMP_Text victoryMvpKdaText;
+    public Image victoryMvpAvatar;
+
+    [Header("Game Over UI - Defeat Elements")]
+    public TMP_Text defeatMyScoreText;
+    public TMP_Text defeatEnemyScoreText;
+    public TMP_Text defeatMvpNameText;
+    public TMP_Text defeatMvpKdaText;
+    public Image defeatMvpAvatar;
+
+    [Header("Avatar Database")]
+    public AvatarDatabaseSO avatarDatabase;
+    public string avatarPropertyKey = "AvatarID";
 
     [Header("Audio")]
     public AudioSource matchAudioSource;
-    public AudioClip tickSound;  
-    public AudioClip startSound; 
+    public AudioClip tickSound;
+    public AudioClip startSound;
 
     private int scoreTeamA = 0;
     private int scoreTeamB = 0;
     private bool isPlaying = false;
     private string myTeam = "";
     private GameObject myPlayerInstance;
-    private int lastTickSecond = -1; 
+    private int lastTickSecond = -1;
     private int currentRound = 1;
 
-    public static bool isMatchStarted = false; 
+    public static bool isMatchStarted = false;
 
     void Start()
     {
         if (loadingPanel != null) loadingPanel.SetActive(true);
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
-        
+
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
-        if (prepTextObj != null) 
+        if (prepTextObj != null)
         {
             prepTextObj.SetActive(false);
             prepTextComponent = prepTextObj.GetComponent<TMP_Text>();
         }
-        
+
+        UpdateHealthUI(100);
+        UpdateArmorUI(0);
+
         isMatchStarted = false;
-        
-        if (CursorController.Instance != null) 
+
+        if (CursorController.Instance != null)
         {
             CursorController.Instance.SetCursorState(false);
         }
 
         StartCoroutine(TransitionToTeamSelection());
+    }
+
+    public void UpdateHealthUI(int currentHealth)
+    {
+        if (healthText != null)
+        {
+            healthText.text = currentHealth.ToString();
+        }
+    }
+
+    public void UpdateArmorUI(int currentArmor)
+    {
+        if (armorText != null)
+        {
+            armorText.text = currentArmor.ToString();
+            if (armorText.transform.parent != null)
+            {
+                armorText.transform.parent.gameObject.SetActive(currentArmor > 0);
+            }
+        }
     }
 
     private IEnumerator TransitionToTeamSelection()
@@ -113,38 +162,38 @@ public class GameManager : MonoBehaviourPunCallbacks
 
             if (timer < prepDuration)
             {
-                isMatchStarted = false; 
+                isMatchStarted = false;
                 float prepTimeRemaining = prepDuration - timer;
-                
+
                 int totalSeconds = Mathf.Max(0, Mathf.CeilToInt(prepTimeRemaining));
                 int currentSecond = totalSeconds;
 
                 if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
-                
+
                 if (prepTextObj != null && !prepTextObj.activeSelf) prepTextObj.SetActive(true);
-                if (prepTextComponent != null) prepTextComponent.text = "PREP PHASE"; 
+                if (prepTextComponent != null) prepTextComponent.text = "PREP PHASE";
 
                 if (timerText != null)
                 {
                     int minutes = totalSeconds / 60;
                     int seconds = totalSeconds % 60;
                     timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
-                    timerText.color = Color.red; 
+                    timerText.color = Color.red;
                 }
 
                 if (matchAudioSource != null && currentSecond <= 5 && currentSecond != lastTickSecond)
                 {
-                    lastTickSecond = currentSecond; 
-                    if (currentSecond > 0 && tickSound != null) matchAudioSource.PlayOneShot(tickSound); 
+                    lastTickSecond = currentSecond;
+                    if (currentSecond > 0 && tickSound != null) matchAudioSource.PlayOneShot(tickSound);
                 }
             }
             else
             {
                 if (!isMatchStarted)
                 {
-                    isMatchStarted = true; 
+                    isMatchStarted = true;
                     if (prepTextObj != null) prepTextObj.SetActive(false);
-                    if (matchAudioSource != null && startSound != null) matchAudioSource.PlayOneShot(startSound); 
+                    if (matchAudioSource != null && startSound != null) matchAudioSource.PlayOneShot(startSound);
 
                     if (shopManager != null && shopManager.isShopOpen)
                     {
@@ -167,7 +216,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
                 if (totalSecs <= 0 && PhotonNetwork.IsMasterClient)
                 {
-                    isPlaying = false; 
+                    isPlaying = false;
                     photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
                 }
             }
@@ -191,11 +240,11 @@ public class GameManager : MonoBehaviourPunCallbacks
         Hashtable hash = new Hashtable();
         hash.Add("Team", myTeam);
         hash.Add("IsDead", false);
-        hash.Add("RoundReady", currentRound); 
-        
+        hash.Add("RoundReady", currentRound);
+
         if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
         {
-            hash.Add("Cash", 800); 
+            hash.Add("Cash", 800);
         }
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
@@ -206,6 +255,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         Vector3 spawnPos = (myTeam == "TeamA") ? spawnPointA.position : spawnPointB.position;
         myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
+        UpdateHealthUI(100);
+        UpdateArmorUI(0); 
     }
 
     private void CheckAllPlayersReady()
@@ -278,12 +329,12 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         if (teamA_Total > 0 && teamB_Total > 0)
         {
-            if (teamA_Alive == 0) 
+            if (teamA_Alive == 0)
             {
                 isPlaying = false;
                 photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
             }
-            else if (teamB_Alive == 0) 
+            else if (teamB_Alive == 0)
             {
                 isPlaying = false;
                 photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamA");
@@ -302,10 +353,10 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void RPC_EndRound(string winnerTeam)
     {
         isPlaying = false;
-        
-        currentRound++; 
-        
-        if (shopManager != null) shopManager.CloseShop(); 
+
+        currentRound++;
+
+        if (shopManager != null) shopManager.CloseShop();
 
         if (PhotonNetwork.IsMasterClient)
         {
@@ -324,7 +375,7 @@ public class GameManager : MonoBehaviourPunCallbacks
             else bonus = 1900;
 
             currentCash += bonus;
-            
+
             if (currentCash > 9000) currentCash = 9000;
 
             Hashtable hash = new Hashtable();
@@ -353,13 +404,35 @@ public class GameManager : MonoBehaviourPunCallbacks
     private IEnumerator NextRoundRoutine()
     {
         double waitEndTime = PhotonNetwork.Time + delayBetweenRounds;
-        
+
         while (PhotonNetwork.Time < waitEndTime)
         {
-            yield return null; 
+            yield return null;
         }
 
-        if (!string.IsNullOrEmpty(myTeam)) SpawnMyPlayer(); 
+        if (!string.IsNullOrEmpty(myTeam)) SpawnMyPlayer();
+    }
+
+    private Player GetMVPPlayer()
+    {
+        Player mvp = null;
+        float maxDamage = -1f;
+
+        foreach (Player p in PhotonNetwork.PlayerList)
+        {
+            float damage = 0f;
+            if (p.CustomProperties.ContainsKey("Damage"))
+            {
+                try { damage = System.Convert.ToSingle(p.CustomProperties["Damage"]); } catch { }
+            }
+
+            if (damage > maxDamage)
+            {
+                maxDamage = damage;
+                mvp = p;
+            }
+        }
+        return mvp;
     }
 
     private void ShowGameOver(string winningTeam)
@@ -369,15 +442,56 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (sceneCamera != null) sceneCamera.SetActive(true);
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
-        if (myTeam == winningTeam)
+        if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (defeatPanel != null) defeatPanel.SetActive(false);
+
+        bool isVictory = (myTeam == winningTeam);
+
+        int myScore = (myTeam == "TeamA") ? scoreTeamA : scoreTeamB;
+        int enemyScore = (myTeam == "TeamA") ? scoreTeamB : scoreTeamA;
+
+        Player mvpPlayer = GetMVPPlayer();
+        string mvpName = mvpPlayer != null ? mvpPlayer.NickName : "Unknown";
+
+        int kills = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Kills") ? (int)mvpPlayer.CustomProperties["Kills"] : 0;
+        int deaths = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Deaths") ? (int)mvpPlayer.CustomProperties["Deaths"] : 0;
+        int assists = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Assists") ? (int)mvpPlayer.CustomProperties["Assists"] : 0;
+        string kdaString = $"{kills}/{deaths}/{assists}";
+
+        Sprite mvpSprite = null;
+        if (mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey(avatarPropertyKey))
         {
-            gameOverText.text = "VICTORY!";
-            gameOverText.color = Color.green;
+            int avatarIndex = (int)mvpPlayer.CustomProperties[avatarPropertyKey];
+
+            if (avatarDatabase != null)
+            {
+                mvpSprite = avatarDatabase.GetAvatar(avatarIndex);
+            }
+        }
+
+        if (isVictory)
+        {
+            if (victoryPanel != null) victoryPanel.SetActive(true);
+            if (victoryMyScoreText != null) victoryMyScoreText.text = myScore.ToString();
+            if (victoryEnemyScoreText != null) victoryEnemyScoreText.text = enemyScore.ToString();
+            if (victoryMvpNameText != null) victoryMvpNameText.text = mvpName;
+            if (victoryMvpKdaText != null) victoryMvpKdaText.text = kdaString;
+            if (victoryMvpAvatar != null && mvpSprite != null)
+            {
+                victoryMvpAvatar.sprite = mvpSprite;
+            }
         }
         else
         {
-            gameOverText.text = "DEFEAT!";
-            gameOverText.color = Color.red;
+            if (defeatPanel != null) defeatPanel.SetActive(true);
+            if (defeatMyScoreText != null) defeatMyScoreText.text = myScore.ToString();
+            if (defeatEnemyScoreText != null) defeatEnemyScoreText.text = enemyScore.ToString();
+            if (defeatMvpNameText != null) defeatMvpNameText.text = mvpName;
+            if (defeatMvpKdaText != null) defeatMvpKdaText.text = kdaString;
+            if (defeatMvpAvatar != null && mvpSprite != null)
+            {
+                defeatMvpAvatar.sprite = mvpSprite;
+            }
         }
     }
 
@@ -389,17 +503,14 @@ public class GameManager : MonoBehaviourPunCallbacks
         hash.Add("Team", "");
         hash.Add("IsDead", false);
         hash.Add("RoundReady", 0);
+        hash.Add("Kills", 0);
+        hash.Add("Deaths", 0);
+        hash.Add("Assists", 0);
+        hash.Add("Damage", 0f);
+
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-        if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu"); 
-        else
-        {
-            if (gameOverText != null)
-            {
-                gameOverText.text = "Đang chờ Chủ phòng đưa về sảnh...";
-                gameOverText.color = Color.yellow;
-            }
-        }
+        if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu");
     }
 
     public void LeaveRoomAndQuit()
@@ -424,6 +535,6 @@ public class GameManager : MonoBehaviourPunCallbacks
         PlayerPrefs.SetInt("RoomDisbanded", 1);
         PlayerPrefs.Save();
 
-        LeaveRoomAndQuit(); 
+        LeaveRoomAndQuit();
     }
 }
