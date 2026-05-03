@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 152138965dd4ab44fb22175e60150a08
+guid: ecbfce2fdd57b7b4ca6fb0880ad56a34
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -69,7 +69,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -97,13 +97,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Red Team_0
+      name: rabbit_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2000
-        height: 2000
+        x: 43
+        y: 49
+        width: 1076
+        height: 1164
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -112,8 +112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 409b1e7d0a4925c44b047b9bfbf50f94
-      internalID: -986358321
+      spriteID: 86c9a6c9c1c2b80418cab3e4420b2ac5
+      internalID: -1075255131
       vertices: []
       indices: 
       edges: []
@@ -122,7 +122,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: f522b567ff9a02541b02375a7ffb4471
+    spriteID: a37bbbcb2d4f534449fef92f2e33f65d
     internalID: 0
     vertices: []
     indices: 
@@ -132,7 +132,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Red Team_0: -986358321
+      rabbit_0: -1075255131
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
