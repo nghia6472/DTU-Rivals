@@ -44,6 +44,10 @@ public class GameManager : MonoBehaviourPunCallbacks
     public GameObject roundAnnouncementPanel;
     public TMP_Text roundAnnouncementText;
 
+    [Header("Team Logos")]
+    public Sprite teamALogo;
+    public Sprite teamBLogo;
+
     [Header("Game Over UI - Main")]
     public GameObject gameOverPanel;
     public GameObject victoryPanel;
@@ -55,6 +59,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     public TMP_Text victoryMvpNameText;
     public TMP_Text victoryMvpKdaText;
     public Image victoryMvpAvatar;
+    public Image victoryMyTeamIcon;
+    public Image victoryEnemyTeamIcon;
 
     [Header("Game Over UI - Defeat Elements")]
     public TMP_Text defeatMyScoreText;
@@ -62,6 +68,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     public TMP_Text defeatMvpNameText;
     public TMP_Text defeatMvpKdaText;
     public Image defeatMvpAvatar;
+    public Image defeatMyTeamIcon;
+    public Image defeatEnemyTeamIcon;
 
     [Header("Avatar Database")]
     public AvatarDatabaseSO avatarDatabase;
@@ -71,6 +79,10 @@ public class GameManager : MonoBehaviourPunCallbacks
     public AudioSource matchAudioSource;
     public AudioClip tickSound;
     public AudioClip startSound;
+
+    [Header("Debug UI")]
+    public GameObject debugPanel;
+    public TMP_Text debugText;
 
     private int scoreTeamA = 0;
     private int scoreTeamB = 0;
@@ -90,6 +102,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (sceneCamera != null) sceneCamera.SetActive(true);
+        if (debugPanel != null) debugPanel.SetActive(false);
+
         if (prepTextObj != null)
         {
             prepTextObj.SetActive(false);
@@ -107,6 +121,16 @@ public class GameManager : MonoBehaviourPunCallbacks
         }
 
         StartCoroutine(TransitionToTeamSelection());
+    }
+
+    public void ShowDebugMessage(string message)
+    {
+        if (debugPanel != null)
+        {
+            debugPanel.SetActive(true);
+            debugPanel.transform.SetAsLastSibling();
+            if (debugText != null) debugText.text = message;
+        }
     }
 
     public void UpdateHealthUI(int currentHealth)
@@ -307,7 +331,25 @@ public class GameManager : MonoBehaviourPunCallbacks
         CheckAllPlayersReady();
 
         if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
+
+        if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
+        {
+            StartCoroutine(NotEnoughPlayersRoutine());
+            return;
+        }
+
         CheckRoundWinCondition();
+    }
+
+    private IEnumerator NotEnoughPlayersRoutine()
+    {
+        isPlaying = false;
+        
+        ShowDebugMessage("Không đủ người chơi!");
+        
+        yield return new WaitForSecondsRealtime(2.5f);
+        
+        ReturnToInsideRoom();
     }
 
     private void CheckRoundWinCondition()
@@ -450,6 +492,9 @@ public class GameManager : MonoBehaviourPunCallbacks
         int myScore = (myTeam == "TeamA") ? scoreTeamA : scoreTeamB;
         int enemyScore = (myTeam == "TeamA") ? scoreTeamB : scoreTeamA;
 
+        Sprite myTeamSprite = (myTeam == "TeamA") ? teamALogo : teamBLogo;
+        Sprite enemyTeamSprite = (myTeam == "TeamA") ? teamBLogo : teamALogo;
+
         Player mvpPlayer = GetMVPPlayer();
         string mvpName = mvpPlayer != null ? mvpPlayer.NickName : "Unknown";
 
@@ -476,9 +521,21 @@ public class GameManager : MonoBehaviourPunCallbacks
             if (victoryEnemyScoreText != null) victoryEnemyScoreText.text = enemyScore.ToString();
             if (victoryMvpNameText != null) victoryMvpNameText.text = mvpName;
             if (victoryMvpKdaText != null) victoryMvpKdaText.text = kdaString;
+
             if (victoryMvpAvatar != null && mvpSprite != null)
             {
                 victoryMvpAvatar.sprite = mvpSprite;
+            }
+
+            if (victoryMyTeamIcon != null) 
+            {
+                victoryMyTeamIcon.sprite = myTeamSprite;
+                victoryMyTeamIcon.preserveAspect = true;
+            }
+            if (victoryEnemyTeamIcon != null) 
+            {
+                victoryEnemyTeamIcon.sprite = enemyTeamSprite;
+                victoryEnemyTeamIcon.preserveAspect = true;
             }
         }
         else
@@ -488,9 +545,21 @@ public class GameManager : MonoBehaviourPunCallbacks
             if (defeatEnemyScoreText != null) defeatEnemyScoreText.text = enemyScore.ToString();
             if (defeatMvpNameText != null) defeatMvpNameText.text = mvpName;
             if (defeatMvpKdaText != null) defeatMvpKdaText.text = kdaString;
+
             if (defeatMvpAvatar != null && mvpSprite != null)
             {
                 defeatMvpAvatar.sprite = mvpSprite;
+            }
+
+            if (defeatMyTeamIcon != null) 
+            {
+                defeatMyTeamIcon.sprite = myTeamSprite;
+                defeatMyTeamIcon.preserveAspect = true;
+            }
+            if (defeatEnemyTeamIcon != null) 
+            {
+                defeatEnemyTeamIcon.sprite = enemyTeamSprite;
+                defeatEnemyTeamIcon.preserveAspect = true;
             }
         }
     }

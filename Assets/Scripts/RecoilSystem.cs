@@ -46,8 +46,6 @@ public class RecoilSystem : MonoBehaviour
         if (weapon == null) return;
 
         _timeSinceLastShot = 0f;
-
-        // Cập nhật thông số độ mượt theo súng
         _currentReturnSpeed = weapon.returnSpeed;
         _currentSnappiness = weapon.snappiness;
         _currentCooldown = weapon.resetCooldown;

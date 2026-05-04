@@ -46,7 +46,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private RecoilSystem _recoilSystem;
     
     private float _nextFireTime = 0f;
-    private int _animIDIsShooting;
+
+    // --- ĐÃ ĐỔI TÊN BIẾN ---
+    private int _animIDIsRifleShooting;
+    private int _animIDIsPistolShooting; 
+    
     private float _ikWeightSmooth = 0f;
 
     private void Awake()
@@ -60,7 +64,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (_animator != null)
         {
-            _animIDIsShooting = Animator.StringToHash("IsShooting");
+            _animIDIsRifleShooting = Animator.StringToHash("IsRifleShooting");
+            _animIDIsPistolShooting = Animator.StringToHash("IsPistolShooting"); 
         }
     }
 
@@ -194,13 +199,30 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         _animator.SetBool("IsArmed", isArmed);
 
         float animSpeed = 10f;
-    
-        float targetWeight = (isAiming || isShootingInput || _isReloading || !isArmed) ? 1f : 0f;
-        
+        float targetWeight = isArmed ? 1f : 0f;
         _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
 
-        bool playRifleRun = isShootingInput && !isAiming;
-        _animator.SetBool(_animIDIsShooting, playRifleRun);
+        bool isRifleShooting = false;
+        bool isPistolShooting = false;
+
+        if (isShootingInput && currentWeapon != null)
+        {
+            if (currentWeapon.category == WeaponController.WeaponCategory.Rifle)
+            {
+                isRifleShooting = true;
+            }
+            else if (currentWeapon.category == WeaponController.WeaponCategory.Pistol)
+            {
+                isPistolShooting = true;
+            }
+        }
+
+        _animator.SetBool(_animIDIsRifleShooting, isRifleShooting);
+        _animator.SetBool(_animIDIsPistolShooting, isPistolShooting);
+
+        float moveInput = _animator.GetFloat("inputMagnitude");
+        bool isMoving = moveInput > 0.1f;
+        _animator.SetBool("IsRifleRunning", isMoving);
     }
 
     private void HandleAimingLogic()

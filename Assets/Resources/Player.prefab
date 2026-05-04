@@ -7190,7 +7190,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13bda799f468cfd40b39859c3c359a36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loadoutWeapons: []
+  loadoutWeapons:
+  - {fileID: 0}
+  - {fileID: 5131337747109346718}
+  - {fileID: 1283444703597679463}
 --- !u!114 &1066625469358469230
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -195,7 +195,7 @@ public class ShopManager : MonoBehaviour
     public void SellPistol()
     {
         InventoryController localPlayer = null;
-        foreach (InventoryController player in FindObjectsOfType<InventoryController>())
+        foreach (InventoryController player in FindObjectsByType<InventoryController>(FindObjectsSortMode.None))
         {
             if (player.GetComponent<PhotonView>().IsMine)
             {
@@ -233,7 +233,7 @@ public class ShopManager : MonoBehaviour
     public void SellWeapon(string category)
     {
         InventoryController localPlayer = null;
-        foreach (InventoryController player in FindObjectsOfType<InventoryController>())
+        foreach (InventoryController player in FindObjectsByType<InventoryController>(FindObjectsSortMode.None))
         {
             if (player.GetComponent<PhotonView>().IsMine)
             {

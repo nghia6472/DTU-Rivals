@@ -60,7 +60,7 @@ public class AvatarSelectorUI : MonoBehaviour
             validator.SetAvatarSelected();
         }
         
-        AvatarManager avatarManager = FindObjectOfType<AvatarManager>();
+        AvatarManager avatarManager = FindFirstObjectByType<AvatarManager>();
         if (avatarManager != null)
         {
             avatarManager.OnAvatarSelectedFromScrollView(index);

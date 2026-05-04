@@ -31,7 +31,7 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         if (photonView.IsMine)
         {
             LocalPlayerInstance = this;
-            _gameManager = FindObjectOfType<GameManager>();
+            _gameManager = FindFirstObjectByType<GameManager>();
             _armorPanel = GameObject.Find("Armor Panel"); 
 
             UpdateUI();

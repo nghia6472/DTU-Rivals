@@ -101,9 +101,15 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         if (PhotonNetwork.InRoom)
         {
+            if (string.IsNullOrEmpty(PhotonNetwork.LocalPlayer.NickName))
+            {
+                PhotonNetwork.LocalPlayer.NickName = savedName;
+            }
+
             ActivateMyPanel(InsideRoomPanel.name);
             UpdatePlayerListUI();
             UpdateInsideRoomInfo();
+            UpdateLobbyUI(savedName, savedAvatarID);
         }
         else if (PhotonNetwork.IsConnectedAndReady)
         {
