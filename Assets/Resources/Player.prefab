@@ -518,10 +518,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   thirdPersonCamera: {fileID: 0}
   scopeCamera: {fileID: 0}
-  mainRenderCamera: {fileID: 0}
-  aimCullingMask:
-    serializedVersion: 2
-    m_Bits: 0
   playerMesh: {fileID: 0}
 --- !u!1 &431697786530552585
 GameObject:
@@ -2356,8 +2352,9 @@ MonoBehaviour:
   terminalVelocity: 50
   jumpSpeed: 1.5
   movingThreshold: 0.01
-  playerModelRotationSpeed: 10
+  playerModelRotationSpeed: 15
   rotateToTargetTime: 0.68
+  rotationTolerance: 60
   lookSenseH: 0.1
   lookSenseV: 0.1
   lookLimitV: 60
@@ -2451,7 +2448,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _animator: {fileID: 4041597231597148912}
-  locomotionBlendSpeed: 4
+  locomotionBlendSpeed: 10
 --- !u!114 &2078349300940605163
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2509,12 +2506,6 @@ MonoBehaviour:
   - Type: 4
     SynchronizeType: 1
     Name: isFalling
-  - Type: 1
-    SynchronizeType: 2
-    Name: rotationMismatch
-  - Type: 4
-    SynchronizeType: 1
-    Name: isRotatingtoTarget
   - Type: 4
     SynchronizeType: 1
     Name: isIdling
@@ -2590,10 +2581,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   thirdPersonCamera: {fileID: 9020578401995735286}
   scopeCamera: {fileID: 8757612101159903893}
-  mainRenderCamera: {fileID: 6897496731662466114}
-  aimCullingMask:
-    serializedVersion: 2
-    m_Bits: 1983
   playerMesh: {fileID: 111124821996370927}
 --- !u!114 &9038365011844257030
 MonoBehaviour:
@@ -3475,10 +3462,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   thirdPersonCamera: {fileID: 0}
   scopeCamera: {fileID: 0}
-  mainRenderCamera: {fileID: 0}
-  aimCullingMask:
-    serializedVersion: 2
-    m_Bits: 0
   playerMesh: {fileID: 0}
 --- !u!1 &3928125453181559608
 GameObject:
@@ -7166,10 +7149,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   thirdPersonCamera: {fileID: 0}
   scopeCamera: {fileID: 0}
-  mainRenderCamera: {fileID: 0}
-  aimCullingMask:
-    serializedVersion: 2
-    m_Bits: 0
   playerMesh: {fileID: 0}
 --- !u!1 &8449378777538517140
 GameObject:

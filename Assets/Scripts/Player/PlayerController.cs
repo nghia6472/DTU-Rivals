@@ -30,8 +30,8 @@ public class PlayerController : MonoBehaviourPun
     public float movingThreshold = 0.01f;
 
     [Header("Animation")]
-    public float playerModelRotationSpeed = 10f;
-    public float rotateToTargetTime = 0.67f;
+    public float playerModelRotationSpeed = 15f;
+    public float rotationTolerance = 60f;
 
     [Header("Camera Settings")]
     public float lookSenseH = 0.1f;
@@ -53,8 +53,6 @@ public class PlayerController : MonoBehaviourPun
     private Vector2 _playerTargetRotation = Vector2.zero;
 
     private bool _jumpedLastFrame = false;
-    private bool _isRotatingClockwise = false;
-    private float _rotatingToTargetTimer = 0f;
     private float _verticalVelocity = 0f;
     private float _antiBump;
     private float _stepOffset;
@@ -102,7 +100,7 @@ public class PlayerController : MonoBehaviourPun
          
          bool isMovementInput = input != Vector2.zero;            
          bool isMovingLaterally = IsMovingLaterally();                                                
-         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally;          
+         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally && _playerLocomotionInput.MovementInput.y > 0;          
          bool isWalking = isMovingLaterally && (!canRun || _playerLocomotionInput.WalkToggledOn); 
          bool isGrounded = IsGrounded();
 
@@ -229,10 +227,9 @@ public class PlayerController : MonoBehaviourPun
         if (_playerLocomotionInput.AimPressed) 
         {
             _playerTargetRotation.x = _cameraRotation.x;
-            
             Quaternion targetRotation = Quaternion.Euler(0f, _playerTargetRotation.x, 0f);
-
-            transform.rotation = Quaternion.Lerp(transform.rotation, targetRotation, playerModelRotationSpeed * 3f * Time.deltaTime);
+            
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, playerModelRotationSpeed * 3f * Time.deltaTime);
             IsRotatingToTarget = false;
         }
         else if (!isIdling)
@@ -244,34 +241,28 @@ public class PlayerController : MonoBehaviourPun
         else
         {
             _playerTargetRotation.x = _cameraRotation.x;
-            float rotationTolerance = 90f;
-            IsRotatingToTarget = _rotatingToTargetTimer > 0;
 
-            if (Mathf.Abs(RotationMismatch) > rotationTolerance || IsRotatingToTarget)
+            if (Mathf.Abs(RotationMismatch) > rotationTolerance)
             {
-                UpdateIdleRotation(rotationTolerance);
+                IsRotatingToTarget = true;
             }
-        }
-    }
 
-    private void UpdateIdleRotation(float rotationTolerance)
-    {
-        if (Mathf.Abs(RotationMismatch) > rotationTolerance)
-        {
-            _rotatingToTargetTimer = rotateToTargetTime;
-            _isRotatingClockwise = RotationMismatch > rotationTolerance;
-        }
-        _rotatingToTargetTimer -= Time.deltaTime;
-        if (_isRotatingClockwise && RotationMismatch > 0f || !_isRotatingClockwise && RotationMismatch < 0f)
-        {
-            RotatePlayerToTarget();
+            if (IsRotatingToTarget)
+            {
+                RotatePlayerToTarget();
+                
+                if (Mathf.Abs(RotationMismatch) < 2f)
+                {
+                    IsRotatingToTarget = false;
+                }
+            }
         }
     }
 
     private void RotatePlayerToTarget()
     {
         Quaternion targetRotationX = Quaternion.Euler(0f, _playerTargetRotation.x, 0f);
-        transform.rotation = Quaternion.Lerp(transform.rotation, targetRotationX, playerModelRotationSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotationX, playerModelRotationSpeed * Time.deltaTime);
     }
 
     private bool IsMovingLaterally()
@@ -302,7 +293,7 @@ public class PlayerController : MonoBehaviourPun
 
     private bool CanRun()
     {
-        return _playerLocomotionInput.MovementInput.y >= Mathf.Abs(_playerLocomotionInput.MovementInput.x);
+        return true;
     }
     #endregion
 }

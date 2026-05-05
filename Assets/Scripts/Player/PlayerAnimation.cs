@@ -12,6 +12,7 @@ public class PlayerAnimation : MonoBehaviourPun
     private PlayerLocomotionInput _playerLocomotionInput;
     private PlayerState _playerState;
     private PlayerController _playerController;
+    
     private static int inputXHash = Animator.StringToHash("inputX");
     private static int inputYHash = Animator.StringToHash("inputY");
     private static int inputMagnitudeHash = Animator.StringToHash("inputMagnitude");
@@ -19,8 +20,6 @@ public class PlayerAnimation : MonoBehaviourPun
     private static int isGroundedHash = Animator.StringToHash("isGrounded");
     private static int isFallingHash = Animator.StringToHash("isFalling");
     private static int isJumpingHash = Animator.StringToHash("isJumping");
-    private static int isRotatingToTargetHash = Animator.StringToHash("isRotatingToTarget");
-    private static int rotationMismatchHash = Animator.StringToHash("rotationMismatch");
 
     private Vector3 _currentBlendInput = Vector3.zero;
 
@@ -51,15 +50,14 @@ public class PlayerAnimation : MonoBehaviourPun
                               isRunning ? _playerLocomotionInput.MovementInput * 1f : _playerLocomotionInput.MovementInput * 0.5f;
 
         _currentBlendInput = Vector3.Lerp(_currentBlendInput, inputTarget, locomotionBlendSpeed * Time.deltaTime);
+        
         _animator.SetBool(isGroundedHash, isGrounded);
         _animator.SetBool(isIdlingHash, isIdling);
         _animator.SetBool(isFallingHash, isFalling);
         _animator.SetBool(isJumpingHash, isJumping);
-        _animator.SetBool(isRotatingToTargetHash, _playerController.IsRotatingToTarget);
 
         _animator.SetFloat(inputXHash, _currentBlendInput.x);
         _animator.SetFloat(inputYHash, _currentBlendInput.y);
         _animator.SetFloat(inputMagnitudeHash, _currentBlendInput.magnitude);
-        _animator.SetFloat(rotationMismatchHash, _playerController.RotationMismatch);
     }
 }
