@@ -32416,7 +32416,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256ff95e2a57a5748b69e8615b1e742c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 8423204594266241582, guid: dced2de40a2bfd6498bf88d23425a28e, type: 3}
+  playerPrefab: {fileID: 2854303786376482488, guid: dced2de40a2bfd6498bf88d23425a28e, type: 3}
   spawnPointA: {fileID: 1643466568}
   spawnPointB: {fileID: 327344450}
   sceneCamera: {fileID: 2140031819}

@@ -6,6 +6,9 @@ public class ScopeController : MonoBehaviour
     [Header("Camera References")]
     [SerializeField] private CinemachineCamera thirdPersonCamera;
     [SerializeField] private CinemachineCamera scopeCamera;
+    
+    [Header("Player Mesh")]
+    [SerializeField] private GameObject playerMesh; 
 
     private Transform currentScopeTarget; 
     public bool IsAiming { get; private set; }
@@ -14,6 +17,7 @@ public class ScopeController : MonoBehaviour
     {
         if (scopeCamera != null) scopeCamera.gameObject.SetActive(false);
         if (thirdPersonCamera != null) thirdPersonCamera.gameObject.SetActive(true);
+        
         IsAiming = false;
     }
 
@@ -50,6 +54,11 @@ public class ScopeController : MonoBehaviour
             {
                 scopeCamera.transform.position = currentScopeTarget.position;
                 scopeCamera.transform.rotation = currentScopeTarget.rotation;
+            }
+
+            if (playerMesh != null)
+            {
+                playerMesh.SetActive(!IsAiming);
             }
         }
     }

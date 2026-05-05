@@ -46,8 +46,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private RecoilSystem _recoilSystem;
     
     private float _nextFireTime = 0f;
-
-    // --- ĐÃ ĐỔI TÊN BIẾN ---
     private int _animIDIsRifleShooting;
     private int _animIDIsPistolShooting; 
     
