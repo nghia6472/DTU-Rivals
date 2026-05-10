@@ -23,6 +23,9 @@ public class ProfileCreateValidator : MonoBehaviour
     public TMP_Text globalBugText;
     private Coroutine hideErrorCoroutine;
 
+    [Header("Exit Game UI")]
+    public GameObject exitConfirmPanel;
+
     [Header("Validation Settings")]
     [SerializeField] private int minPlayerNameLength = 5;
     [SerializeField] private int maxNameLength = 13;
@@ -31,6 +34,7 @@ public class ProfileCreateValidator : MonoBehaviour
     private void Start()
     {
         if (continueButton != null) continueButton.SetActive(false);
+        if (exitConfirmPanel != null) exitConfirmPanel.SetActive(false);
         
         if (nameInputField != null) 
         {
@@ -74,6 +78,29 @@ public class ProfileCreateValidator : MonoBehaviour
 
         int finalAvatarIndex = hasSelectedAvatar ? ProfileDataManager.AvatarIndex : 0;
         SaveAndLoadMainMenu(guestName, finalAvatarIndex);
+    }
+
+    public void OnClickQuitGame()
+    {
+        if (exitConfirmPanel != null)
+        {
+            exitConfirmPanel.SetActive(true);
+            exitConfirmPanel.transform.SetAsLastSibling();
+        }
+    }
+
+    public void ConfirmExit()
+    {
+        Debug.Log("Người chơi đã xác nhận thoát game!");
+        Application.Quit();
+    }
+
+    public void CancelExit()
+    {
+        if (exitConfirmPanel != null)
+        {
+            exitConfirmPanel.SetActive(false);
+        }
     }
 
     private void SaveAndLoadMainMenu(string playerName, int avatarIndex)

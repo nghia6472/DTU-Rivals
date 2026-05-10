@@ -196,9 +196,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         
         _animator.SetBool("IsArmed", isArmed);
 
+        AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(1);
+        AnimatorStateInfo nextStateInfo = _animator.GetNextAnimatorStateInfo(1);
+        
+        bool isPunching = stateInfo.IsName("HeavyPunch") || stateInfo.IsName("LightPunch") || 
+                          nextStateInfo.IsName("HeavyPunch") || nextStateInfo.IsName("LightPunch");
+
         float animSpeed = 10f;
         float targetWeight = isArmed ? 1f : 0f;
-        _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
+
+        if (isPunching)
+        {
+            _animator.SetLayerWeight(1, 1f);
+        }
+        else
+        {
+            _animator.SetLayerWeight(1, Mathf.Lerp(_animator.GetLayerWeight(1), targetWeight, Time.deltaTime * animSpeed));
+        }
 
         bool isRifleShooting = false;
         bool isPistolShooting = false;

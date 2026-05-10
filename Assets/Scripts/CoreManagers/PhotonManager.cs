@@ -86,6 +86,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
         PhotonNetwork.AutomaticallySyncScene = true;
+        Application.runInBackground = true;
+        PhotonNetwork.KeepAliveInBackground = 60f;
 
         if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
 

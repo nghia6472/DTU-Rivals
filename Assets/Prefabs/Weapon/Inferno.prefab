@@ -214,6 +214,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   thirdPersonCamera: {fileID: 0}
   scopeCamera: {fileID: 0}
+  playerMesh: {fileID: 0}
 --- !u!1 &2349375291409669053
 GameObject:
   m_ObjectHideFlags: 0
@@ -468,7 +469,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4022559505068172256}
-  - component: {fileID: 3330893174949891422}
   - component: {fileID: 3011212074926130290}
   m_Layer: 0
   m_Name: Inferno
@@ -494,28 +494,6 @@ Transform:
   - {fileID: 4349588544301091816}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!95 &3330893174949891422
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5501746654909447718}
-  m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: de2afc4990cd5534a89760bbe0e78c07, type: 3}
-  m_Controller: {fileID: 22100000, guid: ba05ed3e8631d2247899ce5e54773009, type: 2}
-  m_CullingMode: 2
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &3011212074926130290
 MonoBehaviour:
   m_ObjectHideFlags: 0
