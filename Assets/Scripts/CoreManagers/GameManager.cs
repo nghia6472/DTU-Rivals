@@ -4,6 +4,7 @@ using Photon.Pun;
 using Photon.Realtime;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
@@ -90,9 +91,13 @@ public class GameManager : MonoBehaviourPunCallbacks
     private string myTeam = "";
     private GameObject myPlayerInstance;
     private int lastTickSecond = -1;
-    private int currentRound = 1;
+    
+    public int currentRound = 1;
 
     public static bool isMatchStarted = false;
+    public int currentLocalArmor = 0; 
+    
+    public int roundStartArmor = 0; 
 
     void Start()
     {
@@ -143,6 +148,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void UpdateArmorUI(int currentArmor)
     {
+        currentLocalArmor = currentArmor;
+
         if (armorText != null)
         {
             armorText.text = currentArmor.ToString();
@@ -254,6 +261,12 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         myTeam = teamName;
         teamSelectionPanel.SetActive(false);
+        
+        currentLocalArmor = 0;
+        Hashtable hash = new Hashtable();
+        hash.Add("SavedArmor", 0);
+        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
         SpawnMyPlayer();
 
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(true);
@@ -281,7 +294,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         float spacing = 2f;
         
-        System.Collections.Generic.List<Player> teamMembers = new System.Collections.Generic.List<Player>();
+        List<Player> teamMembers = new List<Player>();
         foreach (Player p in PhotonNetwork.PlayerList)
         {
             if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam)
@@ -309,8 +322,14 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, spawnTransform.rotation);
         
+        roundStartArmor = 0;
+        if (currentRound > 1 && PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedArmor"))
+        {
+            roundStartArmor = (int)PhotonNetwork.LocalPlayer.CustomProperties["SavedArmor"];
+        }
+
         UpdateHealthUI(100);
-        UpdateArmorUI(0); 
+        UpdateArmorUI(roundStartArmor); 
     }
 
     private void CheckAllPlayersReady()
@@ -425,7 +444,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void RPC_EndRound(string winnerTeam)
     {
         isPlaying = false;
-
         currentRound++;
 
         if (shopManager != null) shopManager.CloseShop();
@@ -447,11 +465,22 @@ public class GameManager : MonoBehaviourPunCallbacks
             else bonus = 1900;
 
             currentCash += bonus;
-
             if (currentCash > 9000) currentCash = 9000;
+
+            bool isDead = false;
+            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("IsDead"))
+            {
+                isDead = (bool)PhotonNetwork.LocalPlayer.CustomProperties["IsDead"];
+            }
+
+            if (isDead) 
+            {
+                currentLocalArmor = 0; 
+            }
 
             Hashtable hash = new Hashtable();
             hash.Add("Cash", currentCash);
+            hash.Add("SavedArmor", currentLocalArmor); 
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
         }
 

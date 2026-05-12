@@ -273,28 +273,24 @@ public class ShopManager : MonoBehaviour
 
     public void SellArmor(string armorData)
     {
-        string[] data = armorData.Split(',');
-
-        if (data.Length < 2) return;
-
-        int armorAmount = int.Parse(data[0]);
-        int price = int.Parse(data[1]);
-
         PlayerHealth localPlayer = PlayerHealth.LocalPlayerInstance;
 
         if (localPlayer != null)
         {
-            if (localPlayer.currentArmor >= armorAmount) 
+            if (localPlayer.currentArmorPrice > 0) 
             {
-                SubtractMoney(-price);
-                localPlayer.RemoveArmor(armorAmount);
+                int refundMoney = localPlayer.currentArmorPrice;
+
+                SubtractMoney(-refundMoney); 
+                
+                localPlayer.RefundArmor(); 
                 localPlayer.currentArmorPrice = 0; 
                 
-                Debug.Log($"Đã bán {armorAmount} giáp, nhận lại ${price}");
+                Debug.Log($"Đã hoàn trả giáp mới mua, nhận lại ${refundMoney}");
             }
             else
             {
-                Debug.Log("Bạn không sở hữu loại giáp này để bán!");
+                Debug.Log("Bạn chưa mua giáp mới trong vòng này để có thể hoàn trả!");
             }
         }
     }

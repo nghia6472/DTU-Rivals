@@ -28,10 +28,19 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         currentHealth = maxHealth;
         currentArmor = 0f; 
 
+        _gameManager = FindFirstObjectByType<GameManager>();
+
+        if (_gameManager != null && _gameManager.currentRound > 1)
+        {
+            if (photonView.Owner != null && photonView.Owner.CustomProperties.ContainsKey("SavedArmor"))
+            {
+                currentArmor = (int)photonView.Owner.CustomProperties["SavedArmor"];
+            }
+        }
+
         if (photonView.IsMine)
         {
             LocalPlayerInstance = this;
-            _gameManager = FindFirstObjectByType<GameManager>();
             _armorPanel = GameObject.Find("Armor Panel"); 
 
             UpdateUI();
@@ -72,6 +81,22 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         
         if (photonView.IsMine) UpdateUI();
     }
+
+    public void RefundArmor()
+    {
+        if (photonView.IsMine)
+        {
+            float startingArmor = 0f;
+            
+            if (_gameManager != null)
+            {
+                startingArmor = _gameManager.roundStartArmor;
+            }
+            
+            photonView.RPC("RPC_SetArmor", RpcTarget.All, startingArmor);
+        }
+    }
+    // ----------------------------------------------------------
 
     public void TakeDamage(float damage, int shooterID, string weaponName)
     {
@@ -150,18 +175,18 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
 
     private void RewardKiller(int killerID, int rewardAmount)
     {
-        Player killer = PhotonNetwork.CurrentRoom.GetPlayer(killerID);
+        Player shooter = PhotonNetwork.CurrentRoom.GetPlayer(killerID);
         
-        if (killer != null && killer.CustomProperties.ContainsKey("Cash"))
+        if (shooter != null && shooter.CustomProperties.ContainsKey("Cash"))
         {
-            int currentCash = (int)killer.CustomProperties["Cash"];
+            int currentCash = (int)shooter.CustomProperties["Cash"];
             currentCash += rewardAmount;
             
             if (currentCash > 9000) currentCash = 9000;
 
             Hashtable hash = new Hashtable();
             hash.Add("Cash", currentCash);
-            killer.SetCustomProperties(hash);
+            shooter.SetCustomProperties(hash);
         }
     }
 

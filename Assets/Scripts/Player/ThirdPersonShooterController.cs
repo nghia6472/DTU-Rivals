@@ -332,7 +332,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             }
         }
 
-        if (Keyboard.current.rKey.wasPressedThisFrame && currentWeapon.currentAmmo < currentWeapon.magSize && currentWeapon.totalAmmo > 0)
+        if (!_isReloading && Keyboard.current.rKey.wasPressedThisFrame && currentWeapon.currentAmmo < currentWeapon.magSize && currentWeapon.totalAmmo > 0)
         {
             StartCoroutine(Reload(currentWeapon));
         }
@@ -343,9 +343,22 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (weapon.totalAmmo <= 0) yield break;
 
         _isReloading = true;
+
+        _ikWeightSmooth = 0f;
+        if (_scopeController != null && _scopeController.IsAiming)
+        {
+            _scopeController.ToggleScope(false);
+            if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(false);
+        }
+
         _animator.SetTrigger("Reload");
 
         yield return new WaitForSeconds(weapon.reloadTime);
+
+        _animator.Play("Empty", 1, 0f);
+        _animator.ResetTrigger("Reload");
+
+        yield return new WaitForEndOfFrame();
 
         int ammoNeeded = weapon.magSize - weapon.currentAmmo;
         int ammoToFill = Mathf.Min(weapon.totalAmmo, ammoNeeded);
@@ -353,8 +366,14 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         weapon.currentAmmo += ammoToFill;
         weapon.totalAmmo -= ammoToFill;
 
-        _isReloading = false;
         UpdateAmmoUI(weapon);
+
+        _isReloading = false;
+
+        if (_aimAction != null && _aimAction.IsPressed())
+        {
+            _ikWeightSmooth = 1f;
+        }
     }
 
     public void UpdateAmmoUI(WeaponController weapon)
@@ -417,6 +436,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
 
         float targetIkWeight = (isAiming && !_isReloading) ? 1f : 0f; 
+        
         _ikWeightSmooth = Mathf.Lerp(_ikWeightSmooth, targetIkWeight, Time.deltaTime * 10f);
 
         if (currentWeapon.gripLocation != null)
