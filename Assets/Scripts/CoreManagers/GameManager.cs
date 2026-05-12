@@ -76,11 +76,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     public AvatarDatabaseSO avatarDatabase;
     public string avatarPropertyKey = "AvatarID";
 
-    [Header("Audio")]
-    public AudioSource matchAudioSource;
-    public AudioClip tickSound;
-    public AudioClip startSound;
-
     [Header("Debug UI")]
     public GameObject debugPanel;
     public TMP_Text debugText;
@@ -212,10 +207,13 @@ public class GameManager : MonoBehaviourPunCallbacks
                     timerText.color = Color.red;
                 }
 
-                if (matchAudioSource != null && currentSecond <= 5 && currentSecond != lastTickSecond)
+                if (currentSecond <= 5 && currentSecond != lastTickSecond)
                 {
                     lastTickSecond = currentSecond;
-                    if (currentSecond > 0 && tickSound != null) matchAudioSource.PlayOneShot(tickSound);
+                    if (currentSecond > 0 && MatchAudioManager.Instance != null)
+                    {
+                        MatchAudioManager.Instance.PlayTickSound();
+                    }
                 }
             }
             else
@@ -224,7 +222,11 @@ public class GameManager : MonoBehaviourPunCallbacks
                 {
                     isMatchStarted = true;
                     if (prepTextObj != null) prepTextObj.SetActive(false);
-                    if (matchAudioSource != null && startSound != null) matchAudioSource.PlayOneShot(startSound);
+                    
+                    if (MatchAudioManager.Instance != null)
+                    {
+                        MatchAudioManager.Instance.PlayStartSound();
+                    }
 
                     if (shopManager != null && shopManager.isShopOpen)
                     {
@@ -635,6 +637,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         hash.Add("Deaths", 0);
         hash.Add("Assists", 0);
         hash.Add("Damage", 0f);
+        hash.Add("SavedArmor", 0);
+        hash.Add("Cash", 800);
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
