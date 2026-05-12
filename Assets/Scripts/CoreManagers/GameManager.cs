@@ -277,8 +277,38 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         if (myPlayerInstance != null) PhotonNetwork.Destroy(myPlayerInstance);
 
-        Vector3 spawnPos = (myTeam == "TeamA") ? spawnPointA.position : spawnPointB.position;
-        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, Quaternion.identity);
+        Transform spawnTransform = (myTeam == "TeamA") ? spawnPointA : spawnPointB;
+
+        float spacing = 2f;
+        
+        System.Collections.Generic.List<Player> teamMembers = new System.Collections.Generic.List<Player>();
+        foreach (Player p in PhotonNetwork.PlayerList)
+        {
+            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam)
+            {
+                teamMembers.Add(p);
+            }
+        }
+        
+        if (!teamMembers.Contains(PhotonNetwork.LocalPlayer))
+        {
+            teamMembers.Add(PhotonNetwork.LocalPlayer);
+        }
+
+        teamMembers.Sort((a, b) => a.ActorNumber.CompareTo(b.ActorNumber));
+        
+        int myIndex = teamMembers.IndexOf(PhotonNetwork.LocalPlayer);
+        if (myIndex < 0) myIndex = 0;
+
+        int step = (myIndex + 1) / 2;
+        float sign = (myIndex % 2 == 0) ? -1f : 1f;
+        if (myIndex == 0) sign = 0f; 
+
+        Vector3 offset = spawnTransform.right * (sign * step * spacing);
+        Vector3 spawnPos = spawnTransform.position + offset;
+
+        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnPos, spawnTransform.rotation);
+        
         UpdateHealthUI(100);
         UpdateArmorUI(0); 
     }
