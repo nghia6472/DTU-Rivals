@@ -79,6 +79,19 @@ public class PlayerController : MonoBehaviourPun
             }
         }
     }
+
+    private void Start()
+    {
+        if (!photonView.IsMine) return;
+
+        _cameraRotation.x = transform.eulerAngles.y;
+        _playerTargetRotation.x = transform.eulerAngles.y;
+
+        if (_playerCamera != null)
+        {
+            _playerCamera.transform.rotation = Quaternion.Euler(_cameraRotation.y, _cameraRotation.x, 0f);
+        }
+    }
     #endregion
 
     #region Update Logic
