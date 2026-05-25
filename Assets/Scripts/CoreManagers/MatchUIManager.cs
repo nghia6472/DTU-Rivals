@@ -28,6 +28,10 @@ public class MatchUIManager : MonoBehaviour
     public GameObject roundAnnouncementPanel;
     public TMP_Text roundAnnouncementText;
 
+    [Header("Bomb Progress UI")]
+    public GameObject bombProgressContainer;
+    public Image bombProgressBarFill;
+
     [Header("Team Logos")]
     public Sprite teamALogo;
     public Sprite teamBLogo;
@@ -75,12 +79,32 @@ public class MatchUIManager : MonoBehaviour
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (debugPanel != null) debugPanel.SetActive(false);
 
+        // Ẩn thanh đặt bom lúc mới vào game
+        if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
+
         if (prepTextObj != null)
         {
             prepTextObj.SetActive(false);
             prepTextComponent = prepTextObj.GetComponent<TMP_Text>();
         }
     }
+
+    #region Bomb Progress
+    public void ShowBombProgress()
+    {
+        if (bombProgressContainer != null) bombProgressContainer.SetActive(true);
+    }
+
+    public void HideBombProgress()
+    {
+        if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
+    }
+
+    public void UpdateBombProgress(float fillAmount)
+    {
+        if (bombProgressBarFill != null) bombProgressBarFill.fillAmount = fillAmount;
+    }
+    #endregion
 
     #region Loading & Team Selection
     public void StartLoadingTransition()

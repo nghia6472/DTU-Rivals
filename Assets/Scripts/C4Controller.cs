@@ -11,8 +11,6 @@ public class C4Controller : MonoBehaviourPun
     public float explodeTime = 45f;
     public float interactRadius = 3f;
 
-    public Image progressBarFill;
-    public GameObject progressCanvas;
     public AudioSource beepSource;
 
     private bool isActivated = false;
@@ -46,10 +44,9 @@ public class C4Controller : MonoBehaviourPun
         if (isActivated && !isDefused)
         {
             countdownTimer -= Time.deltaTime;
-            
+           
             if (countdownTimer <= 0f && PhotonNetwork.IsMasterClient)
             {
-                FindObjectOfType<GameManager>().photonView.RPC("RPC_EndRound", RpcTarget.All, attackingTeam);
                 photonView.RPC("RPC_Explode", RpcTarget.All);
             }
         }
@@ -93,20 +90,17 @@ public class C4Controller : MonoBehaviourPun
             {
                 if (Input.GetKey(KeyCode.F))
                 {
-                    if (progressCanvas != null && !progressCanvas.activeSelf) progressCanvas.SetActive(true);
+                    MatchUIManager.Instance?.ShowBombProgress();
 
                     float requiredTime = canActivate ? activateTime : defuseTime;
                     currentProgress += Time.deltaTime;
 
-                    if (progressBarFill != null)
-                    {
-                        progressBarFill.fillAmount = currentProgress / requiredTime;
-                    }
+                    MatchUIManager.Instance?.UpdateBombProgress(currentProgress / requiredTime);
 
                     if (currentProgress >= requiredTime)
                     {
                         currentProgress = 0f;
-                        if (progressCanvas != null) progressCanvas.SetActive(false);
+                        MatchUIManager.Instance?.HideBombProgress();
 
                         if (canActivate)
                         {
@@ -115,10 +109,6 @@ public class C4Controller : MonoBehaviourPun
                         else if (canDefuse)
                         {
                             photonView.RPC("RPC_SetBombState", RpcTarget.All, true, true);
-                            if (PhotonNetwork.IsMasterClient)
-                            {
-                                FindObjectOfType<GameManager>().photonView.RPC("RPC_EndRound", RpcTarget.All, defendingTeam);
-                            }
                         }
                     }
                 }
@@ -143,8 +133,7 @@ public class C4Controller : MonoBehaviourPun
         if (currentProgress > 0f)
         {
             currentProgress = 0f;
-            if (progressCanvas != null) progressCanvas.SetActive(false);
-            if (progressBarFill != null) progressBarFill.fillAmount = 0f;
+            MatchUIManager.Instance?.HideBombProgress();
         }
     }
 
@@ -156,8 +145,7 @@ public class C4Controller : MonoBehaviourPun
         countdownTimer = explodeTime;
         currentProgress = 0f;
 
-        if (progressCanvas != null) progressCanvas.SetActive(false);
-        if (progressBarFill != null) progressBarFill.fillAmount = 0f;
+        MatchUIManager.Instance?.HideBombProgress();
         if (beepSource != null) beepSource.Stop();
         
         gameObject.SetActive(true);
