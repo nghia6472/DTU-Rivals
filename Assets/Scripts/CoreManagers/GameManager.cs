@@ -8,6 +8,8 @@ using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class GameManager : MonoBehaviourPunCallbacks
 {
+    public static GameManager Instance;
+
     [Header("Player Prefab & Spawns")]
     [SerializeField] GameObject playerPrefab;
     [SerializeField] GameObject sceneCamera;
@@ -19,6 +21,13 @@ public class GameManager : MonoBehaviourPunCallbacks
     public float roundDuration = 120f;
     public float delayBetweenRounds = 5f;
     public float prepDuration = 30f;
+
+    [Header("C4 Bomb Settings")]
+    public float bombExplodeTime = 45f;
+    private bool isBombPlanted = false;
+    private double bombPlantTime = 0;
+    private bool isBombDefused = false;
+    private float frozenBombTime = 0f;
 
     [Header("Shop Integration")]
     public ShopManager shopManager;
@@ -34,6 +43,12 @@ public class GameManager : MonoBehaviourPunCallbacks
     public static bool isMatchStarted = false;
     public int currentLocalArmor = 0; 
     public int roundStartArmor = 0; 
+
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
 
     void Start()
     {
@@ -68,6 +83,47 @@ public class GameManager : MonoBehaviourPunCallbacks
     public bool CanOpenShop()
     {
         return !string.IsNullOrEmpty(myTeam) && !isMatchStarted && isPlaying;
+    }
+
+    public void Local_BombPlanted()
+    {
+        isBombPlanted = true;
+        bombPlantTime = PhotonNetwork.Time;
+        MatchUIManager.Instance?.ShowRoundAnnouncement("BOMB PLANTED");
+        
+        StartCoroutine(HideBombPlantedText());
+    }
+
+    private IEnumerator HideBombPlantedText()
+    {
+        yield return new WaitForSeconds(2.5f);
+
+        if (isPlaying && !isBombDefused) 
+        {
+            MatchUIManager.Instance?.HideRoundAnnouncement();
+        }
+    }
+
+    public void Local_BombDefused()
+    {
+        if (isBombDefused) return; 
+
+        isBombDefused = true;
+        frozenBombTime = Mathf.Max(0f, bombExplodeTime - (float)(PhotonNetwork.Time - bombPlantTime));
+        
+        MatchUIManager.Instance?.ShowRoundAnnouncement("BOMB DEFUSED");
+
+        StartCoroutine(DelayRoundEndAfterDefuse());
+    }
+
+    private IEnumerator DelayRoundEndAfterDefuse()
+    {
+        yield return new WaitForSeconds(2.0f);
+        
+        if (PhotonNetwork.IsMasterClient && isPlaying)
+        {
+            photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
+        }
     }
 
     private void Update()
@@ -115,33 +171,51 @@ public class GameManager : MonoBehaviourPunCallbacks
                     isMatchStarted = true;
                     MatchUIManager.Instance?.HidePrepPhaseText();
                     
-                    if (MatchAudioManager.Instance != null)
-                    {
-                        MatchAudioManager.Instance.PlayStartSound();
-                    }
-
-                    if (shopManager != null && shopManager.isShopOpen)
-                    {
-                        shopManager.CloseShop();
-                    }
+                    if (MatchAudioManager.Instance != null) MatchAudioManager.Instance.PlayStartSound();
+                    if (shopManager != null && shopManager.isShopOpen) shopManager.CloseShop();
                 }
 
-                float timePassedInRound = timer - prepDuration;
-                float timeRemaining = roundDuration - timePassedInRound;
-
-                int totalSecs = Mathf.Max(0, Mathf.CeilToInt(timeRemaining));
-
-                int minutes = totalSecs / 60;
-                int seconds = totalSecs % 60;
-                Color timerColor = (totalSecs <= 30) ? Color.red : Color.green;
-                MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}:{1:00}", minutes, seconds), timerColor);
-
-                if (totalSecs <= 0 && PhotonNetwork.IsMasterClient)
+                if (isBombPlanted)
                 {
-                    if (isPlaying)
+                    if (isBombDefused)
                     {
-                        isPlaying = false;
-                        photonView.RPC("RPC_EndRound", RpcTarget.All, "TimeOut");
+                        int seconds = Mathf.FloorToInt(frozenBombTime);
+                        int ms = Mathf.FloorToInt((frozenBombTime - seconds) * 100f);
+                        MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}.{1:00}", seconds, ms), Color.cyan);
+                    }
+                    else
+                    {
+                        float timePassed = (float)(PhotonNetwork.Time - bombPlantTime);
+                        float timeLeft = Mathf.Max(0f, bombExplodeTime - timePassed);
+                        
+                        int seconds = Mathf.FloorToInt(timeLeft);
+                        int ms = Mathf.FloorToInt((timeLeft - seconds) * 100f);
+                        MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}.{1:00}", seconds, ms), Color.red);
+
+                        if (timeLeft <= 0 && PhotonNetwork.IsMasterClient && isPlaying)
+                        {
+                            photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamA");
+                        }
+                    }
+                }
+                else
+                {
+                    float timePassedInRound = timer - prepDuration;
+                    float timeRemaining = roundDuration - timePassedInRound;
+
+                    int totalSecs = Mathf.Max(0, Mathf.CeilToInt(timeRemaining));
+
+                    int minutes = totalSecs / 60;
+                    int seconds = totalSecs % 60;
+                    Color timerColor = (totalSecs <= 30) ? Color.red : Color.green;
+                    MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}:{1:00}", minutes, seconds), timerColor);
+
+                    if (totalSecs <= 0 && PhotonNetwork.IsMasterClient)
+                    {
+                        if (isPlaying)
+                        {
+                            photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
+                        }
                     }
                 }
             }
@@ -154,7 +228,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void JoinTeam(string teamName)
     {
         myTeam = teamName;
-        
         if (MatchUIManager.Instance != null) MatchUIManager.Instance.ShowLoadingScreen();
         
         currentLocalArmor = 0;
@@ -164,13 +237,9 @@ public class GameManager : MonoBehaviourPunCallbacks
         hash.Add("IsDead", false);
         hash.Add("RoundReady", currentRound);
 
-        if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
-        {
-            hash.Add("Cash", 800);
-        }
+        if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash")) hash.Add("Cash", 800);
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
-
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(true);
 
         StartCoroutine(SpawnMyPlayerDelayed(0.5f));
@@ -180,7 +249,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(delayTime); 
         SpawnMyPlayer(); 
-        
         yield return null; 
         if (MatchUIManager.Instance != null) MatchUIManager.Instance.HideLoadingScreen();
     }
@@ -193,19 +261,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         List<Player> teamMembers = new List<Player>();
         foreach (Player p in PhotonNetwork.PlayerList)
         {
-            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam)
-            {
-                teamMembers.Add(p);
-            }
+            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam) teamMembers.Add(p);
         }
         
-        if (!teamMembers.Contains(PhotonNetwork.LocalPlayer))
-        {
-            teamMembers.Add(PhotonNetwork.LocalPlayer);
-        }
+        if (!teamMembers.Contains(PhotonNetwork.LocalPlayer)) teamMembers.Add(PhotonNetwork.LocalPlayer);
 
         teamMembers.Sort((a, b) => a.ActorNumber.CompareTo(b.ActorNumber));
-        
         int myIndex = teamMembers.IndexOf(PhotonNetwork.LocalPlayer);
         if (myIndex < 0) myIndex = 0;
 
@@ -231,10 +292,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         int readyPlayers = 0;
         foreach (Player p in PhotonNetwork.PlayerList)
         {
-            if (p.CustomProperties.ContainsKey("RoundReady") && (int)p.CustomProperties["RoundReady"] == currentRound)
-            {
-                readyPlayers++;
-            }
+            if (p.CustomProperties.ContainsKey("RoundReady") && (int)p.CustomProperties["RoundReady"] == currentRound) readyPlayers++;
         }
 
         if (readyPlayers == PhotonNetwork.CurrentRoom.PlayerCount)
@@ -253,10 +311,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, Hashtable changedProps)
     {
-        if (changedProps.ContainsKey("RoundReady"))
-        {
-            CheckAllPlayersReady();
-        }
+        if (changedProps.ContainsKey("RoundReady")) CheckAllPlayersReady();
 
         if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
 
@@ -313,12 +368,13 @@ public class GameManager : MonoBehaviourPunCallbacks
         {
             if (teamA_Alive == 0)
             {
-                isPlaying = false;
-                photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
+                if (!isBombPlanted)
+                {
+                    photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamB");
+                }
             }
             else if (teamB_Alive == 0)
             {
-                isPlaying = false;
                 photonView.RPC("RPC_EndRound", RpcTarget.All, "TeamA");
             }
         }
@@ -334,10 +390,13 @@ public class GameManager : MonoBehaviourPunCallbacks
     [PunRPC]
     private void RPC_EndRound(string winnerTeam)
     {
-        if (!isPlaying && winnerTeam != "TimeOut" && currentRound > 1) return;
+        if (!isPlaying) return; 
         
         isPlaying = false;
         currentRound++;
+
+        isBombPlanted = false;
+        isBombDefused = false;
 
         if (shopManager != null) shopManager.CloseShop();
 
@@ -351,11 +410,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (!string.IsNullOrEmpty(myTeam) && PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
         {
             int currentCash = (int)PhotonNetwork.LocalPlayer.CustomProperties["Cash"];
-            int bonus = 0;
-
-            if (winnerTeam == "TimeOut") bonus = 1000;
-            else if (myTeam == winnerTeam) bonus = 3000;
-            else bonus = 1900;
+            int bonus = (myTeam == winnerTeam) ? 3000 : 1900; 
 
             currentCash += bonus;
             if (currentCash > 9000) currentCash = 9000;
@@ -366,10 +421,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                 isDead = (bool)PhotonNetwork.LocalPlayer.CustomProperties["IsDead"];
             }
 
-            if (isDead) 
-            {
-                currentLocalArmor = 0; 
-            }
+            if (isDead) currentLocalArmor = 0; 
 
             Hashtable hash = new Hashtable();
             hash.Add("Cash", currentCash);
@@ -381,9 +433,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         else if (winnerTeam == "TeamB") scoreTeamB++;
 
         MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
-
-        if (winnerTeam == "TimeOut") MatchUIManager.Instance?.ShowRoundAnnouncement("OVER TIME");
-        else MatchUIManager.Instance?.ShowRoundAnnouncement(winnerTeam + " VICTORY");
+        MatchUIManager.Instance?.ShowRoundAnnouncement(winnerTeam + " VICTORY");
 
         if (scoreTeamA >= roundsToWin) ShowGameOver("TeamA");
         else if (scoreTeamB >= roundsToWin) ShowGameOver("TeamB");

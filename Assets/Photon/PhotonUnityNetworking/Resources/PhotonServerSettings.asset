@@ -53,6 +53,8 @@ MonoBehaviour:
   - RPC_AddArmor
   - RPC_RemoveArmor
   - RPC_ShowKillFeed
+  - RPC_Explode
+  - RPC_SetBombState
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1
