@@ -222,8 +222,38 @@ public class GameManager : MonoBehaviourPunCallbacks
         }
     }
 
-    public void OnJoinTeamA() => JoinTeam("TeamA");
-    public void OnJoinTeamB() => JoinTeam("TeamB");
+    public void OnJoinTeamA()
+    {
+        if (GetTeamPlayerCount("TeamA") >= 2)
+        {
+            MatchUIManager.Instance?.ShowDebugMessage("Team Tấn Công (A) đã đầy!");
+            return;
+        }
+        JoinTeam("TeamA");
+    }
+
+    public void OnJoinTeamB()
+    {
+        if (GetTeamPlayerCount("TeamB") >= 2)
+        {
+            MatchUIManager.Instance?.ShowDebugMessage("Team Phòng Thủ (B) đã đầy!");
+            return;
+        }
+        JoinTeam("TeamB");
+    }
+
+    private int GetTeamPlayerCount(string teamName)
+    {
+        int count = 0;
+        foreach (Player p in PhotonNetwork.PlayerList)
+        {
+            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == teamName)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
 
     private void JoinTeam(string teamName)
     {

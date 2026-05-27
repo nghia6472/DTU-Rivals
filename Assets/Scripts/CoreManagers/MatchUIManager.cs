@@ -31,6 +31,7 @@ public class MatchUIManager : MonoBehaviour
     [Header("Bomb Progress UI")]
     public GameObject bombProgressContainer;
     public Image bombProgressBarFill;
+    public TMP_Text statusText;
 
     [Header("Team Logos")]
     public Sprite teamALogo;
@@ -79,7 +80,6 @@ public class MatchUIManager : MonoBehaviour
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (debugPanel != null) debugPanel.SetActive(false);
 
-        // Ẩn thanh đặt bom lúc mới vào game
         if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
 
         if (prepTextObj != null)
@@ -103,6 +103,11 @@ public class MatchUIManager : MonoBehaviour
     public void UpdateBombProgress(float fillAmount)
     {
         if (bombProgressBarFill != null) bombProgressBarFill.fillAmount = fillAmount;
+    }
+
+    public void UpdateBombStatus(string status)
+    {
+        if (statusText != null) statusText.text = status;
     }
     #endregion
 

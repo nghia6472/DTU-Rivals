@@ -55,6 +55,8 @@ MonoBehaviour:
   - RPC_ShowKillFeed
   - RPC_Explode
   - RPC_SetBombState
+  - RPC_SetDefuseHalfway
+  - RPC_SetInteractingPlayer
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1
