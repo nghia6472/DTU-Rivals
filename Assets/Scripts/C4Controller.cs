@@ -137,6 +137,7 @@ public class C4Controller : MonoBehaviourPun
                         }
 
                         MatchUIManager.Instance?.ShowBombProgress();
+                        MatchUIManager.Instance?.SetCheckpointMarker(canDefuse, isDefuseHalfway);
 
                         string baseText = canActivate ? "PLANTING" : "DEFUSING";
                         if (statusAnimationCoroutine == null) 
@@ -150,6 +151,7 @@ public class C4Controller : MonoBehaviourPun
 
                         if (canDefuse && !isDefuseHalfway && currentProgress >= (defuseTime / 2f))
                         {
+                            MatchUIManager.Instance?.SetCheckpointMarker(true, true);
                             photonView.RPC("RPC_SetDefuseHalfway", RpcTarget.All, true);
                         }
 

@@ -33,6 +33,11 @@ public class MatchUIManager : MonoBehaviour
     public Image bombProgressBarFill;
     public TMP_Text statusText;
 
+    [Header("Checkpoint UI")]
+    public Image checkpointMarkerImage;
+    public Color checkpointDefaultColor = Color.white;
+    public Color checkpointReachedColor = Color.green;
+
     [Header("Team Logos")]
     public Sprite teamALogo;
     public Sprite teamBLogo;
@@ -108,6 +113,18 @@ public class MatchUIManager : MonoBehaviour
     public void UpdateBombStatus(string status)
     {
         if (statusText != null) statusText.text = status;
+    }
+
+    public void SetCheckpointMarker(bool show, bool hasReached = false)
+    {
+        if (checkpointMarkerImage != null)
+        {
+            checkpointMarkerImage.gameObject.SetActive(show);
+            if (show)
+            {
+                checkpointMarkerImage.color = hasReached ? checkpointReachedColor : checkpointDefaultColor;
+            }
+        }
     }
     #endregion
 
