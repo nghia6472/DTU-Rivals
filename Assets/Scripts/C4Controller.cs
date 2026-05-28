@@ -4,6 +4,7 @@ using Photon.Pun;
 using TMPro;
 using System.Collections;
 using Photon.Realtime;
+using Unity.Cinemachine;
 
 public class C4Controller : MonoBehaviourPun
 {
@@ -16,10 +17,17 @@ public class C4Controller : MonoBehaviourPun
 
     [Header("Audio Settings")]
     public AudioSource beepSource;
-    public float maxHearDistance = 25f;
+    public float maxHearDistance = 35f;
+
+    [Header("Explosion AoE Settings")]
+    public float explosionRadius = 100f;
+    public int maxExplosionDamage = 200;
+    public GameObject explosionEffectPrefab;
 
     private bool isActivated = false;
     private bool isDefused = false;
+    private bool hasExploded = false; 
+    
     private float currentProgress = 0f;
     private float countdownTimer = 0f;
     private GameObject localPlayer;
@@ -53,6 +61,7 @@ public class C4Controller : MonoBehaviourPun
         }
         else if (!GameManager.isMatchStarted && wasMatchStarted)
         {
+            ResetBomb(); 
             wasMatchStarted = false;
         }
 
@@ -67,12 +76,13 @@ public class C4Controller : MonoBehaviourPun
             }
         }
 
-        if (isActivated && !isDefused)
+        if (isActivated && !isDefused && !hasExploded)
         {
             countdownTimer -= Time.deltaTime;
             
             if (countdownTimer <= 0f && PhotonNetwork.IsMasterClient)
             {
+                hasExploded = true; 
                 photonView.RPC("RPC_Explode", RpcTarget.All);
             }
         }
@@ -80,21 +90,26 @@ public class C4Controller : MonoBehaviourPun
         CheckLocalInteraction();
     }
 
-    private void CheckLocalInteraction()
+    private void EnsureLocalPlayerFound()
     {
         if (localPlayer == null)
         {
             GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
             foreach (GameObject p in players)
             {
-                if (p.GetComponent<PhotonView>().IsMine)
+                if (p.GetComponent<PhotonView>() != null && p.GetComponent<PhotonView>().IsMine)
                 {
                     localPlayer = p;
                     break;
                 }
             }
-            if (localPlayer == null) return;
         }
+    }
+
+    private void CheckLocalInteraction()
+    {
+        EnsureLocalPlayerFound();
+        if (localPlayer == null) return;
 
         bool isDead = false;
         if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("IsDead"))
@@ -115,8 +130,8 @@ public class C4Controller : MonoBehaviourPun
 
         if (distance <= interactRadius)
         {
-            bool canActivate = !isActivated && myTeam == attackingTeam && !isAnyBombActivated;
-            bool canDefuse = isActivated && !isDefused && myTeam == defendingTeam;
+            bool canActivate = !isActivated && myTeam == attackingTeam && !isAnyBombActivated && !hasExploded;
+            bool canDefuse = isActivated && !isDefused && myTeam == defendingTeam && !hasExploded;
 
             if (canActivate || canDefuse)
             {
@@ -224,6 +239,7 @@ public class C4Controller : MonoBehaviourPun
         isActivated = false;
         isDefused = false;
         isAnyBombActivated = false;
+        hasExploded = false; 
         
         isDefuseHalfway = false;
         interactingPlayerId = -1;
@@ -234,20 +250,14 @@ public class C4Controller : MonoBehaviourPun
         MatchUIManager.Instance?.HideBombProgress();
         if (beepSource != null) beepSource.Stop();
         
-        gameObject.SetActive(true);
+        gameObject.SetActive(true); 
     }
 
     [PunRPC]
-    private void RPC_SetInteractingPlayer(int actorNumber)
-    {
-        interactingPlayerId = actorNumber;
-    }
+    private void RPC_SetInteractingPlayer(int actorNumber) { interactingPlayerId = actorNumber; }
 
     [PunRPC]
-    private void RPC_SetDefuseHalfway(bool state)
-    {
-        isDefuseHalfway = state;
-    }
+    private void RPC_SetDefuseHalfway(bool state) { isDefuseHalfway = state; }
 
     [PunRPC]
     private void RPC_SetBombState(bool activated, bool defused)
@@ -275,7 +285,41 @@ public class C4Controller : MonoBehaviourPun
     [PunRPC]
     private void RPC_Explode()
     {
+        hasExploded = true;
         if (beepSource != null) beepSource.Stop();
-        gameObject.SetActive(false);
+
+        if (explosionEffectPrefab != null)
+        {
+            GameObject fxInstance = Instantiate(explosionEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(fxInstance, 5f);
+        }
+
+        CinemachineImpulseSource impulseSource = GetComponent<CinemachineImpulseSource>();
+        if (impulseSource != null)
+        {
+            impulseSource.GenerateImpulse();
+        }
+
+        EnsureLocalPlayerFound();
+        bool isDead = PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("IsDead") && (bool)PhotonNetwork.LocalPlayer.CustomProperties["IsDead"];
+
+        if (localPlayer != null && !isDead)
+        {
+            float distanceToBomb = Vector3.Distance(transform.position, localPlayer.transform.position);
+
+            if (distanceToBomb <= explosionRadius)
+            {
+                float damageMultiplier = 1f - (distanceToBomb / explosionRadius);
+                int calculatedDamage = Mathf.RoundToInt(maxExplosionDamage * damageMultiplier);
+
+                PlayerHealth healthScript = localPlayer.GetComponent<PlayerHealth>();
+                if (healthScript != null)
+                {
+                    healthScript.TakeDamage(calculatedDamage, -1, "C4 Bomb");
+                }
+                
+                Debug.Log($"Bom Nổ! Khoảng cách: {distanceToBomb}m. Nhận sát thương: {calculatedDamage}");
+            }
+        }
     }
 }

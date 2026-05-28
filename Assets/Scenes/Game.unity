@@ -15057,10 +15057,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -5345105202491909048, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
+      propertyPath: DefaultVelocity.y
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 597894651841659452, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
       propertyPath: beepSource
       value: 
       objectReference: {fileID: 722726259}
+    - target: {fileID: 597894651841659452, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
+      propertyPath: explosionRadius
+      value: 80
+      objectReference: {fileID: 0}
     - target: {fileID: 1095203032088371608, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
       propertyPath: sceneViewId
       value: 3
@@ -33095,7 +33103,7 @@ MonoBehaviour:
   - {fileID: 877756389}
   roundsToWin: 2
   roundDuration: 150
-  delayBetweenRounds: 5
+  delayBetweenRounds: 10
   prepDuration: 30
   bombExplodeTime: 45
   shopManager: {fileID: 1563042680}
@@ -41562,6 +41570,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -5345105202491909048, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
+      propertyPath: DefaultVelocity.y
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 597894651841659452, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
       propertyPath: beepSource
       value: 
