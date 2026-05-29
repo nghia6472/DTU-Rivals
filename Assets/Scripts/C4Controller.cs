@@ -17,6 +17,9 @@ public class C4Controller : MonoBehaviourPun
 
     [Header("Audio Settings")]
     public AudioSource beepSource;
+    public AudioClip explosionSound;
+    public AudioClip plantSound;
+    public AudioClip defuseSound;
     public float maxHearDistance = 35f;
 
     [Header("Explosion AoE Settings")]
@@ -33,6 +36,7 @@ public class C4Controller : MonoBehaviourPun
     private GameObject localPlayer;
     private bool wasMatchStarted = false;
     private Coroutine statusAnimationCoroutine;
+    private Coroutine beepCoroutine;
 
     public static bool isAnyBombActivated = false;
     private bool isDefuseHalfway = false;
@@ -42,7 +46,7 @@ public class C4Controller : MonoBehaviourPun
     {
         if (beepSource != null)
         {
-            beepSource.loop = true;
+            beepSource.loop = false;
             beepSource.playOnAwake = false;
             beepSource.spatialBlend = 1f;
             beepSource.rolloffMode = AudioRolloffMode.Linear;
@@ -149,6 +153,8 @@ public class C4Controller : MonoBehaviourPun
                         {
                             photonView.RPC("RPC_SetInteractingPlayer", RpcTarget.All, PhotonNetwork.LocalPlayer.ActorNumber);
                             currentProgress = (canDefuse && isDefuseHalfway) ? (defuseTime / 2f) : 0f;
+                          
+                            photonView.RPC("RPC_PlayInteractSound", RpcTarget.All, canActivate);
                         }
 
                         MatchUIManager.Instance?.ShowBombProgress();
@@ -247,6 +253,12 @@ public class C4Controller : MonoBehaviourPun
         countdownTimer = explodeTime;
         currentProgress = 0f;
 
+        if (beepCoroutine != null)
+        {
+            StopCoroutine(beepCoroutine);
+            beepCoroutine = null;
+        }
+
         MatchUIManager.Instance?.HideBombProgress();
         if (beepSource != null) beepSource.Stop();
         
@@ -258,6 +270,20 @@ public class C4Controller : MonoBehaviourPun
 
     [PunRPC]
     private void RPC_SetDefuseHalfway(bool state) { isDefuseHalfway = state; }
+
+    [PunRPC]
+    private void RPC_PlayInteractSound(bool isPlanting)
+    {
+        if (beepSource != null)
+        {
+            AudioClip clipToPlay = isPlanting ? plantSound : defuseSound;
+            
+            if (clipToPlay != null)
+            {
+                beepSource.PlayOneShot(clipToPlay);
+            }
+        }
+    }
 
     [PunRPC]
     private void RPC_SetBombState(bool activated, bool defused)
@@ -273,12 +299,45 @@ public class C4Controller : MonoBehaviourPun
 
         if (isActivated && !isDefused)
         {
-            if (beepSource != null && !beepSource.isPlaying) beepSource.Play();
+            if (beepCoroutine != null) StopCoroutine(beepCoroutine);
+            beepCoroutine = StartCoroutine(BombBeepRoutine());
         }
         else if (isDefused)
         {
-            if (beepSource != null && beepSource.isPlaying) beepSource.Stop();
+            if (beepCoroutine != null) StopCoroutine(beepCoroutine);
+            if (beepSource != null) beepSource.Stop();
             if (GameManager.Instance != null) GameManager.Instance.Local_BombDefused();
+        }
+    }
+
+    private IEnumerator BombBeepRoutine()
+    {
+        while (isActivated && !isDefused && !hasExploded)
+        {
+            if (beepSource != null)
+            {
+                if (beepSource.clip != null)
+                {
+                    beepSource.PlayOneShot(beepSource.clip);
+                }
+                else
+                {
+                    beepSource.Play(); 
+                }
+            }
+
+            float delay = 1.0f;
+            
+            if (countdownTimer <= 5f)
+            {
+                delay = 0.15f;
+            }
+            else if (countdownTimer <= 15f)
+            {
+                delay = 0.35f;
+            }
+
+            yield return new WaitForSeconds(delay);
         }
     }
 
@@ -286,7 +345,17 @@ public class C4Controller : MonoBehaviourPun
     private void RPC_Explode()
     {
         hasExploded = true;
-        if (beepSource != null) beepSource.Stop();
+
+        if (beepCoroutine != null) StopCoroutine(beepCoroutine);
+        
+        if (beepSource != null) 
+        {
+            beepSource.Stop();
+            if (explosionSound != null)
+            {
+                beepSource.PlayOneShot(explosionSound);
+            }
+        }
 
         if (explosionEffectPrefab != null)
         {
@@ -317,8 +386,6 @@ public class C4Controller : MonoBehaviourPun
                 {
                     healthScript.TakeDamage(calculatedDamage, -1, "C4 Bomb");
                 }
-                
-                Debug.Log($"Bom Nổ! Khoảng cách: {distanceToBomb}m. Nhận sát thương: {calculatedDamage}");
             }
         }
     }
