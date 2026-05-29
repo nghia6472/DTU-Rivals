@@ -20,20 +20,39 @@ public class InventoryController : MonoBehaviour
             weapon.gameObject.SetActive(false);
         }
 
-        loadoutWeapons.Clear();
-        loadoutWeapons.Add(null);
-        loadoutWeapons.Add(null);
-        loadoutWeapons.Add(null);
+        if (loadoutWeapons.Count < 3)
+        {
+            loadoutWeapons.Clear();
+            loadoutWeapons.Add(null);
+            loadoutWeapons.Add(null);
+            loadoutWeapons.Add(null);
+        }
 
-        UnlockWeaponSilently(defaultPistol);
         UnlockWeaponSilently(defaultMelee);
+       
+        if (loadoutWeapons[1] == null)
+        {
+            UnlockWeaponSilently(defaultPistol);
+        }
 
-        EquipByLoadoutIndex(1);
+        if (loadoutWeapons[0] != null)
+        {
+            EquipByLoadoutIndex(0);
+        }
+
+        else if (loadoutWeapons[1] != null)
+        {
+            EquipByLoadoutIndex(1);
+        }
+        else
+        {
+            EquipByLoadoutIndex(2);
+        }
     }
 
     private int GetSlotIndex(string category)
     {
-        if (category == "Rifle") return 0;
+        if (category == "Primary") return 0;
         if (category == "Pistol") return 1;
         return 2;
     }
@@ -112,6 +131,11 @@ public class InventoryController : MonoBehaviour
             {
                 WeaponController newWeapon = allWeapons[i];
                 int slot = GetSlotIndex(newWeapon.category.ToString());
+
+                while (loadoutWeapons.Count <= slot)
+                {
+                    loadoutWeapons.Add(null);
+                }
 
                 if (loadoutWeapons[slot] != null)
                 {

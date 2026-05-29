@@ -263,6 +263,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         currentLocalArmor = 0;
         Hashtable hash = new Hashtable();
         hash.Add("SavedArmor", 0);
+        hash.Add("SavedPrimary", "");
+        hash.Add("SavedSecondary", "");
         hash.Add("Team", myTeam);
         hash.Add("IsDead", false);
         hash.Add("RoundReady", currentRound);
@@ -306,9 +308,30 @@ public class GameManager : MonoBehaviourPunCallbacks
         myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnTransform.position, spawnTransform.rotation);
         
         roundStartArmor = 0;
-        if (currentRound > 1 && PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedArmor"))
+        string savedPrimary = "";
+        string savedSecondary = "";
+
+        if (currentRound > 1)
         {
-            roundStartArmor = (int)PhotonNetwork.LocalPlayer.CustomProperties["SavedArmor"];
+            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedArmor"))
+                roundStartArmor = (int)PhotonNetwork.LocalPlayer.CustomProperties["SavedArmor"];
+                
+            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedPrimary"))
+                savedPrimary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedPrimary"];
+                
+            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedSecondary"))
+                savedSecondary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedSecondary"];
+
+            InventoryController inv = myPlayerInstance.GetComponent<InventoryController>();
+            if (inv != null)
+            {
+                inv.Init(); 
+                
+                if (!string.IsNullOrEmpty(savedPrimary)) inv.BuyAndEquip(savedPrimary);
+                if (!string.IsNullOrEmpty(savedSecondary)) inv.BuyAndEquip(savedSecondary);
+                
+                Debug.Log($"<color=green>[LOADOUT SYSTEM] Đã cấp lại súng ngay lập tức -> Chính: {savedPrimary} | Phụ: {savedSecondary}</color>");
+            }
         }
 
         UpdateHealthUI(100);
@@ -383,10 +406,6 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
         MatchUIManager.Instance?.ShowRoundAnnouncement("OPPONENT FORFEITED");
-        MatchUIManager.Instance?.ShowDebugMessage("Phòng đã bị giải tán!");
-
-        PlayerPrefs.SetInt("RoomDisbanded", 1);
-        PlayerPrefs.Save();
 
         ShowGameOver(winnerTeam);
     }
@@ -467,11 +486,34 @@ public class GameManager : MonoBehaviourPunCallbacks
                 isDead = (bool)PhotonNetwork.LocalPlayer.CustomProperties["IsDead"];
             }
 
-            if (isDead) currentLocalArmor = 0; 
+            string myPrimary = "";
+            string mySecondary = "";
+
+            if (!isDead && myPlayerInstance != null)
+            {
+                InventoryController inv = myPlayerInstance.GetComponent<InventoryController>();
+                if (inv != null)
+                {
+                    WeaponController prim = inv.loadoutWeapons.Find(x => x != null && (x.category.ToString() == "Primary" || x.category.ToString() == "Rifle"));
+                    WeaponController sec = inv.loadoutWeapons.Find(x => x != null && x.category.ToString() == "Pistol");
+                    
+                    if (prim != null) myPrimary = prim.weaponName;
+                    if (sec != null) mySecondary = sec.weaponName;
+
+                    Debug.Log($"<color=yellow>[SAVE LOADOUT] Round kết thúc. Súng lưu được -> Chính: {myPrimary} | Phụ: {mySecondary}</color>");
+                }
+            }
+            else 
+            {
+                currentLocalArmor = 0;
+                Debug.Log("<color=red>[SAVE LOADOUT] Đã hy sinh! Mất toàn bộ súng và giáp.</color>");
+            }
 
             Hashtable hash = new Hashtable();
             hash.Add("Cash", currentCash);
             hash.Add("SavedArmor", currentLocalArmor); 
+            hash.Add("SavedPrimary", myPrimary);
+            hash.Add("SavedSecondary", mySecondary);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
         }
 
@@ -559,6 +601,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         hash.Add("Assists", 0);
         hash.Add("Damage", 0f);
         hash.Add("SavedArmor", 0);
+        hash.Add("SavedPrimary", "");
+        hash.Add("SavedSecondary", "");
         hash.Add("Cash", 800);
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
