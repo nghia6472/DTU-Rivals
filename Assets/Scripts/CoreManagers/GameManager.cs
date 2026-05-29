@@ -319,6 +319,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.IsMasterClient || isPlaying) return;
 
+        if (PhotonNetwork.CurrentRoom.PlayerCount < 2) return;
+
         int readyPlayers = 0;
         foreach (Player p in PhotonNetwork.PlayerList)
         {
@@ -356,23 +358,37 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         CheckAllPlayersReady();
 
-        if (!isPlaying || !PhotonNetwork.IsMasterClient) return;
+        if (!PhotonNetwork.IsMasterClient) return;
 
         if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
         {
-            StartCoroutine(NotEnoughPlayersRoutine());
+            HandleForfeitWin();
             return;
         }
 
-        CheckRoundWinCondition();
+        if (isPlaying)
+        {
+            CheckRoundWinCondition();
+        }
     }
 
-    private IEnumerator NotEnoughPlayersRoutine()
+    private void HandleForfeitWin()
     {
         isPlaying = false;
-        MatchUIManager.Instance?.ShowDebugMessage("Không đủ người chơi!");
-        yield return new WaitForSecondsRealtime(2.5f);
-        ReturnToInsideRoom();
+        
+        string winnerTeam = myTeam;
+
+        if (winnerTeam == "TeamA") scoreTeamA = roundsToWin;
+        else if (winnerTeam == "TeamB") scoreTeamB = roundsToWin;
+
+        MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
+        MatchUIManager.Instance?.ShowRoundAnnouncement("OPPONENT FORFEITED");
+        MatchUIManager.Instance?.ShowDebugMessage("Phòng đã bị giải tán!");
+
+        PlayerPrefs.SetInt("RoomDisbanded", 1);
+        PlayerPrefs.Save();
+
+        ShowGameOver(winnerTeam);
     }
 
     private void CheckRoundWinCondition()
@@ -510,6 +526,13 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void ShowGameOver(string winningTeam)
     {
+        StartCoroutine(GameOverRoutine(winningTeam));
+    }
+
+    private IEnumerator GameOverRoutine(string winningTeam)
+    {
+        yield return new WaitForSeconds(4.0f); 
+
         if (sceneCamera != null) sceneCamera.SetActive(true);
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
@@ -520,6 +543,12 @@ public class GameManager : MonoBehaviourPunCallbacks
     public void ReturnToInsideRoom()
     {
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
+
+        if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
+        {
+            LeaveRoomAndQuit();
+            return;
+        }
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");
@@ -556,8 +585,5 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnMasterClientSwitched(Player newMasterClient)
     {
-        PlayerPrefs.SetInt("RoomDisbanded", 1);
-        PlayerPrefs.Save();
-        LeaveRoomAndQuit();
     }
 }
