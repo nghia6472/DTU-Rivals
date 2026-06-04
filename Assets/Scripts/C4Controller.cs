@@ -41,6 +41,7 @@ public class C4Controller : MonoBehaviourPun
     public static bool isAnyBombActivated = false;
     private bool isDefuseHalfway = false;
     private int interactingPlayerId = -1;
+    private int planterActorNumber = -1;
 
     private void Start()
     {
@@ -179,10 +180,12 @@ public class C4Controller : MonoBehaviourPun
                         if (currentProgress >= requiredTime)
                         {
                             isTryingToInteract = false;
+                            
+                            int myActorNum = PhotonNetwork.LocalPlayer.ActorNumber;
                             CancelInteraction();
                             
-                            if (canActivate) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, false);
-                            else if (canDefuse) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, true);
+                            if (canActivate) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, false, myActorNum);
+                            else if (canDefuse) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, true, myActorNum);
                         }
                     }
                 }
@@ -249,6 +252,7 @@ public class C4Controller : MonoBehaviourPun
         
         isDefuseHalfway = false;
         interactingPlayerId = -1;
+        planterActorNumber = -1;
 
         countdownTimer = explodeTime;
         currentProgress = 0f;
@@ -286,13 +290,14 @@ public class C4Controller : MonoBehaviourPun
     }
 
     [PunRPC]
-    private void RPC_SetBombState(bool activated, bool defused)
+    private void RPC_SetBombState(bool activated, bool defused, int actorId)
     {
         isActivated = activated;
         isDefused = defused;
 
         if (activated && !defused)
         {
+            planterActorNumber = actorId;
             isAnyBombActivated = true;
             if (GameManager.Instance != null) GameManager.Instance.Local_BombPlanted();
         }
@@ -384,7 +389,7 @@ public class C4Controller : MonoBehaviourPun
                 PlayerHealth healthScript = localPlayer.GetComponent<PlayerHealth>();
                 if (healthScript != null)
                 {
-                    healthScript.TakeDamage(calculatedDamage, -1, "C4 Bomb");
+                    healthScript.TakeDamage(calculatedDamage, planterActorNumber, "C4 Bomb");
                 }
             }
         }

@@ -20313,6 +20313,8 @@ MonoBehaviour:
     weaponSprite: {fileID: -748527034, guid: 6a9c3804c1dca3f4fa3b717ce0e8f2a7, type: 3}
   - weaponName: Hands
     weaponSprite: {fileID: -986369926, guid: 8b66225cdf9f99c47b57e712e9ad5722, type: 3}
+  - weaponName: C4 Bomb
+    weaponSprite: {fileID: 21300000, guid: 7a34f928cf3b86740ab2c512d266834b, type: 3}
 --- !u!1 &994237898
 GameObject:
   m_ObjectHideFlags: 0

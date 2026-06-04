@@ -193,6 +193,12 @@ public class PlayerController : MonoBehaviourPun
         newVelocity.y += _verticalVelocity;
         newVelocity = !isGrounded ? HandleSteepWalls(newVelocity) : newVelocity;
 
+        if (!GameManager.isMatchStarted)
+        {
+            newVelocity.x = 0f;
+            newVelocity.z = 0f;
+        }
+
         _characterController.Move(newVelocity * Time.deltaTime);
     }
     
