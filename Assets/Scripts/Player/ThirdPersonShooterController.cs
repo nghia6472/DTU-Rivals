@@ -219,7 +219,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (isShootingInput && currentWeapon != null)
         {
-            if (currentWeapon.category == WeaponController.WeaponCategory.Rifle)
+            // --- ĐÃ FIX: Đổi Rifle thành Primary ---
+            if (currentWeapon.category == WeaponController.WeaponCategory.Primary)
             {
                 isRifleShooting = true;
             }

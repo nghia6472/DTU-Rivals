@@ -113,6 +113,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 PhotonNetwork.LocalPlayer.NickName = savedName;
             }
 
+            if (PhotonNetwork.IsMasterClient)
+            {
+                PhotonNetwork.CurrentRoom.IsOpen = true;
+                PhotonNetwork.CurrentRoom.IsVisible = true;
+            }
+
             ActivateMyPanel(InsideRoomPanel.name);
             UpdatePlayerListUI();
             UpdateInsideRoomInfo();
@@ -684,6 +690,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
 
             PhotonNetwork.CurrentRoom.IsOpen = false; 
+            PhotonNetwork.CurrentRoom.IsVisible = false; 
             PhotonNetwork.LoadLevel("Game"); 
         }
     }

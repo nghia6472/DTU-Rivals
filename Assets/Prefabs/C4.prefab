@@ -228,9 +228,12 @@ MonoBehaviour:
   explodeTime: 45
   interactRadius: 3
   beepSource: {fileID: -4018485523353634872}
+  explosionSound: {fileID: 8300000, guid: 90a1a84864ad66a4f9cd776c9b21b9c5, type: 3}
+  plantSound: {fileID: 8300000, guid: 5b325d6967699a546812a81e0163e94e, type: 3}
+  defuseSound: {fileID: 8300000, guid: a086aff307780304bbfb897c69e2db6e, type: 3}
   maxHearDistance: 35
   explosionRadius: 80
-  maxExplosionDamage: 0
+  maxExplosionDamage: 200
   explosionEffectPrefab: {fileID: 1338017871918850, guid: b93e4ddba4baebf47b7fb121d99b4a1e, type: 3}
 --- !u!114 &1095203032088371608
 MonoBehaviour:
@@ -277,7 +280,7 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 35
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0

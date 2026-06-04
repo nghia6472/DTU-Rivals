@@ -3,7 +3,7 @@ using UnityEngine;
 public class WeaponController : MonoBehaviour
 {
     [Header("Settings")]
-    public string weaponName = "Rifle";
+    public string weaponName = "Primary";
     public bool isAutomatic = true;
     public float fireRate = 0.1f;
     public float bulletSpeed = 600f;
@@ -30,7 +30,7 @@ public class WeaponController : MonoBehaviour
     public Sprite weaponIcon;
     public Vector2 iconUISize = new Vector2(200f, 100f);
 
-    public enum WeaponCategory { Pistol, Rifle, Melee }
+    public enum WeaponCategory { Pistol, Primary, Melee } 
     
     [Header("Weapon Type")]
     public WeaponCategory category;

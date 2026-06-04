@@ -28,6 +28,9 @@ public class ShopManager : MonoBehaviour
         { "Hands", 0 }
     };
 
+    private List<string> weaponsBoughtThisRound = new List<string>();
+    private bool wasPrepPhase = false;
+
     private void Update()
     {
         if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
@@ -36,7 +39,19 @@ public class ShopManager : MonoBehaviour
             if (moneyText != null) moneyText.text = "$" + currentMoney.ToString();
         }
 
-        if (gameManager != null && gameManager.CanOpenShop())
+        bool isPrepPhase = gameManager != null && gameManager.CanOpenShop();
+
+        if (isPrepPhase && !wasPrepPhase)
+        {
+            weaponsBoughtThisRound.Clear();
+            if (PlayerHealth.LocalPlayerInstance != null)
+            {
+                PlayerHealth.LocalPlayerInstance.currentArmorPrice = 0;
+            }
+        }
+        wasPrepPhase = isPrepPhase;
+
+        if (isPrepPhase)
         {
             if (Keyboard.current.bKey.wasPressedThisFrame)
             {
@@ -51,7 +66,6 @@ public class ShopManager : MonoBehaviour
         
         if (data.Length < 2) 
         {
-            Debug.LogError("Dữ liệu súng truyền vào bị sai định dạng.");
             return;
         }
 
@@ -91,13 +105,13 @@ public class ShopManager : MonoBehaviour
         {
             if (oldWeapon.weaponName == weaponName)
             {
-                Debug.Log("Bạn đã sở hữu khẩu này rồi!");
                 return;
             }
 
-            if (weaponPriceDictionary.ContainsKey(oldWeapon.weaponName))
+            if (weaponsBoughtThisRound.Contains(oldWeapon.weaponName) && weaponPriceDictionary.ContainsKey(oldWeapon.weaponName))
             {
                 refundAmount = weaponPriceDictionary[oldWeapon.weaponName];
+                weaponsBoughtThisRound.Remove(oldWeapon.weaponName);
             }
         }
 
@@ -108,6 +122,7 @@ public class ShopManager : MonoBehaviour
             SubtractMoney(actualCost);
             
             weaponPriceDictionary[weaponName] = price;
+            weaponsBoughtThisRound.Add(weaponName);
 
             localPlayer.BuyAndEquip(weaponName);
             
@@ -118,8 +133,6 @@ public class ShopManager : MonoBehaviour
         }
         else
         {
-            Debug.Log($"[SHOP] Từ chối giao dịch: Cần ${actualCost} nhưng chỉ có ${currentMoney}");
-            
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
         }
     }
@@ -138,7 +151,6 @@ public class ShopManager : MonoBehaviour
 
         if (localPlayer.currentArmor == targetArmorAmount) 
         {
-            Debug.Log("Bạn đã trang bị loại giáp này rồi!");
             return;
         }
 
@@ -149,15 +161,6 @@ public class ShopManager : MonoBehaviour
         {
             SubtractMoney(actualCost);
             localPlayer.SetArmor(targetArmorAmount, targetPrice);
-
-            if (actualCost > 0)
-                Debug.Log($"Đã nâng cấp lên giáp to. Bù thêm ${actualCost}");
-            else if (actualCost < 0)
-                Debug.Log($"Đã hạ cấp xuống giáp nhỏ. Nhận lại ${-actualCost}");
-        }
-        else
-        {
-            Debug.Log($"Không đủ tiền! Cần bù thêm ${actualCost}");
         }
     }
 
@@ -210,23 +213,21 @@ public class ShopManager : MonoBehaviour
 
         if (currentPistol != null && currentPistol.weaponName != "Anubis")
         {
-            int price = weaponPriceDictionary.ContainsKey(currentPistol.weaponName) ? weaponPriceDictionary[currentPistol.weaponName] : 0;
-            
-            if (price > 0)
+            if (weaponsBoughtThisRound.Contains(currentPistol.weaponName))
             {
-                SubtractMoney(-price);
+                int price = weaponPriceDictionary.ContainsKey(currentPistol.weaponName) ? weaponPriceDictionary[currentPistol.weaponName] : 0;
                 
-                localPlayer.BuyAndEquip("Anubis");
+                if (price > 0)
+                {
+                    SubtractMoney(-price);
+                    weaponsBoughtThisRound.Remove(currentPistol.weaponName);
+                    
+                    localPlayer.BuyAndEquip("Anubis");
 
-                ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
-                if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
-
-                Debug.Log($"Đã bán {currentPistol.weaponName} và nhận lại ${price}");
+                    ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
+                    if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
+                }
             }
-        }
-        else
-        {
-            Debug.Log("Không thể bán súng lục mặc định!");
         }
     }
 
@@ -248,26 +249,20 @@ public class ShopManager : MonoBehaviour
 
         if (weaponToSell != null)
         {
-            int price = weaponPriceDictionary.ContainsKey(weaponToSell.weaponName) ? weaponPriceDictionary[weaponToSell.weaponName] : 0;
-            
-            if (price > 0)
+            if (weaponsBoughtThisRound.Contains(weaponToSell.weaponName))
             {
-                SubtractMoney(-price);
-                localPlayer.RemoveWeaponByCategory(category);
+                int price = weaponPriceDictionary.ContainsKey(weaponToSell.weaponName) ? weaponPriceDictionary[weaponToSell.weaponName] : 0;
+                
+                if (price > 0)
+                {
+                    SubtractMoney(-price);
+                    weaponsBoughtThisRound.Remove(weaponToSell.weaponName);
+                    localPlayer.RemoveWeaponByCategory(category);
 
-                ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
-                if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
-
-                Debug.Log($"Đã bán {weaponToSell.weaponName} và nhận lại ${price}");
+                    ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
+                    if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
+                }
             }
-            else
-            {
-                Debug.Log("Không thể bán vũ khí mặc định!");
-            }
-        }
-        else
-        {
-            Debug.Log($"Bạn không có súng loại {category} để bán!");
         }
     }
 
@@ -285,12 +280,6 @@ public class ShopManager : MonoBehaviour
                 
                 localPlayer.RefundArmor(); 
                 localPlayer.currentArmorPrice = 0; 
-                
-                Debug.Log($"Đã hoàn trả giáp mới mua, nhận lại ${refundMoney}");
-            }
-            else
-            {
-                Debug.Log("Bạn chưa mua giáp mới trong vòng này để có thể hoàn trả!");
             }
         }
     }
