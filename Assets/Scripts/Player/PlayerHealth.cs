@@ -23,10 +23,13 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
     [Header("Death Effects")]
     [SerializeField] GameObject playerModel;
 
+    private bool _isDeadLocal = false;
+
     private void Start()
     {
         currentHealth = maxHealth;
         currentArmor = 0f; 
+        _isDeadLocal = false;
 
         _gameManager = FindFirstObjectByType<GameManager>();
 
@@ -96,7 +99,6 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             photonView.RPC("RPC_SetArmor", RpcTarget.All, startingArmor);
         }
     }
-    // ----------------------------------------------------------
 
     public void TakeDamage(float damage, int shooterID, string weaponName)
     {
@@ -220,7 +222,20 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
 
     private void Die()
     {
-        if (playerModel != null) playerModel.SetActive(false);
+        if (_isDeadLocal) return;
+        _isDeadLocal = true;
+
+        Animator anim = GetComponent<Animator>();
+        if (anim != null)
+        {
+            anim.SetBool("isGrounded", false);
+            anim.SetBool("isIdling", false);
+            anim.SetBool("isJumping", false);
+            anim.SetBool("isFalling", false);
+            anim.SetBool("IsDead", true);
+            anim.SetTrigger("Die");
+            anim.SetLayerWeight(1, 0f); 
+        }
 
         MonoBehaviour[] scripts = GetComponents<MonoBehaviour>();
         foreach (MonoBehaviour script in scripts)
@@ -232,7 +247,9 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         }
         
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
-        if (GetComponent<Rigidbody>()) GetComponent<Rigidbody>().isKinematic = true;
+        
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
 
         if (photonView.IsMine)
         {

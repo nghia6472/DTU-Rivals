@@ -226,7 +226,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (GetTeamPlayerCount("TeamA") >= 2)
         {
-            MatchUIManager.Instance?.ShowDebugMessage("Team Tấn Công (A) đã đầy!");
+            MatchUIManager.Instance?.ShowDebugMessage("Team Tấn Công đã đầy!");
             return;
         }
         JoinTeam("TeamA");
@@ -236,7 +236,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (GetTeamPlayerCount("TeamB") >= 2)
         {
-            MatchUIManager.Instance?.ShowDebugMessage("Team Phòng Thủ (B) đã đầy!");
+            MatchUIManager.Instance?.ShowDebugMessage("Team Phòng Thủ đã đầy!");
             return;
         }
         JoinTeam("TeamB");
