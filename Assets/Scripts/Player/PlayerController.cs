@@ -48,6 +48,7 @@ public class PlayerController : MonoBehaviourPun
     [SerializeField] private LayerMask _groundLayers;
     private PlayerLocomotionInput _playerLocomotionInput;
     private PlayerState _playerState;
+    private ThirdPersonShooterController _shooterController;
 
     private Vector2 _cameraRotation = Vector2.zero;
     private Vector2 _playerTargetRotation = Vector2.zero;
@@ -65,6 +66,7 @@ public class PlayerController : MonoBehaviourPun
     {
         _playerLocomotionInput = GetComponent<PlayerLocomotionInput>();
         _playerState = GetComponent<PlayerState>();
+        _shooterController = GetComponent<ThirdPersonShooterController>();
 
         _antiBump = sprintSpeed;
         _stepOffset = _characterController.stepOffset;
@@ -108,12 +110,13 @@ public class PlayerController : MonoBehaviourPun
     {
          _lastMovementState = _playerState.CurrentPlayerMovementState;
          bool canRun = CanRun();
+         bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
          
-         Vector2 input = GameManager.isMatchStarted ? _playerLocomotionInput.MovementInput : Vector2.zero;
+         Vector2 input = (GameManager.isMatchStarted && !isInteracting) ? _playerLocomotionInput.MovementInput : Vector2.zero;
          
          bool isMovementInput = input != Vector2.zero;            
          bool isMovingLaterally = IsMovingLaterally();                                                
-         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally && _playerLocomotionInput.MovementInput.y > 0;          
+         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally && input.y > 0;          
          bool isWalking = isMovingLaterally && (!canRun || _playerLocomotionInput.WalkToggledOn); 
          bool isGrounded = IsGrounded();
 
@@ -121,7 +124,7 @@ public class PlayerController : MonoBehaviourPun
                                             isSprinting ? PlayerMovementState.Sprinting :
                                             isMovingLaterally || isMovementInput ? PlayerMovementState.Running : PlayerMovementState.Idling;
 
-         if (!GameManager.isMatchStarted) 
+         if (!GameManager.isMatchStarted || isInteracting) 
          {
              lateralState = PlayerMovementState.Idling;
          }
@@ -152,7 +155,9 @@ public class PlayerController : MonoBehaviourPun
         _verticalVelocity -= gravity * Time.deltaTime;
         if (isGrounded && _verticalVelocity < 0) _verticalVelocity = -_antiBump;
 
-        if (_playerLocomotionInput.JumpPressed && isGrounded && GameManager.isMatchStarted)
+        bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
+
+        if (_playerLocomotionInput.JumpPressed && isGrounded && GameManager.isMatchStarted && !isInteracting)
         {
             _verticalVelocity += Mathf.Sqrt(jumpSpeed * 3 * gravity);
             _jumpedLastFrame = true;
@@ -166,6 +171,7 @@ public class PlayerController : MonoBehaviourPun
         bool isSprinting = _playerState.CurrentPlayerMovementState == PlayerMovementState.Sprinting;
         bool isGrounded = _playerState.InGroundedState();
         bool isWalking = _playerState.CurrentPlayerMovementState == PlayerMovementState.Walking;
+        bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
 
         float lateralAcceleration = !isGrounded ? inAirAcceleration : isWalking ? walkAcceleration : isSprinting ? sprintAcceleration : runAcceleration;
         float clampLateralMagnitude = !isGrounded ? sprintSpeed : isWalking ? walkSpeed : isSprinting ? sprintSpeed : runSpeed;
@@ -175,7 +181,7 @@ public class PlayerController : MonoBehaviourPun
         
         Vector2 movementInput = _playerLocomotionInput.MovementInput;
 
-        if (!GameManager.isMatchStarted)
+        if (!GameManager.isMatchStarted || isInteracting)
         {
             movementInput = Vector2.zero;
         }
@@ -193,7 +199,7 @@ public class PlayerController : MonoBehaviourPun
         newVelocity.y += _verticalVelocity;
         newVelocity = !isGrounded ? HandleSteepWalls(newVelocity) : newVelocity;
 
-        if (!GameManager.isMatchStarted)
+        if (!GameManager.isMatchStarted || isInteracting)
         {
             newVelocity.x = 0f;
             newVelocity.z = 0f;

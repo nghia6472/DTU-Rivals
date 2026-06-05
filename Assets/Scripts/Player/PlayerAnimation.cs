@@ -12,6 +12,7 @@ public class PlayerAnimation : MonoBehaviourPun
     private PlayerLocomotionInput _playerLocomotionInput;
     private PlayerState _playerState;
     private PlayerController _playerController;
+    private ThirdPersonShooterController _shooterController;
     
     private static int inputXHash = Animator.StringToHash("inputX");
     private static int inputYHash = Animator.StringToHash("inputY");
@@ -28,6 +29,7 @@ public class PlayerAnimation : MonoBehaviourPun
         _playerLocomotionInput = GetComponent<PlayerLocomotionInput>();
         _playerState = GetComponent<PlayerState>();
         _playerController = GetComponent<PlayerController>();
+        _shooterController = GetComponent<ThirdPersonShooterController>();
     }
 
     private void Update()
@@ -39,14 +41,17 @@ public class PlayerAnimation : MonoBehaviourPun
 
     private void UpdateAnimationState()
     {
-        bool isIdling = _playerState.CurrentPlayerMovementState == PlayerMovementState.Idling;
-        bool isRunning = _playerState.CurrentPlayerMovementState == PlayerMovementState.Running;
-        bool isSprinting = _playerState.CurrentPlayerMovementState == PlayerMovementState.Sprinting;
-        bool isJumping = _playerState.CurrentPlayerMovementState == PlayerMovementState.Jumping;
-        bool isFalling = _playerState.CurrentPlayerMovementState == PlayerMovementState.Falling;
+        bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
+
+        bool isIdling = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Idling;
+        bool isRunning = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Running;
+        bool isSprinting = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Sprinting;
+        bool isJumping = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Jumping;
+        bool isFalling = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Falling;
         bool isGrounded = _playerState.InGroundedState();
 
-        Vector2 inputTarget = isSprinting ? _playerLocomotionInput.MovementInput * 1.5f :
+        Vector2 inputTarget = isInteracting ? Vector2.zero :
+                              isSprinting ? _playerLocomotionInput.MovementInput * 1.5f :
                               isRunning ? _playerLocomotionInput.MovementInput * 1f : _playerLocomotionInput.MovementInput * 0.5f;
 
         _currentBlendInput = Vector3.Lerp(_currentBlendInput, inputTarget, locomotionBlendSpeed * Time.deltaTime);

@@ -33,7 +33,11 @@ public class C4Controller : MonoBehaviourPun
     
     private float currentProgress = 0f;
     private float countdownTimer = 0f;
+    
     private GameObject localPlayer;
+    private ThirdPersonShooterController localShooter;
+    private bool isLocalPlayerInteracting = false;
+    
     private bool wasMatchStarted = false;
     private Coroutine statusAnimationCoroutine;
     private Coroutine beepCoroutine;
@@ -105,6 +109,7 @@ public class C4Controller : MonoBehaviourPun
                 if (p.GetComponent<PhotonView>() != null && p.GetComponent<PhotonView>().IsMine)
                 {
                     localPlayer = p;
+                    localShooter = p.GetComponent<ThirdPersonShooterController>();
                     break;
                 }
             }
@@ -124,6 +129,11 @@ public class C4Controller : MonoBehaviourPun
 
         if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team") || isDead)
         {
+            if (isLocalPlayerInteracting)
+            {
+                isLocalPlayerInteracting = false;
+                if (localShooter != null) localShooter.SetBombInteraction(false);
+            }
             CancelInteraction();
             return;
         }
@@ -150,8 +160,15 @@ public class C4Controller : MonoBehaviourPun
                     }
                     else
                     {
+                        if (!isLocalPlayerInteracting)
+                        {
+                            isLocalPlayerInteracting = true;
+                            if (localShooter != null) localShooter.SetBombInteraction(true);
+                        }
+
                         if (interactingPlayerId == -1)
                         {
+                            interactingPlayerId = PhotonNetwork.LocalPlayer.ActorNumber;
                             photonView.RPC("RPC_SetInteractingPlayer", RpcTarget.All, PhotonNetwork.LocalPlayer.ActorNumber);
                             currentProgress = (canDefuse && isDefuseHalfway) ? (defuseTime / 2f) : 0f;
                           
@@ -182,6 +199,13 @@ public class C4Controller : MonoBehaviourPun
                             isTryingToInteract = false;
                             
                             int myActorNum = PhotonNetwork.LocalPlayer.ActorNumber;
+                            
+                            if (isLocalPlayerInteracting)
+                            {
+                                isLocalPlayerInteracting = false;
+                                if (localShooter != null) localShooter.SetBombInteraction(false);
+                            }
+                            
                             CancelInteraction();
                             
                             if (canActivate) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, false, myActorNum);
@@ -194,6 +218,11 @@ public class C4Controller : MonoBehaviourPun
 
         if (!isTryingToInteract)
         {
+            if (isLocalPlayerInteracting)
+            {
+                isLocalPlayerInteracting = false;
+                if (localShooter != null) localShooter.SetBombInteraction(false);
+            }
             CancelInteraction();
         }
     }

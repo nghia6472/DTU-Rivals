@@ -25,6 +25,7 @@ public class MeleeController : MonoBehaviourPun
     private Animator _animator;
     private InventoryController _inventory;
     private PlayerInput _playerInput;
+    private ThirdPersonShooterController _shooterController;
     
     private InputAction _lightAttackAction;
     private InputAction _heavyAttackAction;
@@ -36,6 +37,7 @@ public class MeleeController : MonoBehaviourPun
         _animator = GetComponent<Animator>();
         _inventory = GetComponent<InventoryController>();
         _playerInput = GetComponent<PlayerInput>();
+        _shooterController = GetComponent<ThirdPersonShooterController>();
     }
 
     private void Start()
@@ -52,6 +54,8 @@ public class MeleeController : MonoBehaviourPun
     private void Update()
     {
         if (!photonView.IsMine || !GameManager.isMatchStarted) return;
+
+        if (_shooterController != null && _shooterController.isInteractingWithBomb) return;
 
         WeaponController currentWeapon = _inventory.GetCurrentWeapon();
         if (currentWeapon != null && currentWeapon.weaponName == "Hands")

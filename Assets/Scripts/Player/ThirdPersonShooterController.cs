@@ -29,7 +29,10 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     public TMP_Text currentAmmoText;
     public TMP_Text totalAmmoText;
     public Image weaponIconDisplay;
+    
     private bool _isReloading = false;
+
+    public bool isInteractingWithBomb { get; private set; } = false;
     
     [SerializeField] private float lookLimitV = 60f;
     
@@ -135,6 +138,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         }
     }
 
+    public void SetBombInteraction(bool isInteracting)
+    {
+        isInteractingWithBomb = isInteracting;
+        
+        if (isInteracting && _scopeController != null && _scopeController.IsAiming)
+        {
+            _scopeController.ToggleScope(false);
+            if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(false);
+        }
+
+        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        if (currentWeapon != null && currentWeapon.gameObject != null)
+        {
+            currentWeapon.gameObject.SetActive(!isInteracting);
+        }
+    }
+
     private void UpdateScopePosition()
     {
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
@@ -146,7 +166,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void HandleWeaponSwitching()
     {
-        if (_isReloading) return; 
+        if (_isReloading || isInteractingWithBomb) return; 
         WeaponController previousWeapon = _inventoryController.GetCurrentWeapon();
 
         float scroll = Mouse.current.scroll.y.ReadValue();
@@ -159,18 +179,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             _inventoryController.EquipPrevious();
         }
 
-        if (Keyboard.current.digit1Key.wasPressedThisFrame) 
-        {
-            _inventoryController.EquipByLoadoutIndex(0);
-        }
-        if (Keyboard.current.digit2Key.wasPressedThisFrame) 
-        {
-            _inventoryController.EquipByLoadoutIndex(1);
-        }
-        if (Keyboard.current.digit3Key.wasPressedThisFrame) 
-        {
-            _inventoryController.EquipByLoadoutIndex(2);
-        }
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(0);
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(1);
+        if (Keyboard.current.digit3Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(2);
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         if (previousWeapon != currentWeapon)
@@ -189,12 +200,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (_animator == null) return;  
 
         bool isAiming = _aimAction != null && _aimAction.IsPressed();
-        bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted;
+        bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
         
         _animator.SetBool("IsArmed", isArmed);
+        _animator.SetBool("IsInteracting", isInteractingWithBomb);
 
         AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(1);
         AnimatorStateInfo nextStateInfo = _animator.GetNextAnimatorStateInfo(1);
@@ -203,7 +215,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
                           nextStateInfo.IsName("HeavyPunch") || nextStateInfo.IsName("LightPunch");
 
         float animSpeed = 10f;
-        float targetWeight = isArmed ? 1f : 0f;
+        float targetWeight = (isArmed && !isInteractingWithBomb) ? 1f : 0f;
 
         if (isPunching)
         {
@@ -219,7 +231,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         if (isShootingInput && currentWeapon != null)
         {
-            // --- ĐÃ FIX: Đổi Rifle thành Primary ---
             if (currentWeapon.category == WeaponController.WeaponCategory.Primary)
             {
                 isRifleShooting = true;
@@ -242,7 +253,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
         bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
-        bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading && isArmed;
+        bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading && isArmed && !isInteractingWithBomb;
         
         if (_scopeController != null) _scopeController.ToggleScope(isAimingInput);
         if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(isAimingInput);
@@ -309,7 +320,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (!GameManager.isMatchStarted) return; 
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
-        if (currentWeapon == null || _isReloading) return;
+
+        if (currentWeapon == null || _isReloading || isInteractingWithBomb) return;
         
         bool wantsToShoot = false;
         
@@ -436,7 +448,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         bool isAiming = _scopeController != null && _scopeController.IsAiming;
 
-        float targetIkWeight = (isAiming && !_isReloading) ? 1f : 0f; 
+        float targetIkWeight = (isAiming && !_isReloading && !isInteractingWithBomb) ? 1f : 0f; 
         
         _ikWeightSmooth = Mathf.Lerp(_ikWeightSmooth, targetIkWeight, Time.deltaTime * 10f);
 
