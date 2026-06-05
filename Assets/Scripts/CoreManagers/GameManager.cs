@@ -329,8 +329,6 @@ public class GameManager : MonoBehaviourPunCallbacks
                 
                 if (!string.IsNullOrEmpty(savedPrimary)) inv.BuyAndEquip(savedPrimary);
                 if (!string.IsNullOrEmpty(savedSecondary)) inv.BuyAndEquip(savedSecondary);
-                
-                Debug.Log($"<color=green>[LOADOUT SYSTEM] Đã cấp lại súng ngay lập tức -> Chính: {savedPrimary} | Phụ: {savedSecondary}</color>");
             }
         }
 
@@ -499,14 +497,11 @@ public class GameManager : MonoBehaviourPunCallbacks
                     
                     if (prim != null) myPrimary = prim.weaponName;
                     if (sec != null) mySecondary = sec.weaponName;
-
-                    Debug.Log($"<color=yellow>[SAVE LOADOUT] Round kết thúc. Súng lưu được -> Chính: {myPrimary} | Phụ: {mySecondary}</color>");
                 }
             }
             else 
             {
                 currentLocalArmor = 0;
-                Debug.Log("<color=red>[SAVE LOADOUT] Đã hy sinh! Mất toàn bộ súng và giáp.</color>");
             }
 
             Hashtable hash = new Hashtable();
