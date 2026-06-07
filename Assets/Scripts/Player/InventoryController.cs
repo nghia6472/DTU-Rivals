@@ -5,7 +5,7 @@ public class InventoryController : MonoBehaviour
 {
     private WeaponController[] allWeapons;
     
-    [Header("Current Loadout (0:Rifle, 1:Pistol, 2:Melee)")]
+    [Header("Current Loadout (0:Primary, 1:Secondary, 2:Melee)")]
     public List<WeaponController> loadoutWeapons = new List<WeaponController>();
     
     private WeaponController equippedWeapon;
@@ -39,7 +39,6 @@ public class InventoryController : MonoBehaviour
         {
             EquipByLoadoutIndex(0);
         }
-
         else if (loadoutWeapons[1] != null)
         {
             EquipByLoadoutIndex(1);
@@ -52,8 +51,8 @@ public class InventoryController : MonoBehaviour
 
     private int GetSlotIndex(string category)
     {
-        if (category == "Primary") return 0;
-        if (category == "Pistol") return 1;
+        if (category == "Primary" || category == "Rifle") return 0;
+        if (category == "Secondary" || category == "Pistol") return 1;
         return 2;
     }
 
@@ -153,13 +152,17 @@ public class InventoryController : MonoBehaviour
     {
         int slot = GetSlotIndex(category);
         
-        if (slot != -1 && loadoutWeapons[slot] != null)
+        if (slot != -1 && slot < loadoutWeapons.Count && loadoutWeapons[slot] != null)
         {
             loadoutWeapons[slot].gameObject.SetActive(false);
-            
             loadoutWeapons[slot] = null;
 
-            EquipByLoadoutIndex(1);
+            if (equippedIndex == slot)
+            {
+                equippedWeapon = null;
+                if (loadoutWeapons[1] != null) EquipByLoadoutIndex(1);
+                else EquipByLoadoutIndex(2);
+            }
         }
     }
 }

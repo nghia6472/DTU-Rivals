@@ -16,18 +16,21 @@ public class PlayerController : MonoBehaviourPun
 
     [Header("Base Movement")]
     public float walkAcceleration = 25f;
-    public float walkSpeed = 2f;
+    public float walkSpeed = 0.75f;
     public float runAcceleration = 35f;
-    public float runSpeed = 4f;
+    public float runSpeed = 3f;
     public float sprintAcceleration = 50f;
-    public float sprintSpeed = 7f;
+    public float sprintSpeed = 5f;
     public float inAirAcceleration = 25f;
     public float drag = 20f;
     public float inAirDrag = 5f;
-    public float gravity = 25f;
+    public float gravity = 35f;
     public float terminalVelocity = 50f;
-    public float jumpSpeed = 0.8f;
+    public float jumpSpeed = 1.5f;
     public float movingThreshold = 0.01f;
+
+    [Header("Speed Modifiers")]
+    public float unarmedSpeedMultiplier = 1.35f; 
 
     [Header("Animation")]
     public float playerModelRotationSpeed = 15f;
@@ -49,6 +52,7 @@ public class PlayerController : MonoBehaviourPun
     private PlayerLocomotionInput _playerLocomotionInput;
     private PlayerState _playerState;
     private ThirdPersonShooterController _shooterController;
+    private InventoryController _inventoryController; 
 
     private Vector2 _cameraRotation = Vector2.zero;
     private Vector2 _playerTargetRotation = Vector2.zero;
@@ -67,6 +71,7 @@ public class PlayerController : MonoBehaviourPun
         _playerLocomotionInput = GetComponent<PlayerLocomotionInput>();
         _playerState = GetComponent<PlayerState>();
         _shooterController = GetComponent<ThirdPersonShooterController>();
+        _inventoryController = GetComponent<InventoryController>();
 
         _antiBump = sprintSpeed;
         _stepOffset = _characterController.stepOffset;
@@ -173,8 +178,18 @@ public class PlayerController : MonoBehaviourPun
         bool isWalking = _playerState.CurrentPlayerMovementState == PlayerMovementState.Walking;
         bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
 
-        float lateralAcceleration = !isGrounded ? inAirAcceleration : isWalking ? walkAcceleration : isSprinting ? sprintAcceleration : runAcceleration;
-        float clampLateralMagnitude = !isGrounded ? sprintSpeed : isWalking ? walkSpeed : isSprinting ? sprintSpeed : runSpeed;
+        float speedMultiplier = 1f;
+        if (_inventoryController != null)
+        {
+            WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+            if (currentWeapon != null && currentWeapon.weaponName == "Hands")
+            {
+                speedMultiplier = unarmedSpeedMultiplier;
+            }
+        }
+
+        float lateralAcceleration = (!isGrounded ? inAirAcceleration : isWalking ? walkAcceleration : isSprinting ? sprintAcceleration : runAcceleration) * speedMultiplier;
+        float clampLateralMagnitude = (!isGrounded ? sprintSpeed : isWalking ? walkSpeed : isSprinting ? sprintSpeed : runSpeed) * speedMultiplier;
 
         Vector3 cameraForwardXZ = new Vector3(_playerCamera.transform.forward.x, 0f, _playerCamera.transform.forward.z).normalized;
         Vector3 cameraRightXZ = new Vector3(_playerCamera.transform.right.x, 0f, _playerCamera.transform.right.z).normalized;

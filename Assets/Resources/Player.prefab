@@ -2378,6 +2378,7 @@ MonoBehaviour:
   terminalVelocity: 50
   jumpSpeed: 1.5
   movingThreshold: 0.01
+  unarmedSpeedMultiplier: 1.25
   playerModelRotationSpeed: 15
   rotationTolerance: 60
   lookSenseH: 0.1
