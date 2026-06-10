@@ -12,7 +12,6 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     [Header("Player Prefab & Spawns")]
     [SerializeField] GameObject playerPrefab;
-    [SerializeField] GameObject sceneCamera;
     [SerializeField] Transform[] teamASpawnPoints; 
     [SerializeField] Transform[] teamBSpawnPoints; 
 
@@ -52,8 +51,6 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     void Start()
     {
-        if (sceneCamera != null) sceneCamera.SetActive(true);
-
         isMatchStarted = false;
 
         if (CursorController.Instance != null)
@@ -287,7 +284,6 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void SpawnMyPlayer()
     {
-        if (sceneCamera != null) sceneCamera.SetActive(false);
         if (myPlayerInstance != null) PhotonNetwork.Destroy(myPlayerInstance);
 
         List<Player> teamMembers = new List<Player>();
@@ -570,7 +566,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(4.0f); 
 
-        if (sceneCamera != null) sceneCamera.SetActive(true);
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
         Player mvp = GetMVPPlayer();

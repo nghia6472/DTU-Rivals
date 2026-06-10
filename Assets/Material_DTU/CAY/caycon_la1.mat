@@ -29,7 +29,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Base_Texture:
-        m_Texture: {fileID: 2800000, guid: f793db7ab4a47894d988e92f1a478c3b, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3e583c975b7a4184594f66bce82e8e56, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -65,7 +65,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_Texture:
-        m_Texture: {fileID: 2800000, guid: d5b86b20683b3aa4fa7655fc885b7130, type: 3}
+        m_Texture: {fileID: 2800000, guid: b0a406dc171dbf945af88bedeb907381, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ORM_Texture:
