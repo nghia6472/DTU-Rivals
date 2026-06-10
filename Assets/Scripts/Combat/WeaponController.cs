@@ -9,6 +9,10 @@ public class WeaponController : MonoBehaviour
     public float bulletSpeed = 600f;
     public float weaponDamage = 30f;
 
+    [Header("Audio")]
+    public AudioClip shootSound;
+    public AudioClip reloadSound;
+
     [Header("Recoil Settings")]
     public Vector2 hipfireVerticalRecoil = new Vector2(1f, 2.5f);
     public Vector2 hipfireHorizontalRecoil = new Vector2(-1.5f, 1.5f);

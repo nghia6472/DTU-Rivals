@@ -58,6 +58,7 @@ MonoBehaviour:
   - RPC_SetDefuseHalfway
   - RPC_SetInteractingPlayer
   - RPC_PlayInteractSound
+  - PlayReloadSoundRPC
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

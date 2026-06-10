@@ -47,6 +47,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private InventoryController _inventoryController;
     private Animator _animator;
     private RecoilSystem _recoilSystem;
+    private AudioSource _audioSource;
     
     private float _nextFireTime = 0f;
     private int _animIDIsRifleShooting;
@@ -63,6 +64,14 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         _inventoryController = GetComponent<InventoryController>();
         _recoilSystem = GetComponent<RecoilSystem>();
 
+        _audioSource = GetComponent<AudioSource>();
+        if (_audioSource == null)
+        {
+            _audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        _audioSource.playOnAwake = false;
+        _audioSource.enabled = true; 
+
         if (_animator != null)
         {
             _animIDIsRifleShooting = Animator.StringToHash("IsRifleShooting");
@@ -72,6 +81,22 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void Start()
     {
+        if (_audioSource != null)
+        {
+            if (photonView.IsMine)
+            {
+                _audioSource.spatialBlend = 0f; 
+                _audioSource.volume = 0.6f; 
+            }
+            else
+            {
+                _audioSource.spatialBlend = 1f; 
+                _audioSource.minDistance = 5f; 
+                _audioSource.maxDistance = 50f; 
+                _audioSource.rolloffMode = AudioRolloffMode.Linear;
+            }
+        }
+
         if (photonView.IsMine)
         {
             _inventoryController.Init("Anubis"); 
@@ -366,6 +391,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
         _animator.SetTrigger("Reload");
 
+        photonView.RPC("PlayReloadSoundRPC", RpcTarget.All, weapon.weaponName);
+
         yield return new WaitForSeconds(weapon.reloadTime);
 
         _animator.Play("Empty", 1, 0f);
@@ -436,8 +463,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
         if (bulletScript != null)
         {
             float lag = (float)(PhotonNetwork.Time - info.SentServerTime);
-            
             bulletScript.Initialize(direction, speed, lag, info.Sender.ActorNumber, damage, weaponName);
+        }
+
+        WeaponController fireWeapon = _inventoryController.GetWeaponByName(weaponName);
+        if (fireWeapon != null && fireWeapon.shootSound != null && _audioSource != null)
+        {
+            _audioSource.PlayOneShot(fireWeapon.shootSound);
+        }
+    }
+
+    [PunRPC]
+    public void PlayReloadSoundRPC(string weaponName)
+    {
+        WeaponController reloadWeapon = _inventoryController.GetWeaponByName(weaponName);
+        if (reloadWeapon != null && reloadWeapon.reloadSound != null && _audioSource != null)
+        {
+            _audioSource.PlayOneShot(reloadWeapon.reloadSound);
         }
     }
 

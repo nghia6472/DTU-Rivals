@@ -12933,7 +12933,7 @@ MonoBehaviour:
   roundsToWin: 2
   roundDuration: 150
   delayBetweenRounds: 10
-  prepDuration: 5
+  prepDuration: 15
   bombExplodeTime: 45
   shopManager: {fileID: 1563042680}
   currentRound: 1

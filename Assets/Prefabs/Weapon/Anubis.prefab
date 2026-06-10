@@ -318,6 +318,7 @@ MonoBehaviour:
   fireRate: 0.18
   bulletSpeed: 100
   weaponDamage: 22
+  shootSound: {fileID: 8300000, guid: 391a715cb3ef3a94183207e4fafed593, type: 3}
   hipfireVerticalRecoil: {x: 0.8, y: 1.5}
   hipfireHorizontalRecoil: {x: -0.5, y: 0.5}
   adsVerticalRecoil: {x: 0.4, y: 0.8}

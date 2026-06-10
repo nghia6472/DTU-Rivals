@@ -165,4 +165,15 @@ public class InventoryController : MonoBehaviour
             }
         }
     }
+
+    public WeaponController GetWeaponByName(string targetWeaponName)
+    {
+        if (allWeapons == null) allWeapons = GetComponentsInChildren<WeaponController>(true);
+        
+        foreach (var w in allWeapons)
+        {
+            if (w.weaponName == targetWeaponName) return w;
+        }
+        return null;
+    }
 }
