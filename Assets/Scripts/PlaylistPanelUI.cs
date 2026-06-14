@@ -11,14 +11,65 @@ public class PlaylistPanelUI : MonoBehaviour
     [SerializeField] private Transform container;
     [SerializeField] private float animationDuration = 0.2f;
 
+    [Header("Player Controls")]
+    [SerializeField] private Slider progressBar;
+    [SerializeField] private TMP_Text currentTimeText;
+    [SerializeField] private TMP_Text totalTimeText;
+    [SerializeField] private Button nextButton;
+    [SerializeField] private Button prevButton;
+    [SerializeField] private Button playPauseButton;
+
+    [Header("Play/Pause Icons")]
+    [SerializeField] private Image playPauseImage;
+    [SerializeField] private Sprite playIcon;
+    [SerializeField] private Sprite pauseIcon;
+
     private CanvasGroup canvasGroup;
     private RectTransform rectTransform;
     private Coroutine currentAnim;
+    private bool isUpdatingSlider = false;
 
     private void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>();
         rectTransform = GetComponent<RectTransform>();
+
+        if (progressBar != null)
+        {
+            progressBar.onValueChanged.AddListener(OnSliderSeek);
+        }
+
+        if (nextButton != null)
+        {
+            nextButton.onClick.AddListener(() => {
+                if (BackgroundMusicManager.Instance != null)
+                {
+                    BackgroundMusicManager.Instance.NextTrack();
+                    PopulatePlaylist();
+                }
+            });
+        }
+
+        if (prevButton != null)
+        {
+            prevButton.onClick.AddListener(() => {
+                if (BackgroundMusicManager.Instance != null)
+                {
+                    BackgroundMusicManager.Instance.PreviousTrack();
+                    PopulatePlaylist();
+                }
+            });
+        }
+
+        if (playPauseButton != null)
+        {
+            playPauseButton.onClick.AddListener(() => {
+                if (BackgroundMusicManager.Instance != null)
+                {
+                    BackgroundMusicManager.Instance.TogglePlayPause();
+                }
+            });
+        }
     }
 
     private void OnEnable()
@@ -27,6 +78,44 @@ public class PlaylistPanelUI : MonoBehaviour
         
         if (currentAnim != null) StopCoroutine(currentAnim);
         currentAnim = StartCoroutine(AnimateOpen());
+    }
+
+    private void Update()
+    {
+        if (BackgroundMusicManager.Instance != null)
+        {
+            bool isPlaying = BackgroundMusicManager.Instance.IsPlaying();
+
+            if (playPauseImage != null && playIcon != null && pauseIcon != null)
+            {
+                playPauseImage.sprite = isPlaying ? pauseIcon : playIcon;
+            }
+
+            if (isPlaying)
+            {
+                isUpdatingSlider = true;
+
+                float current = BackgroundMusicManager.Instance.GetCurrentTime();
+                float total = BackgroundMusicManager.Instance.GetTotalTime();
+
+                if (progressBar != null)
+                {
+                    progressBar.value = current / total;
+                }
+
+                if (currentTimeText != null)
+                {
+                    currentTimeText.text = FormatTime(current);
+                }
+
+                if (totalTimeText != null)
+                {
+                    totalTimeText.text = FormatTime(total);
+                }
+
+                isUpdatingSlider = false;
+            }
+        }
     }
 
     private void PopulatePlaylist()
@@ -52,7 +141,7 @@ public class PlaylistPanelUI : MonoBehaviour
             {
                 if (i == currentIndex)
                 {
-                    textComponent.text = "<color=#E23822>♪ " + songs[i].name + "</color>";
+                    textComponent.text = "<color=#E23822>>> " + songs[i].name + "</color>";
                 }
                 else
                 {
@@ -70,6 +159,21 @@ public class PlaylistPanelUI : MonoBehaviour
                 });
             }
         }
+    }
+
+    public void OnSliderSeek(float value)
+    {
+        if (isUpdatingSlider || BackgroundMusicManager.Instance == null) return;
+
+        float total = BackgroundMusicManager.Instance.GetTotalTime();
+        BackgroundMusicManager.Instance.SetTime(value * total);
+    }
+
+    private string FormatTime(float timeInSeconds)
+    {
+        int minutes = Mathf.FloorToInt(timeInSeconds / 60f);
+        int seconds = Mathf.FloorToInt(timeInSeconds % 60f);
+        return string.Format("{0:00}:{1:00}", minutes, seconds);
     }
 
     public void ClosePanel()

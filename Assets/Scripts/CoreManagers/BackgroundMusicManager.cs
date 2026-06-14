@@ -84,6 +84,20 @@ public class BackgroundMusicManager : MonoBehaviour
         audioSource.Stop();
     }
 
+    public void TogglePlayPause()
+    {
+        if (audioSource == null || playlist.Count == 0) return;
+
+        if (audioSource.isPlaying)
+        {
+            audioSource.Pause();
+        }
+        else
+        {
+            audioSource.Play();
+        }
+    }
+
     public bool IsPlaying()
     {
         return audioSource.isPlaying;
@@ -97,5 +111,25 @@ public class BackgroundMusicManager : MonoBehaviour
     public int GetCurrentTrackIndex()
     {
         return currentTrackIndex;
+    }
+
+    public float GetCurrentTime()
+    {
+        if (audioSource != null && audioSource.clip != null) return audioSource.time;
+        return 0f;
+    }
+
+    public float GetTotalTime()
+    {
+        if (audioSource != null && audioSource.clip != null) return audioSource.clip.length;
+        return 1f;
+    }
+
+    public void SetTime(float time)
+    {
+        if (audioSource != null && audioSource.clip != null)
+        {
+            audioSource.time = Mathf.Clamp(time, 0f, audioSource.clip.length);
+        }
     }
 }
