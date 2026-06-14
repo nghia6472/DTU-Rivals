@@ -10,7 +10,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(ScopeController))]
 [RequireComponent(typeof(CameraSensitivityController))]
 [RequireComponent(typeof(InventoryController))]
-public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
+public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObservable
 {
     [Header("Input Names")]
     [SerializeField] private string aimActionName = "Aim";
@@ -54,6 +54,9 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     private int _animIDIsPistolShooting; 
     
     private float _ikWeightSmooth = 0f;
+
+    public bool isAiming_Synced { get; private set; } = false;
+    public float GetSpineRotation() { return _spineRotationX; }
 
     private void Awake()
     {
@@ -144,9 +147,17 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
 
     private void LateUpdate()
     {
-        if (!photonView.IsMine) return;
-        bool isAiming = _scopeController != null && _scopeController.IsAiming;
-        
+        bool isAiming = false;
+        if (photonView.IsMine)
+        {
+            isAiming = _scopeController != null && _scopeController.IsAiming;
+            isAiming_Synced = isAiming;
+        }
+        else
+        {
+            isAiming = isAiming_Synced;
+        }
+
         if (_animator != null)
         {
             _animator.speed = isAiming ? 0f : 1f; 
@@ -157,9 +168,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
             spineBone.Rotate(Vector3.right, _spineRotationX, Space.Self);
         }
 
-        if (_scopeController != null)
+        if (photonView.IsMine && _scopeController != null)
         {
             _scopeController.UpdateCameraPosition();
+        }
+    }
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    {
+        if (stream.IsWriting)
+        {
+            stream.SendNext(_spineRotationX);
+            stream.SendNext(isAiming_Synced);
+        }
+        else
+        {
+            _spineRotationX = (float)stream.ReceiveNext();
+            isAiming_Synced = (bool)stream.ReceiveNext();
         }
     }
 
@@ -224,7 +249,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks
     {
         if (_animator == null) return;  
 
-        bool isAiming = _aimAction != null && _aimAction.IsPressed();
+        bool isAimingInput = _aimAction != null && _aimAction.IsPressed();
         bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
 
         WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();

@@ -1,6 +1,7 @@
 using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
+using Unity.Cinemachine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class PlayerHealth : MonoBehaviourPunCallbacks
@@ -256,6 +257,21 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             Hashtable hash = new Hashtable();
             hash.Add("IsDead", true);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+
+            CinemachineCamera myCam = GetComponentInChildren<CinemachineCamera>(true);
+
+            foreach (Transform child in transform)
+            {
+                if (child.GetComponentInChildren<CinemachineCamera>(true) == null && child.GetComponentInChildren<Camera>(true) == null)
+                {
+                    child.gameObject.SetActive(false);
+                }
+            }
+
+            if (SpectatorManager.Instance != null && myCam != null)
+            {
+                SpectatorManager.Instance.StartSpectating(myCam);
+            }
         }
     }
 }
