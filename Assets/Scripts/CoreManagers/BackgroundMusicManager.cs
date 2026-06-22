@@ -44,16 +44,16 @@ public class BackgroundMusicManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == "Game")
-        {
-            StopMusic();
-        }
-        else
+        if (scene.name == "MainMenu")
         {
             if (!audioSource.isPlaying && playlist.Count > 0)
             {
                 PlayTrack(currentTrackIndex);
             }
+        }
+        else
+        {
+            StopMusic();
         }
     }
 

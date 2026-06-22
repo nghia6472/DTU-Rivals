@@ -37,6 +37,13 @@ public class LoginManager : MonoBehaviour
         HideError();
         ShowLoginPanel(false); 
         
+        string disconnectReason = PlayerPrefs.GetString("DisconnectReason", "");
+        if (!string.IsNullOrEmpty(disconnectReason))
+        {
+            ShowError(disconnectReason);
+            PlayerPrefs.DeleteKey("DisconnectReason");
+        }
+
         if (rememberMeToggle != null)
         {
             bool isRemembered = PlayerPrefs.GetInt("RememberMe", 0) == 1;
@@ -159,9 +166,9 @@ public class LoginManager : MonoBehaviour
             PlayerPrefs.DeleteKey("SavedUsername");
             PlayerPrefs.DeleteKey("SavedPassword");
             PlayerPrefs.SetInt("RememberMe", 0);
-            PlayerPrefs.SetString("LastLoginID", usernameInput.text); 
         }
         
+        PlayerPrefs.SetString("LastLoginID", usernameInput.text); 
         PlayerPrefs.Save();
 
         SceneManager.LoadScene("MainMenu"); 

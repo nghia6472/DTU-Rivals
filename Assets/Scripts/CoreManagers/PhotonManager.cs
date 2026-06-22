@@ -137,6 +137,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             hash.Add("AvatarID", savedAvatarID);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
+            // --- BẮT BUỘC RÀNG BUỘC ID VỚI MÁY CHỦ PHOTON ĐỂ CHỐNG LOG NHIỀU MÁY ---
+            string lastLoginID = PlayerPrefs.GetString("LastLoginID", "");
+            if (!string.IsNullOrEmpty(lastLoginID))
+            {
+                PhotonNetwork.AuthValues = new AuthenticationValues(lastLoginID);
+            }
+            // -------------------------------------------------------------------------
+
             PhotonNetwork.ConnectUsingSettings();
             ActivateMyPanel(LoadingPanel.name);
         }
@@ -169,7 +177,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PlayerPrefs.DeleteKey("PlayerName");
         PlayerPrefs.Save();
 
-        StartCoroutine(LoadLoginSceneSequence("MainMenu"));
+        // Chuyển lại hàm thành Login Scene để thoát thì văng về đăng nhập
+        StartCoroutine(LoadLoginSceneSequence("Login Scene")); 
     }
 
     IEnumerator LoadLoginSceneSequence(string sceneName)
@@ -772,7 +781,22 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnDisconnected(DisconnectCause cause)
     {
         Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
-        SceneManager.LoadScene("MainMenu"); 
+
+        if (cause == DisconnectCause.DisconnectByClientLogic) 
+        {
+            return; 
+        }
+
+        if (cause == DisconnectCause.DisconnectByServerLogic || cause == DisconnectCause.CustomAuthenticationFailed)
+        {
+            PlayerPrefs.SetString("DisconnectReason", "Tài khoản của bạn đã được đăng nhập trên một thiết bị khác!");
+        }
+        else
+        {
+            PlayerPrefs.SetString("DisconnectReason", "Mất kết nối với máy chủ: " + cause.ToString());
+        }
+
+        SceneManager.LoadScene("Login Scene"); 
     }
     #endregion
 
