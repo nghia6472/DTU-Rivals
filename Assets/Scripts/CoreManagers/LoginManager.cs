@@ -5,6 +5,7 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using PlayFab;
 using PlayFab.ClientModels;
+using UnityEngine.UI;
 
 public class LoginManager : MonoBehaviour
 {
@@ -21,6 +22,7 @@ public class LoginManager : MonoBehaviour
     [Header("Login UI References")]
     public TMP_InputField usernameInput;
     public TMP_InputField passwordInput; 
+    public Toggle rememberMeToggle;
 
     private Coroutine hideErrorCoroutine;
 
@@ -35,7 +37,22 @@ public class LoginManager : MonoBehaviour
         HideError();
         ShowLoginPanel(false); 
         
-        if (usernameInput != null)
+        if (rememberMeToggle != null)
+        {
+            bool isRemembered = PlayerPrefs.GetInt("RememberMe", 0) == 1;
+            rememberMeToggle.isOn = isRemembered;
+
+            if (isRemembered)
+            {
+                if (usernameInput != null) usernameInput.text = PlayerPrefs.GetString("SavedUsername", "");
+                if (passwordInput != null) passwordInput.text = PlayerPrefs.GetString("SavedPassword", "");
+            }
+            else if (usernameInput != null)
+            {
+                usernameInput.text = PlayerPrefs.GetString("LastLoginID", "");
+            }
+        }
+        else if (usernameInput != null)
         {
             usernameInput.text = PlayerPrefs.GetString("LastLoginID", "");
         }
@@ -68,56 +85,58 @@ public class LoginManager : MonoBehaviour
 
     private void ResetLoginInputs()
     {
+        if (rememberMeToggle != null && rememberMeToggle.isOn) return;
+
         if (usernameInput != null) usernameInput.text = "";
         if (passwordInput != null) passwordInput.text = "";
     }
 
     public void OnLoginButtonClicked()
     {
-    string input = usernameInput != null ? usernameInput.text.Trim() : "";
-    string password = passwordInput != null ? passwordInput.text : "";
+        string input = usernameInput != null ? usernameInput.text.Trim() : "";
+        string password = passwordInput != null ? passwordInput.text : "";
 
-    if (string.IsNullOrEmpty(input))
-    {
-        ShowError("Vui lòng nhập Tài khoản hoặc Email!");
-        return;
-    }
-
-    if (string.IsNullOrEmpty(password))
-    {
-        ShowError("Vui lòng nhập Mật khẩu!");
-        return;
-    }
-
-    ShowError("Đang xác thực tài khoản...");
-
-    if (input.Contains("@"))
-    {
-        var emailRequest = new LoginWithEmailAddressRequest
+        if (string.IsNullOrEmpty(input))
         {
-            Email = input,
-            Password = password,
-            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
-            {
-                GetPlayerProfile = true
-            }
-        };
-        PlayFabClientAPI.LoginWithEmailAddress(emailRequest, OnLoginSuccess, OnLoginError);
-    }
-    else
-    {
-        var usernameRequest = new LoginWithPlayFabRequest
+            ShowError("Vui lòng nhập Tài khoản hoặc Email!");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(password))
         {
-            Username = input,
-            Password = password,
-            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
+            ShowError("Vui lòng nhập Mật khẩu!");
+            return;
+        }
+
+        ShowError("Đang xác thực tài khoản...");
+
+        if (input.Contains("@"))
+        {
+            var emailRequest = new LoginWithEmailAddressRequest
             {
-                GetPlayerProfile = true
-            }
-        };
-        PlayFabClientAPI.LoginWithPlayFab(usernameRequest, OnLoginSuccess, OnLoginError);
+                Email = input,
+                Password = password,
+                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
+                {
+                    GetPlayerProfile = true
+                }
+            };
+            PlayFabClientAPI.LoginWithEmailAddress(emailRequest, OnLoginSuccess, OnLoginError);
+        }
+        else
+        {
+            var usernameRequest = new LoginWithPlayFabRequest
+            {
+                Username = input,
+                Password = password,
+                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
+                {
+                    GetPlayerProfile = true
+                }
+            };
+            PlayFabClientAPI.LoginWithPlayFab(usernameRequest, OnLoginSuccess, OnLoginError);
+        }
     }
-}
 
     private void OnLoginSuccess(LoginResult result)
     {
@@ -128,7 +147,21 @@ public class LoginManager : MonoBehaviour
         }
 
         PlayerPrefs.SetString("PlayerName", displayName); 
-        PlayerPrefs.SetString("LastLoginID", usernameInput.text);    
+
+        if (rememberMeToggle != null && rememberMeToggle.isOn)
+        {
+            PlayerPrefs.SetString("SavedUsername", usernameInput.text);
+            PlayerPrefs.SetString("SavedPassword", passwordInput.text);
+            PlayerPrefs.SetInt("RememberMe", 1);
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey("SavedUsername");
+            PlayerPrefs.DeleteKey("SavedPassword");
+            PlayerPrefs.SetInt("RememberMe", 0);
+            PlayerPrefs.SetString("LastLoginID", usernameInput.text); 
+        }
+        
         PlayerPrefs.Save();
 
         SceneManager.LoadScene("MainMenu"); 
@@ -138,7 +171,7 @@ public class LoginManager : MonoBehaviour
     {
         string errorMessage = "Đăng nhập thất bại!";
         
-        if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) errorMessage = "Sai ID Đăng nhập hoặc Mật khẩu!";
+        if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) errorMessage = "Sai Tài khoản hoặc Mật khẩu!";
         else if (error.Error == PlayFabErrorCode.AccountNotFound) errorMessage = "Tài khoản không tồn tại!";
         else errorMessage = error.ErrorMessage;
 

@@ -14212,6 +14212,7 @@ MonoBehaviour:
   debugText: {fileID: 1854164954}
   usernameInput: {fileID: 1477507217}
   passwordInput: {fileID: 1701900096}
+  rememberMeToggle: {fileID: 130590031}
 --- !u!1 &1880510113
 GameObject:
   m_ObjectHideFlags: 0
