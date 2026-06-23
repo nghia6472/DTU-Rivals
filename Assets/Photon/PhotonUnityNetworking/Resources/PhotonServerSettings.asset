@@ -59,6 +59,7 @@ MonoBehaviour:
   - RPC_SetInteractingPlayer
   - RPC_PlayInteractSound
   - PlayReloadSoundRPC
+  - RPC_SyncWeaponEquip
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

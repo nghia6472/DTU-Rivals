@@ -38,7 +38,7 @@ public class ScopeController : MonoBehaviour
     public void UpdateScopeTarget(Transform target)
     {
         currentScopeTarget = target;
-        if (scopeCamera != null)
+        if (scopeCamera != null && !isSpectatingMode)
         {
             scopeCamera.Follow = null; 
             scopeCamera.LookAt = null; 
@@ -63,7 +63,7 @@ public class ScopeController : MonoBehaviour
 
             if (playerMesh != null)
             {
-                playerMesh.SetActive(!IsAiming);
+                playerMesh.SetActive(isSpectatingMode ? false : !IsAiming);
             }
         }
     }
@@ -97,7 +97,16 @@ public class ScopeController : MonoBehaviour
                     thirdPersonCamera.LookAt = target.transform;
                 }
             }
-            if (playerMesh != null) playerMesh.SetActive(true);
+            
+            if (playerMesh != null) playerMesh.SetActive(false);
+        }
+        else 
+        {
+            if (scopeCamera != null)
+            {
+                scopeCamera.Follow = null;
+                scopeCamera.LookAt = null;
+            }
         }
     }
 
@@ -114,13 +123,27 @@ public class ScopeController : MonoBehaviour
                 if (targetScope != null)
                 {
                     Transform remoteScopeTarget = targetScope.GetScopeTarget();
+
                     if (remoteScopeTarget != null && scopeCamera != null)
                     {
                         scopeCamera.transform.position = remoteScopeTarget.position;
                         scopeCamera.transform.rotation = remoteScopeTarget.rotation;
                     }
+                    else if (scopeCamera != null)
+                    {
+                        scopeCamera.transform.position = targetToSpectate.transform.position + Vector3.up * 1.6f;
+                        scopeCamera.transform.rotation = targetToSpectate.transform.rotation;
+                    }
                 }
             }
         }
+    }
+
+    public void DisableAllCameras()
+    {
+        if (thirdPersonCamera != null) thirdPersonCamera.Priority = 0;
+        if (scopeCamera != null) scopeCamera.Priority = 0;
+        
+        if (playerMesh != null) playerMesh.SetActive(true);
     }
 }

@@ -99,7 +99,8 @@ public class ShopManager : MonoBehaviour
 
         int refundAmount = 0;
         
-        WeaponController oldWeapon = localPlayer.loadoutWeapons.Find(x => x != null && x.category.ToString() == targetWeapon.category.ToString());
+        // VÁ LỖI: Sửa cấu trúc tìm kiếm từ ToString() sang so sánh Enum trực tiếp
+        WeaponController oldWeapon = localPlayer.loadoutWeapons.Find(x => x != null && x.category == targetWeapon.category);
 
         if (oldWeapon != null)
         {
@@ -209,7 +210,8 @@ public class ShopManager : MonoBehaviour
 
         if (localPlayer == null) return;
 
-        WeaponController currentPistol = localPlayer.loadoutWeapons.Find(x => x != null && x.category.ToString() == "Pistol");
+        // VÁ LỖI: Chuyển "Pistol" (string) thành WeaponController.WeaponCategory.Pistol (Enum)
+        WeaponController currentPistol = localPlayer.loadoutWeapons.Find(x => x != null && x.category == WeaponController.WeaponCategory.Pistol);
 
         if (currentPistol != null && currentPistol.weaponName != "Anubis")
         {
@@ -245,22 +247,27 @@ public class ShopManager : MonoBehaviour
 
         if (localPlayer == null) return;
 
-        WeaponController weaponToSell = localPlayer.loadoutWeapons.Find(x => x != null && x.category.ToString() == category);
-
-        if (weaponToSell != null)
+        WeaponController.WeaponCategory catEnum;
+        if (System.Enum.TryParse(category, out catEnum))
         {
-            if (weaponsBoughtThisRound.Contains(weaponToSell.weaponName))
-            {
-                int price = weaponPriceDictionary.ContainsKey(weaponToSell.weaponName) ? weaponPriceDictionary[weaponToSell.weaponName] : 0;
-                
-                if (price > 0)
-                {
-                    SubtractMoney(-price);
-                    weaponsBoughtThisRound.Remove(weaponToSell.weaponName);
-                    localPlayer.RemoveWeaponByCategory(category);
+            WeaponController weaponToSell = localPlayer.loadoutWeapons.Find(x => x != null && x.category == catEnum);
 
-                    ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
-                    if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
+            if (weaponToSell != null)
+            {
+                if (weaponsBoughtThisRound.Contains(weaponToSell.weaponName))
+                {
+                    int price = weaponPriceDictionary.ContainsKey(weaponToSell.weaponName) ? weaponPriceDictionary[weaponToSell.weaponName] : 0;
+                    
+                    if (price > 0)
+                    {
+                        SubtractMoney(-price);
+                        weaponsBoughtThisRound.Remove(weaponToSell.weaponName);
+                        
+                        localPlayer.RemoveWeaponByCategory(catEnum);
+
+                        ThirdPersonShooterController shooter = localPlayer.GetComponent<ThirdPersonShooterController>();
+                        if (shooter != null) shooter.UpdateAmmoUI(localPlayer.GetCurrentWeapon());
+                    }
                 }
             }
         }

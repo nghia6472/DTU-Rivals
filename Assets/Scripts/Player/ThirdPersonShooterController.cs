@@ -96,10 +96,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             }
         }
 
-        if (photonView.IsMine)
+        if (_inventoryController != null)
         {
             _inventoryController.Init("Anubis"); 
+        }
 
+        if (photonView.IsMine)
+        {
             GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
             if (currentAmmoObj != null) currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
 
@@ -109,15 +112,23 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             GameObject iconObj = GameObject.Find("WeaponIconDisplay");
             if (iconObj != null) weaponIconDisplay = iconObj.GetComponent<Image>();
 
-            UpdateAmmoUI(_inventoryController.GetCurrentWeapon());
+            UpdateAmmoUI(GetActiveWeapon());
         }
         else
         {
+            if (_scopeController != null) _scopeController.SetSpectateTarget(null);
+            
             Camera[] cloneCams = GetComponentsInChildren<Camera>();
-            foreach (Camera cam in cloneCams) cam.gameObject.SetActive(false);
+            foreach (Camera cam in cloneCams)
+            {
+                cam.gameObject.SetActive(false);
+            }
 
-            var vcams = GetComponentsInChildren<Unity.Cinemachine.CinemachineCamera>(true);
-            foreach (var vcam in vcams) vcam.gameObject.SetActive(false);
+            var vcams = GetComponentsInChildren<CinemachineCamera>(true);
+            foreach (var vcam in vcams)
+            {
+                vcam.Priority = 0;
+            }
 
             return; 
         }
@@ -132,6 +143,22 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         }
     }
 
+    public WeaponController GetActiveWeapon()
+    {
+        if (_inventoryController != null)
+        {
+            var wp = _inventoryController.GetCurrentWeapon();
+            if (wp != null) return wp;
+        }
+        
+        if (!photonView.IsMine)
+        {
+            return GetComponentInChildren<WeaponController>(false);
+        }
+        
+        return null;
+    }
+
     private void Update()
     {
         if (!photonView.IsMine) return;
@@ -141,7 +168,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         HandleRotation(); 
         HandleShooting();
         HandleAnimation();
-
     }
 
     private void LateUpdate()
@@ -211,7 +237,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             if (_sensitivityController != null) _sensitivityController.UpdateSensitivity(false);
         }
 
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         if (currentWeapon != null && currentWeapon.gameObject != null)
         {
             currentWeapon.gameObject.SetActive(!isInteracting);
@@ -220,7 +246,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
     private void UpdateScopePosition()
     {
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         if (currentWeapon != null && _scopeController != null)
         {
             _scopeController.UpdateScopeTarget(currentWeapon.sightPosition);
@@ -230,7 +256,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     private void HandleWeaponSwitching()
     {
         if (_isReloading || isInteractingWithBomb) return; 
-        WeaponController previousWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController previousWeapon = GetActiveWeapon();
 
         float scroll = Mouse.current.scroll.y.ReadValue();
         if (scroll > 0) _inventoryController.EquipNext();
@@ -240,7 +266,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         if (Keyboard.current.digit2Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(1);
         if (Keyboard.current.digit3Key.wasPressedThisFrame) _inventoryController.EquipByLoadoutIndex(2);
 
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         if (previousWeapon != currentWeapon)
         {
             UpdateAmmoUI(currentWeapon);
@@ -255,7 +281,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         bool isAimingInput = _aimAction != null && _aimAction.IsPressed();
         bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
 
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
         
         _animator.SetBool("IsArmed", isArmed);
@@ -292,7 +318,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
     private void HandleAimingLogic()
     {
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
         bool isAimingInput = _aimAction != null && _aimAction.IsPressed() && !_isReloading && isArmed && !isInteractingWithBomb;
         
@@ -354,7 +380,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     {
         if (!GameManager.isMatchStarted) return; 
 
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
 
         if (currentWeapon == null || _isReloading || isInteractingWithBomb) return;
         
@@ -479,7 +505,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
     private void OnAnimatorIK(int layerIndex)
     {
-        WeaponController currentWeapon = _inventoryController.GetCurrentWeapon();
+        WeaponController currentWeapon = GetActiveWeapon();
         if (currentWeapon == null || _animator == null) return;
 
         bool isAiming = photonView.IsMine ? (_scopeController != null && _scopeController.IsAiming) : isAiming_Synced;

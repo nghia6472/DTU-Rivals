@@ -1,7 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
+using Photon.Pun;
 
-public class InventoryController : MonoBehaviour
+public class InventoryController : MonoBehaviourPun
 {
     private WeaponController[] allWeapons;
     
@@ -35,24 +36,15 @@ public class InventoryController : MonoBehaviour
             UnlockWeaponSilently(defaultPistol);
         }
 
-        if (loadoutWeapons[0] != null)
-        {
-            EquipByLoadoutIndex(0);
-        }
-        else if (loadoutWeapons[1] != null)
-        {
-            EquipByLoadoutIndex(1);
-        }
-        else
-        {
-            EquipByLoadoutIndex(2);
-        }
+        if (loadoutWeapons[0] != null) EquipLocal(0);
+        else if (loadoutWeapons[1] != null) EquipLocal(1);
+        else EquipLocal(2);
     }
 
-    private int GetSlotIndex(string category)
+    private int GetSlotIndex(WeaponController.WeaponCategory category)
     {
-        if (category == "Primary" || category == "Rifle") return 0;
-        if (category == "Secondary" || category == "Pistol") return 1;
+        if (category == WeaponController.WeaponCategory.Primary) return 0;
+        if (category == WeaponController.WeaponCategory.Pistol) return 1;
         return 2;
     }
 
@@ -62,25 +54,39 @@ public class InventoryController : MonoBehaviour
         {
             if (w.weaponName == wName)
             {
-                int slot = GetSlotIndex(w.category.ToString());
+                int slot = GetSlotIndex(w.category);
                 loadoutWeapons[slot] = w;
                 return;
             }
         }
     }
 
-    public void EquipByLoadoutIndex(int index)
+    public void EquipLocal(int index)
     {
-        if (loadoutWeapons.Count < 3) return;
-        if (index < 0 || index >= loadoutWeapons.Count) return;
-        if (loadoutWeapons[index] == null) return;
+        if (loadoutWeapons.Count < 3 || index < 0 || index >= loadoutWeapons.Count || loadoutWeapons[index] == null) return;
         
-        if (equippedWeapon != null)
-            equippedWeapon.gameObject.SetActive(false);
+        if (equippedWeapon != null) equippedWeapon.gameObject.SetActive(false);
 
         equippedIndex = index;
         equippedWeapon = loadoutWeapons[equippedIndex];
-        equippedWeapon.gameObject.SetActive(true);
+        
+        if (equippedWeapon != null) equippedWeapon.gameObject.SetActive(true);
+    }
+
+    public void EquipByLoadoutIndex(int index)
+    {
+        if (loadoutWeapons.Count < 3 || index < 0 || index >= loadoutWeapons.Count || loadoutWeapons[index] == null) return;
+
+        if (photonView.IsMine)
+        {
+            photonView.RPC("RPC_SyncWeaponEquip", RpcTarget.AllBuffered, index);
+        }
+    }
+
+    [PunRPC]
+    private void RPC_SyncWeaponEquip(int index)
+    {
+        EquipLocal(index);
     }
 
     public void EquipNext()
@@ -129,7 +135,7 @@ public class InventoryController : MonoBehaviour
             if (allWeapons[i].weaponName == targetWeaponName)
             {
                 WeaponController newWeapon = allWeapons[i];
-                int slot = GetSlotIndex(newWeapon.category.ToString());
+                int slot = GetSlotIndex(newWeapon.category);
 
                 while (loadoutWeapons.Count <= slot)
                 {
@@ -148,7 +154,7 @@ public class InventoryController : MonoBehaviour
         }
     }
 
-    public void RemoveWeaponByCategory(string category)
+    public void RemoveWeaponByCategory(WeaponController.WeaponCategory category)
     {
         int slot = GetSlotIndex(category);
         
