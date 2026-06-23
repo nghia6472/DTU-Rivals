@@ -32,7 +32,16 @@ public class SpectatorManager : MonoBehaviour
     public void StopSpectating()
     {
         isSpectating = false;
-        currentSpectatedPlayer = null;
+        
+        if (currentSpectatedPlayer != null)
+        {
+            if (PlayerHealth.LocalPlayerInstance != null)
+            {
+                var myScope = PlayerHealth.LocalPlayerInstance.GetComponent<ScopeController>();
+                if (myScope != null) myScope.SetSpectateTarget(null);
+            }
+            currentSpectatedPlayer = null;
+        }
     }
 
     public ThirdPersonShooterController GetCurrentSpectatedPlayer()
@@ -106,7 +115,6 @@ public class SpectatorManager : MonoBehaviour
         if (currentSpectatedPlayer != target)
         {
             currentSpectatedPlayer = target;
-
             if (PlayerHealth.LocalPlayerInstance != null)
             {
                 var myScope = PlayerHealth.LocalPlayerInstance.GetComponent<ScopeController>();

@@ -22,6 +22,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
     [Header("True ADS Rotation")]
     [SerializeField] private Transform spineBone;
+    public Transform SpineBone => spineBone;
 
     [Header("ADS Style")]
     [SerializeField] private Transform rightHandAimTarget;
@@ -116,19 +117,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         }
         else
         {
-            if (_scopeController != null) _scopeController.SetSpectateTarget(null);
+            if (_scopeController != null) _scopeController.enabled = false;
             
             Camera[] cloneCams = GetComponentsInChildren<Camera>();
-            foreach (Camera cam in cloneCams)
-            {
-                cam.gameObject.SetActive(false);
-            }
+            foreach (Camera cam in cloneCams) cam.gameObject.SetActive(false);
 
             var vcams = GetComponentsInChildren<CinemachineCamera>(true);
-            foreach (var vcam in vcams)
-            {
-                vcam.Priority = 0;
-            }
+            foreach (var vcam in vcams) vcam.gameObject.SetActive(false);
 
             return; 
         }
@@ -201,15 +196,10 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
         UpdateScopePosition();
 
-        if (_scopeController != null)
+        if (_scopeController != null && photonView.IsMine)
         {
-            bool iAmBeingSpectated = (SpectatorManager.Instance != null && SpectatorManager.Instance.GetCurrentSpectatedPlayer() == this);
-
-            if (photonView.IsMine || iAmBeingSpectated)
-            {
-                _scopeController.ToggleScope(isAiming_Synced);
-                _scopeController.UpdateCameraPosition();
-            }
+            _scopeController.ToggleScope(isAiming_Synced);
+            _scopeController.UpdateCameraPosition();
         }
     }
 
