@@ -457,6 +457,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         isBombPlanted = false;
         isBombDefused = false;
 
+        if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
+
         if (shopManager != null) shopManager.CloseShop();
 
         if (PhotonNetwork.IsMasterClient)
@@ -576,6 +578,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
 
+        if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
+
         if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
         {
             LeaveRoomAndQuit();
@@ -603,6 +607,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     public void LeaveRoomAndQuit()
     {
         if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
+
+        if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");

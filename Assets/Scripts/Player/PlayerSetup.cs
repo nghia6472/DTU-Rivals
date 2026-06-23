@@ -23,10 +23,7 @@ public class PlayerSetup : MonoBehaviourPun
 
             foreach (Behaviour comp in componentsToDisable)
             {
-                if (comp != null)
-                {
-                    comp.enabled = false;
-                }
+                if (comp != null) comp.enabled = false;
             }
         }
         else

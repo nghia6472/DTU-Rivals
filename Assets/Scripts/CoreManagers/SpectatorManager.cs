@@ -2,7 +2,6 @@ using UnityEngine;
 using Photon.Pun;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
-using Unity.Cinemachine;
 
 public class SpectatorManager : MonoBehaviour
 {
@@ -12,28 +11,20 @@ public class SpectatorManager : MonoBehaviour
     private int currentIndex = 0;
     private bool isSpectating = false;
 
-    private CinemachineCamera spectatorCam;
-    private Transform spectatorTarget;
+    private ThirdPersonShooterController currentSpectatedPlayer;
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
-
-        spectatorTarget = new GameObject("SpectatorTarget").transform;
-        spectatorTarget.SetParent(transform);
     }
 
-    public void StartSpectating(CinemachineCamera cam)
+    public void StartSpectating()
     {
-        spectatorCam = cam;
         isSpectating = true;
+        RefreshAlivePlayers();
 
-        if (spectatorCam != null)
-        {
-            spectatorCam.Follow = spectatorTarget;
-            spectatorCam.LookAt = spectatorTarget;
-        }
+        if (alivePlayers.Count == 0) return; 
 
         SwitchTarget(0);
     }
@@ -41,35 +32,56 @@ public class SpectatorManager : MonoBehaviour
     public void StopSpectating()
     {
         isSpectating = false;
+        currentSpectatedPlayer = null;
+    }
+
+    public ThirdPersonShooterController GetCurrentSpectatedPlayer()
+    {
+        return currentSpectatedPlayer;
     }
 
     private void Update()
     {
-        if (!isSpectating) return;
+        if (!isSpectating || alivePlayers.Count == 0) return;
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current.leftButton.wasPressedThisFrame) SwitchTarget(1);
+        else if (Mouse.current.rightButton.wasPressedThisFrame) SwitchTarget(-1);
+    }
+
+    private void RefreshAlivePlayers()
+    {
+        alivePlayers.Clear();
+        ThirdPersonShooterController[] players = FindObjectsByType<ThirdPersonShooterController>(FindObjectsSortMode.None);
+
+        string myTeam = "";
+        if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
         {
-            SwitchTarget(1);
+            myTeam = (string)PhotonNetwork.LocalPlayer.CustomProperties["Team"];
         }
-        else if (Mouse.current.rightButton.wasPressedThisFrame)
+
+        foreach (var p in players)
         {
-            SwitchTarget(-1);
+            var health = p.GetComponent<PlayerHealth>();
+            
+            if (health != null && health.currentHealth > 0 && !p.photonView.IsMine)
+            {
+                string theirTeam = "";
+                if (p.photonView.Owner != null && p.photonView.Owner.CustomProperties.ContainsKey("Team"))
+                {
+                    theirTeam = (string)p.photonView.Owner.CustomProperties["Team"];
+                }
+
+                if (string.IsNullOrEmpty(myTeam) || theirTeam == myTeam)
+                {
+                    alivePlayers.Add(p);
+                }
+            }
         }
     }
 
     private void SwitchTarget(int direction)
     {
-        alivePlayers.Clear();
-        ThirdPersonShooterController[] players = FindObjectsByType<ThirdPersonShooterController>(FindObjectsSortMode.None);
-
-        foreach (var p in players)
-        {
-            var health = p.GetComponent<PlayerHealth>();
-            if (health != null && health.currentHealth > 0 && !p.photonView.IsMine)
-            {
-                alivePlayers.Add(p);
-            }
-        }
+        RefreshAlivePlayers();
 
         if (alivePlayers.Count == 0) return;
 
@@ -80,7 +92,7 @@ public class SpectatorManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!isSpectating || alivePlayers.Count == 0 || spectatorCam == null) return;
+        if (!isSpectating || alivePlayers.Count == 0) return;
 
         ThirdPersonShooterController target = alivePlayers[currentIndex];
         var health = target.GetComponent<PlayerHealth>();
@@ -91,22 +103,18 @@ public class SpectatorManager : MonoBehaviour
             return;
         }
 
-        Vector3 headPos = target.transform.position + Vector3.up * 1.5f;
-        
-        float pitch = target.GetSpineRotation();
-        Quaternion targetRotation = target.transform.rotation * Quaternion.Euler(pitch, 0, 0);
-
-        if (target.isAiming_Synced)
+        if (currentSpectatedPlayer != target)
         {
-            spectatorTarget.position = headPos + targetRotation * new Vector3(0, 0, 0.3f);
-            spectatorCam.Lens.FieldOfView = 30f;
-        }
-        else
-        {
-            spectatorTarget.position = headPos - targetRotation * Vector3.forward * 2.5f + targetRotation * Vector3.right * 0.7f;
-            spectatorCam.Lens.FieldOfView = 60f;
-        }
+            currentSpectatedPlayer = target;
 
-        spectatorTarget.rotation = targetRotation;
+            if (PlayerHealth.LocalPlayerInstance != null)
+            {
+                var myScope = PlayerHealth.LocalPlayerInstance.GetComponent<ScopeController>();
+                if (myScope != null)
+                {
+                    myScope.SetSpectateTarget(target);
+                }
+            }
+        }
     }
 }

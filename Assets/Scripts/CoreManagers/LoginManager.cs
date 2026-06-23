@@ -2,6 +2,7 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using System.Collections;
+using System.Collections.Generic; 
 using System.Text.RegularExpressions;
 using PlayFab;
 using PlayFab.ClientModels;
@@ -14,6 +15,7 @@ public class LoginManager : MonoBehaviour
     [Header("Panels")]
     public GameObject loginPanel;
     public GameObject registerPanel;
+    public GameObject loadingCanvas;
     
     [Header("Bug/Error Panel")]
     public GameObject bugPanel;
@@ -36,6 +38,8 @@ public class LoginManager : MonoBehaviour
     {
         HideError();
         ShowLoginPanel(false); 
+
+        if (loadingCanvas != null) loadingCanvas.SetActive(false);
         
         string disconnectReason = PlayerPrefs.GetString("DisconnectReason", "");
         if (!string.IsNullOrEmpty(disconnectReason))
@@ -123,10 +127,7 @@ public class LoginManager : MonoBehaviour
             {
                 Email = input,
                 Password = password,
-                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
-                {
-                    GetPlayerProfile = true
-                }
+                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams { GetPlayerProfile = true }
             };
             PlayFabClientAPI.LoginWithEmailAddress(emailRequest, OnLoginSuccess, OnLoginError);
         }
@@ -136,10 +137,7 @@ public class LoginManager : MonoBehaviour
             {
                 Username = input,
                 Password = password,
-                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
-                {
-                    GetPlayerProfile = true
-                }
+                InfoRequestParameters = new GetPlayerCombinedInfoRequestParams { GetPlayerProfile = true }
             };
             PlayFabClientAPI.LoginWithPlayFab(usernameRequest, OnLoginSuccess, OnLoginError);
         }
@@ -169,9 +167,38 @@ public class LoginManager : MonoBehaviour
         }
         
         PlayerPrefs.SetString("LastLoginID", usernameInput.text); 
+
+        string newSessionId = System.Guid.NewGuid().ToString(); 
+        PlayerPrefs.SetString("SessionID", newSessionId);
         PlayerPrefs.Save();
 
-        SceneManager.LoadScene("MainMenu"); 
+        var request = new UpdateUserDataRequest
+        {
+            Data = new Dictionary<string, string> { { "SessionID", newSessionId } }
+        };
+
+        PlayFabClientAPI.UpdateUserData(request, 
+            res => { StartCoroutine(LoadMainMenuAsync()); }, 
+            err => { ShowError("Lỗi hệ thống PlayFab!"); }
+        );
+    }
+
+    private IEnumerator LoadMainMenuAsync()
+    {
+        if (loadingCanvas != null)
+        {
+            loadingCanvas.SetActive(true);
+            loadingCanvas.transform.SetAsLastSibling();
+        }
+
+        yield return new WaitForSecondsRealtime(0.5f);
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync("MainMenu");
+        
+        while (!operation.isDone)
+        {
+            yield return null;
+        }
     }
 
     private void OnLoginError(PlayFabError error)

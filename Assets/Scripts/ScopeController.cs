@@ -13,6 +13,11 @@ public class ScopeController : MonoBehaviour
     private Transform currentScopeTarget; 
     public bool IsAiming { get; private set; }
 
+    private bool isSpectatingMode = false;
+    private ThirdPersonShooterController targetToSpectate;
+
+    public CinemachineCamera ThirdPersonCamera => thirdPersonCamera;
+
     private void Start()
     {
         if (scopeCamera != null) scopeCamera.gameObject.SetActive(false);
@@ -23,7 +28,7 @@ public class ScopeController : MonoBehaviour
 
     public void UpdateCameraPosition()
     {
-        if (IsAiming && scopeCamera != null && currentScopeTarget != null)
+        if (!isSpectatingMode && IsAiming && scopeCamera != null && currentScopeTarget != null)
         {
             scopeCamera.transform.position = currentScopeTarget.position;
             scopeCamera.transform.rotation = currentScopeTarget.rotation;
@@ -50,7 +55,7 @@ public class ScopeController : MonoBehaviour
             scopeCamera.gameObject.SetActive(IsAiming);
             thirdPersonCamera.gameObject.SetActive(!IsAiming);
 
-            if (IsAiming && currentScopeTarget != null)
+            if (!isSpectatingMode && IsAiming && currentScopeTarget != null)
             {
                 scopeCamera.transform.position = currentScopeTarget.position;
                 scopeCamera.transform.rotation = currentScopeTarget.rotation;
@@ -59,6 +64,62 @@ public class ScopeController : MonoBehaviour
             if (playerMesh != null)
             {
                 playerMesh.SetActive(!IsAiming);
+            }
+        }
+    }
+    
+    public Transform GetScopeTarget()
+    {
+        return currentScopeTarget;
+    }
+
+    public void SetSpectateTarget(ThirdPersonShooterController target)
+    {
+        targetToSpectate = target;
+        isSpectatingMode = (target != null);
+
+        if (isSpectatingMode)
+        {
+            var targetScope = target.GetComponent<ScopeController>();
+            if (targetScope != null && targetScope.ThirdPersonCamera != null)
+            {
+                if (thirdPersonCamera != null)
+                {
+                    thirdPersonCamera.Follow = targetScope.ThirdPersonCamera.Follow;
+                    thirdPersonCamera.LookAt = targetScope.ThirdPersonCamera.LookAt;
+                }
+            }
+            else
+            {
+                if (thirdPersonCamera != null)
+                {
+                    thirdPersonCamera.Follow = target.transform;
+                    thirdPersonCamera.LookAt = target.transform;
+                }
+            }
+            if (playerMesh != null) playerMesh.SetActive(true);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (isSpectatingMode && targetToSpectate != null)
+        {
+            bool isTargetAiming = targetToSpectate.isAiming_Synced;
+            ToggleScope(isTargetAiming);
+
+            if (isTargetAiming)
+            {
+                var targetScope = targetToSpectate.GetComponent<ScopeController>();
+                if (targetScope != null)
+                {
+                    Transform remoteScopeTarget = targetScope.GetScopeTarget();
+                    if (remoteScopeTarget != null && scopeCamera != null)
+                    {
+                        scopeCamera.transform.position = remoteScopeTarget.position;
+                        scopeCamera.transform.rotation = remoteScopeTarget.rotation;
+                    }
+                }
             }
         }
     }

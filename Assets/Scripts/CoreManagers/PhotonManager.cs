@@ -7,6 +7,8 @@ using TMPro;
 using Photon.Realtime;
 using System.Text.RegularExpressions;
 using UnityEngine.SceneManagement;
+using PlayFab;
+using PlayFab.ClientModels;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
@@ -79,6 +81,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private bool wasKicked = false;
     private bool justLeftRoom = false;
     private float roomListOpenTime = 0f;
+    private string mySessionId;
 
     #region UnityMethods
 
@@ -90,6 +93,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     void Start()
     {
+        mySessionId = PlayerPrefs.GetString("SessionID", "");
+        
+        StartCoroutine(CheckSessionRoutine());
+
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
         PhotonNetwork.AutomaticallySyncScene = true;
@@ -137,13 +144,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             hash.Add("AvatarID", savedAvatarID);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-            // --- BẮT BUỘC RÀNG BUỘC ID VỚI MÁY CHỦ PHOTON ĐỂ CHỐNG LOG NHIỀU MÁY ---
             string lastLoginID = PlayerPrefs.GetString("LastLoginID", "");
             if (!string.IsNullOrEmpty(lastLoginID))
             {
                 PhotonNetwork.AuthValues = new AuthenticationValues(lastLoginID);
             }
-            // -------------------------------------------------------------------------
 
             PhotonNetwork.ConnectUsingSettings();
             ActivateMyPanel(LoadingPanel.name);
@@ -153,6 +158,37 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             SceneManager.LoadScene("Login Scene"); 
         }
     }
+
+    private IEnumerator CheckSessionRoutine()
+    {
+        WaitForSeconds waitTime = new WaitForSeconds(5f);
+        while (true)
+        {
+            if (PlayFabClientAPI.IsClientLoggedIn())
+            {
+                PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
+                {
+                    if (result.Data != null && result.Data.ContainsKey("SessionID"))
+                    {
+                        string cloudSession = result.Data["SessionID"].Value;
+
+                        if (!string.IsNullOrEmpty(mySessionId) && cloudSession != mySessionId)
+                        {
+                            PlayerPrefs.SetString("DisconnectReason", "Tài khoản của bạn đã được đăng nhập ở nơi khác!");
+                            PlayerPrefs.Save();
+                            
+                            if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
+                            if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
+                            
+                            SceneManager.LoadScene("Login Scene");
+                        }
+                    }
+                }, error => { });
+            }
+            yield return waitTime;
+        }
+    }
+
     #endregion
 
     private void UpdateLobbyUI(string playerName, int avatarID)
@@ -177,7 +213,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PlayerPrefs.DeleteKey("PlayerName");
         PlayerPrefs.Save();
 
-        // Chuyển lại hàm thành Login Scene để thoát thì văng về đăng nhập
         StartCoroutine(LoadLoginSceneSequence("Login Scene")); 
     }
 
@@ -782,16 +817,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
 
-        if (cause == DisconnectCause.DisconnectByClientLogic) 
-        {
-            return; 
-        }
-
-        if (cause == DisconnectCause.DisconnectByServerLogic || cause == DisconnectCause.CustomAuthenticationFailed)
-        {
-            PlayerPrefs.SetString("DisconnectReason", "Tài khoản của bạn đã được đăng nhập trên một thiết bị khác!");
-        }
-        else
+        if (cause != DisconnectCause.DisconnectByClientLogic) 
         {
             PlayerPrefs.SetString("DisconnectReason", "Mất kết nối với máy chủ: " + cause.ToString());
         }

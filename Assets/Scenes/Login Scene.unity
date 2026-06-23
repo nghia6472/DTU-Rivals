@@ -14208,6 +14208,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   loginPanel: {fileID: 1798250789}
   registerPanel: {fileID: 208450359}
+  loadingCanvas: {fileID: 1914641928}
   bugPanel: {fileID: 2129887523}
   debugText: {fileID: 1854164954}
   usernameInput: {fileID: 1477507217}

@@ -241,7 +241,10 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
         MonoBehaviour[] scripts = GetComponents<MonoBehaviour>();
         foreach (MonoBehaviour script in scripts)
         {
-            if (script != this && script is not PhotonView && script is not PhotonTransformView)
+            if (script != this && 
+                script is not PhotonView && 
+                script is not PhotonTransformView && 
+                script.GetType().Name != "ScopeController")
             {
                 script.enabled = false;
             }
@@ -258,8 +261,6 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             hash.Add("IsDead", true);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-            CinemachineCamera myCam = GetComponentInChildren<CinemachineCamera>(true);
-
             foreach (Transform child in transform)
             {
                 if (child.GetComponentInChildren<CinemachineCamera>(true) == null && child.GetComponentInChildren<Camera>(true) == null)
@@ -268,9 +269,9 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
                 }
             }
 
-            if (SpectatorManager.Instance != null && myCam != null)
+            if (SpectatorManager.Instance != null)
             {
-                SpectatorManager.Instance.StartSpectating(myCam);
+                SpectatorManager.Instance.StartSpectating();
             }
         }
     }

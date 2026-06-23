@@ -2419,6 +2419,7 @@ MonoBehaviour:
   totalAmmoText: {fileID: 0}
   weaponIconDisplay: {fileID: 0}
   lookLimitV: 60
+  isAiming_Synced: 0
 --- !u!114 &3802486284597131407
 MonoBehaviour:
   m_ObjectHideFlags: 0
