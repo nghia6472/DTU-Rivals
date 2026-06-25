@@ -2730,8 +2730,6 @@ MonoBehaviour:
   playerCamera: {fileID: 7496340848080658064}
   audioListener: {fileID: 4123001976820129560}
   componentsToDisable:
-  - {fileID: 9158972216354046857}
-  - {fileID: 4896639817244304998}
   - {fileID: 9089317623301275272}
   - {fileID: 2578234712799777374}
 --- !u!114 &-2329485299710132703

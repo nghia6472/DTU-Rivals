@@ -14,7 +14,8 @@ public class ScopeController : MonoBehaviour
     public bool IsAiming { get; private set; }
 
     private bool isSpectatingMode = false;
-    private ThirdPersonShooterController targetToSpectate;
+
+    public CinemachineCamera ThirdPersonCamera => thirdPersonCamera;
 
     private void Start()
     {
@@ -50,8 +51,10 @@ public class ScopeController : MonoBehaviour
 
         if (scopeCamera != null && thirdPersonCamera != null)
         {
-            if (scopeCamera.gameObject.activeSelf != IsAiming) scopeCamera.gameObject.SetActive(IsAiming);
-            if (thirdPersonCamera.gameObject.activeSelf == IsAiming) thirdPersonCamera.gameObject.SetActive(!IsAiming);
+            bool shouldEnableScope = IsAiming && !isSpectatingMode;
+
+            if (scopeCamera.gameObject.activeSelf != shouldEnableScope) scopeCamera.gameObject.SetActive(shouldEnableScope);
+            if (thirdPersonCamera.gameObject.activeSelf == shouldEnableScope) thirdPersonCamera.gameObject.SetActive(!shouldEnableScope);
 
             if (!isSpectatingMode && IsAiming && currentScopeTarget != null)
             {
@@ -73,7 +76,6 @@ public class ScopeController : MonoBehaviour
 
     public void SetSpectateTarget(ThirdPersonShooterController target)
     {
-        targetToSpectate = target;
         isSpectatingMode = (target != null);
 
         if (isSpectatingMode)
@@ -88,7 +90,10 @@ public class ScopeController : MonoBehaviour
                 thirdPersonCamera.LookAt = root;
             }
             
-            if (playerMesh != null) playerMesh.SetActive(false);
+            if (scopeCamera != null) scopeCamera.gameObject.SetActive(false);
+            if (thirdPersonCamera != null) thirdPersonCamera.gameObject.SetActive(true);
+
+            if (playerMesh != null) playerMesh.SetActive(false); 
         }
         else 
         {
@@ -96,31 +101,6 @@ public class ScopeController : MonoBehaviour
             {
                 thirdPersonCamera.Follow = null;
                 thirdPersonCamera.LookAt = null;
-            }
-        }
-    }
-
-    private void LateUpdate()
-    {
-        if (isSpectatingMode && targetToSpectate != null)
-        {
-            bool isTargetAiming = targetToSpectate.isAiming_Synced;
-            ToggleScope(isTargetAiming);
-
-            if (isTargetAiming && scopeCamera != null)
-            {
-                WeaponController targetWeapon = targetToSpectate.GetActiveWeapon();
-                if (targetWeapon != null && targetWeapon.sightPosition != null)
-                {
-                    scopeCamera.transform.position = targetWeapon.sightPosition.position;
-                    scopeCamera.transform.rotation = targetWeapon.sightPosition.rotation;
-                }
-                else
-                {
-                    Transform fallbackRoot = targetToSpectate.SpineBone != null ? targetToSpectate.SpineBone : targetToSpectate.transform;
-                    scopeCamera.transform.position = fallbackRoot.position + Vector3.up * 0.2f;
-                    scopeCamera.transform.rotation = fallbackRoot.rotation;
-                }
             }
         }
     }

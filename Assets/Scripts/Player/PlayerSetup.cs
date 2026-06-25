@@ -23,7 +23,16 @@ public class PlayerSetup : MonoBehaviourPun
 
             foreach (Behaviour comp in componentsToDisable)
             {
-                if (comp != null) comp.enabled = false;
+                if (comp != null)
+                {
+                    if (comp.GetType() == typeof(ThirdPersonShooterController) || 
+                        comp.GetType() == typeof(ScopeController))
+                    {
+                        continue;
+                    }
+
+                    comp.enabled = false;
+                }
             }
         }
         else

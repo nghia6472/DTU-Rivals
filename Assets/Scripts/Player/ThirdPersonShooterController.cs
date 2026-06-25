@@ -22,7 +22,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
     [Header("True ADS Rotation")]
     [SerializeField] private Transform spineBone;
-    public Transform SpineBone => spineBone;
+    public Transform SpineBone => spineBone; 
 
     [Header("ADS Style")]
     [SerializeField] private Transform rightHandAimTarget;
@@ -37,6 +37,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     [SerializeField] private float lookLimitV = 60f;
     
     private float _spineRotationX = 0f;
+    private float _targetSpineRotationX = 0f; 
     private bool _wasAiming = false; 
 
     private PlayerInput _playerInput;
@@ -117,14 +118,18 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         }
         else
         {
-            if (_scopeController != null) _scopeController.enabled = false;
+            if (_scopeController != null) _scopeController.SetSpectateTarget(null);
             
             Camera[] cloneCams = GetComponentsInChildren<Camera>();
             foreach (Camera cam in cloneCams) cam.gameObject.SetActive(false);
 
             var vcams = GetComponentsInChildren<CinemachineCamera>(true);
-            foreach (var vcam in vcams) vcam.gameObject.SetActive(false);
-
+            foreach (var vcam in vcams)
+            {
+                vcam.Priority = 0;
+                var inputProvider = vcam.GetComponent<CinemachineInputAxisController>();
+                if (inputProvider != null) Destroy(inputProvider);
+            }
             return; 
         }
 
@@ -150,19 +155,20 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         {
             return GetComponentInChildren<WeaponController>(false);
         }
-        
         return null;
     }
 
     private void Update()
     {
-        if (!photonView.IsMine) return;
+        if (photonView.IsMine)
+        {
+            HandleWeaponSwitching();
+            HandleAimingLogic();
+            HandleRotation(); 
+            HandleShooting();
+        }
 
-        HandleWeaponSwitching();
-        HandleAimingLogic();
-        HandleRotation(); 
-        HandleShooting();
-        HandleAnimation();
+        HandleAnimation(); 
     }
 
     private void LateUpdate()
@@ -185,6 +191,8 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             {
                 isAiming_Synced = (bool)photonView.Owner.CustomProperties["IsAiming"];
             }
+
+            _spineRotationX = Mathf.Lerp(_spineRotationX, _targetSpineRotationX, Time.deltaTime * 15f);
         }
 
         if (_animator != null) _animator.speed = isAiming_Synced ? 0f : 1f; 
@@ -212,7 +220,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         }
         else
         {
-            _spineRotationX = (float)stream.ReceiveNext();
+            _targetSpineRotationX = (float)stream.ReceiveNext();
             isAiming_Synced = (bool)stream.ReceiveNext();
         }
     }
@@ -268,8 +276,14 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     {
         if (_animator == null) return;  
 
-        bool isAimingInput = _aimAction != null && _aimAction.IsPressed();
-        bool isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
+        bool isAimingInput = false;
+        bool isShootingInput = false;
+
+        if (photonView.IsMine)
+        {
+            isAimingInput = _aimAction != null && _aimAction.IsPressed();
+            isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
+        }
 
         WeaponController currentWeapon = GetActiveWeapon();
         bool isArmed = currentWeapon != null && currentWeapon.weaponName != "Hands";
@@ -300,10 +314,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
         _animator.SetBool(_animIDIsRifleShooting, isRifleShooting);
         _animator.SetBool(_animIDIsPistolShooting, isPistolShooting);
-
-        float moveInput = _animator.GetFloat("inputMagnitude");
-        bool isMoving = moveInput > 0.1f;
-        _animator.SetBool("IsRifleRunning", isMoving);
     }
 
     private void HandleAimingLogic()
@@ -491,6 +501,11 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         {
             _audioSource.PlayOneShot(reloadWeapon.reloadSound);
         }
+
+        if (!photonView.IsMine && _animator != null)
+        {
+            _animator.SetTrigger("Reload");
+        }
     }
 
     private void OnAnimatorIK(int layerIndex)
@@ -519,6 +534,12 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
         if (rightHandAimTarget != null)
         {
+            if (!photonView.IsMine && spineBone != null)
+            {
+                Quaternion aimRot = Quaternion.Euler(_spineRotationX, transform.eulerAngles.y, 0f);
+                rightHandAimTarget.position = spineBone.position + (Vector3.up * 0.2f) + (aimRot * Vector3.forward * 3f);
+            }
+
             _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
             _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, _ikWeightSmooth);
             _animator.SetIKPosition(AvatarIKGoal.RightHand, rightHandAimTarget.position);

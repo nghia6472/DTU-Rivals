@@ -493,6 +493,11 @@ MonoBehaviour:
   teamSelectionPanel: {fileID: 1041363926}
   loadingPanel: {fileID: 1800027682}
   loadingDuration: 2
+  hudElementsToHide:
+  - {fileID: 3196391955362272268}
+  - {fileID: 1158678633}
+  - {fileID: 1472107}
+  - {fileID: 339302486}
   timerText: {fileID: 1187888834}
   teamAScoreText: {fileID: 884053705}
   teamBScoreText: {fileID: 1718082270}
@@ -16726,7 +16731,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 20
   m_TargetDisplay: 0
 --- !u!224 &1800027686
 RectTransform:

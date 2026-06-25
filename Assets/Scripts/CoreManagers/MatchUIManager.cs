@@ -13,6 +13,10 @@ public class MatchUIManager : MonoBehaviour
     [SerializeField] private GameObject loadingPanel;
     public float loadingDuration = 2f;
 
+    [Header("HUD Elements (Ẩn lúc chờ)")]
+    [Tooltip("Kéo Crosshair, Hp & Armor Panel, Weapon Info Panel... vào đây để ẩn lúc chọn Team")]
+    public GameObject[] hudElementsToHide;
+
     [Header("Match UI")]
     public TMP_Text timerText;
     public TMP_Text teamAScoreText;
@@ -94,6 +98,14 @@ public class MatchUIManager : MonoBehaviour
         }
     }
 
+    private void ToggleHUDElements(bool state)
+    {
+        foreach (GameObject element in hudElementsToHide)
+        {
+            if (element != null) element.SetActive(state);
+        }
+    }
+
     #region Bomb Progress
     public void ShowBombProgress()
     {
@@ -133,6 +145,9 @@ public class MatchUIManager : MonoBehaviour
     {
         if (loadingPanel != null) loadingPanel.SetActive(true);
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
+        
+        ToggleHUDElements(false); 
+        
         StartCoroutine(TransitionToTeamSelection());
     }
 
@@ -148,6 +163,7 @@ public class MatchUIManager : MonoBehaviour
     {
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
         if (loadingPanel != null) loadingPanel.SetActive(true);
+        ToggleHUDElements(false);
     }
 
     public void HideLoadingScreen()
@@ -158,6 +174,8 @@ public class MatchUIManager : MonoBehaviour
     public void HideTeamSelection()
     {
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
+        
+        ToggleHUDElements(true); 
     }
     #endregion
 
@@ -237,6 +255,8 @@ public class MatchUIManager : MonoBehaviour
     public void ShowGameOver(string myTeam, string winningTeam, int scoreTeamA, int scoreTeamB, Player mvpPlayer)
     {
         HideRoundAnnouncement();
+        ToggleHUDElements(false);
+
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (victoryPanel != null) victoryPanel.SetActive(false);
         if (defeatPanel != null) defeatPanel.SetActive(false);
