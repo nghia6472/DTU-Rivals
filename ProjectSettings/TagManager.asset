@@ -4,10 +4,21 @@
 TagManager:
   serializedVersion: 3
   tags:
+  - DeadZone
+  - VehicleArea
   - Bullet
   - Dirt
   - Concrete
   - Metal
+  - Loop
+  - RagdollZone
+  - Grass
+  - Stone
+  - Tiles
+  - Skin
+  - Enemy
+  - Distractable
+  - CoverTrigger
   layers:
   - Default
   - TransparentFX
@@ -20,31 +31,22 @@ TagManager:
   - FirstPersonView
   - Hitbox
   - Bullet
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Vehicle
+  - Character
+  - Bullet
+  - Terrain
+  - VehicleMeshCollider
+  - VehicleWheel
+  - Item
+  - Bones
+  - Walls
+  - Trigger
+ 
   m_SortingLayers:
   - name: Default
     uniqueID: 0
     locked: 0
+
   m_RenderingLayers:
   - Default
   - IgnoreDecal

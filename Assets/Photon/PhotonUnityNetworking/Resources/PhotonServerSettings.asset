@@ -61,6 +61,9 @@ MonoBehaviour:
   - PlayReloadSoundRPC
   - RPC_SyncWeaponEquip
   - RPC_PlayMeleeAnimation
+  - RPC_PerformShot
+  - RPC_Reload
+  - RPC_DoDamage
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1
