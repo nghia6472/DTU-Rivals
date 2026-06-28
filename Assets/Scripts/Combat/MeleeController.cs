@@ -80,16 +80,21 @@ public class MeleeController : MonoBehaviourPun
         float currentDelay = isHeavy ? heavyDelay : lightDelay;
         float currentDamage = isHeavy ? heavyDamage : lightDamage;
         
-        string animTrigger = isHeavy ? "HeavyPunch" : "LightPunch";
-
         _nextAttackTime = Time.time + currentCooldown;
 
+        photonView.RPC("RPC_PlayMeleeAnimation", RpcTarget.All, isHeavy);
+
+        StartCoroutine(DealDamageRoutine(currentDelay, currentDamage));
+    }
+
+    [PunRPC]
+    private void RPC_PlayMeleeAnimation(bool isHeavy)
+    {
+        string animTrigger = isHeavy ? "HeavyPunch" : "LightPunch";
         if (_animator != null)
         {
             _animator.SetTrigger(animTrigger);
         }
-
-        StartCoroutine(DealDamageRoutine(currentDelay, currentDamage));
     }
 
     private IEnumerator DealDamageRoutine(float delay, float damageAmount)

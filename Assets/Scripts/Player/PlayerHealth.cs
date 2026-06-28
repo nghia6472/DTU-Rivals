@@ -3,6 +3,7 @@ using Photon.Pun;
 using Photon.Realtime;
 using Unity.Cinemachine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
+using System.Collections;
 
 public class PlayerHealth : MonoBehaviourPunCallbacks
 {
@@ -244,7 +245,9 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             if (script != this && 
                 script is not PhotonView && 
                 script is not PhotonTransformView && 
-                script.GetType().Name != "ScopeController")
+                script is not PhotonAnimatorView && 
+                script.GetType().Name != "ScopeController" &&
+                script.GetType().Name != "CameraSensitivityController")
             {
                 script.enabled = false;
             }
@@ -261,18 +264,17 @@ public class PlayerHealth : MonoBehaviourPunCallbacks
             hash.Add("IsDead", true);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-            foreach (Transform child in transform)
-            {
-                if (child.GetComponentInChildren<CinemachineCamera>(true) == null && child.GetComponentInChildren<Camera>(true) == null)
-                {
-                    child.gameObject.SetActive(false);
-                }
-            }
+            StartCoroutine(SpectateDelayRoutine());
+        }
+    }
 
-            if (SpectatorManager.Instance != null)
-            {
-                SpectatorManager.Instance.StartSpectating();
-            }
+    private IEnumerator SpectateDelayRoutine()
+    {
+        yield return new WaitForSeconds(2.5f);
+        
+        if (SpectatorManager.Instance != null)
+        {
+            SpectatorManager.Instance.StartSpectating();
         }
     }
 }

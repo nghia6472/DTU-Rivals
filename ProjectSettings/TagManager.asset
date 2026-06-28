@@ -16,7 +16,7 @@ TagManager:
   - Water
   - UI
   - Player
-  - PlayerKCC
+  - GhostPlayer
   - FirstPersonView
   - Hitbox
   - Bullet

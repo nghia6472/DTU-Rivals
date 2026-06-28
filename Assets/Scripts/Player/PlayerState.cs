@@ -21,7 +21,8 @@ public class PlayerState : MonoBehaviour
         return movementState == PlayerMovementState.Idling ||
                movementState == PlayerMovementState.Walking ||
                movementState == PlayerMovementState.Running ||
-               movementState == PlayerMovementState.Sprinting;
+               movementState == PlayerMovementState.Sprinting ||
+               movementState == PlayerMovementState.Strafing; 
     }
 }
 

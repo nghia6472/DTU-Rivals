@@ -175,7 +175,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2329404580781976231}
-  - component: {fileID: 8414842384186578784}
   m_Layer: 0
   m_Name: P_LPSP_WEP_ATT_Scope_02
   m_TagString: Untagged
@@ -200,21 +199,6 @@ Transform:
   - {fileID: 8018008778034064942}
   m_Father: {fileID: 669042897346271848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8414842384186578784
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2267165441145347357}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72725664355ab2b4da773dc9a79e9769, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  thirdPersonCamera: {fileID: 0}
-  scopeCamera: {fileID: 0}
-  playerMesh: {fileID: 0}
 --- !u!1 &2349375291409669053
 GameObject:
   m_ObjectHideFlags: 0
@@ -511,6 +495,8 @@ MonoBehaviour:
   fireRate: 0.11
   bulletSpeed: 150
   weaponDamage: 28
+  shootSound: {fileID: 0}
+  reloadSound: {fileID: 0}
   hipfireVerticalRecoil: {x: 1.2, y: 2}
   hipfireHorizontalRecoil: {x: -1.5, y: 1.5}
   adsVerticalRecoil: {x: 0.6, y: 1.2}

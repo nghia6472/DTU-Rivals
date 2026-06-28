@@ -48,4 +48,9 @@ public class CameraSensitivityController : MonoBehaviour
     {
         return aimSensitivity;
     }
+
+    public float GetNormalSensitivity()
+    {
+        return normalSensitivity;
+    }
 }

@@ -68,6 +68,13 @@ public class PlayerLocomotionInput : MonoBehaviourPun
     public void OnLook(InputValue value)
     {
         if (!photonView.IsMine) return;
+
+        if (Cursor.lockState != CursorLockMode.Locked)
+        {
+            LookInput = Vector2.zero;
+            return;
+        }
+
         LookInput = value.Get<Vector2>();
     }
 

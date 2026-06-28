@@ -15,22 +15,6 @@ public class RecoilSystem : MonoBehaviour
     private float _currentSnappiness = 20f;
     private float _currentCooldown = 0.3f;
 
-    private void Awake()
-    {
-        recoilCurve = new AnimationCurve(
-            new Keyframe(0f, 1f),
-            new Keyframe(3f, 2.0f),
-            new Keyframe(10f, 3.5f),
-            new Keyframe(20f, 3.2f),
-            new Keyframe(30f, 3.0f)
-        );
-
-        for (int i = 0; i < recoilCurve.keys.Length; i++)
-        {
-            recoilCurve.SmoothTangents(i, 0f);
-        }
-    }
-
     private void Update()
     {
         _timeSinceLastShot += Time.deltaTime;
@@ -57,7 +41,12 @@ public class RecoilSystem : MonoBehaviour
         float baseRecX = Random.Range(horzRecoil.x, horzRecoil.y);
 
         float currentShotMarker = Mathf.Min(_shotsFiredInBurst, 30f);
-        float curveMultiplier = recoilCurve.Evaluate(currentShotMarker);
+        
+        float curveMultiplier = 1f;
+        if (recoilCurve != null && recoilCurve.keys.Length > 0)
+        {
+            curveMultiplier = recoilCurve.Evaluate(currentShotMarker);
+        }
 
         float finalRecY = baseRecY * curveMultiplier;
         float finalRecX = baseRecX * curveMultiplier;

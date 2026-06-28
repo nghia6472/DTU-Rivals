@@ -7,12 +7,12 @@ using Photon.Pun;
 public class PlayerAnimation : MonoBehaviourPun 
 {
     [SerializeField] private Animator _animator;
-    [SerializeField] private float locomotionBlendSpeed = 4f;
-
+    [SerializeField] private float locomotionBlendSpeed = 8f;
     private PlayerLocomotionInput _playerLocomotionInput;
     private PlayerState _playerState;
     private PlayerController _playerController;
     private ThirdPersonShooterController _shooterController;
+    private CharacterController _characterController;
     
     private static int inputXHash = Animator.StringToHash("inputX");
     private static int inputYHash = Animator.StringToHash("inputY");
@@ -22,7 +22,7 @@ public class PlayerAnimation : MonoBehaviourPun
     private static int isFallingHash = Animator.StringToHash("isFalling");
     private static int isJumpingHash = Animator.StringToHash("isJumping");
 
-    private Vector3 _currentBlendInput = Vector3.zero;
+    private Vector2 _currentBlendInput = Vector2.zero;
 
     private void Awake()
     {
@@ -30,6 +30,7 @@ public class PlayerAnimation : MonoBehaviourPun
         _playerState = GetComponent<PlayerState>();
         _playerController = GetComponent<PlayerController>();
         _shooterController = GetComponent<ThirdPersonShooterController>();
+        _characterController = GetComponent<CharacterController>();
     }
 
     private void Update()
@@ -50,11 +51,19 @@ public class PlayerAnimation : MonoBehaviourPun
         bool isFalling = !isInteracting && _playerState.CurrentPlayerMovementState == PlayerMovementState.Falling;
         bool isGrounded = _playerState.InGroundedState();
 
-        Vector2 inputTarget = isInteracting ? Vector2.zero :
-                              isSprinting ? _playerLocomotionInput.MovementInput * 1.5f :
-                              isRunning ? _playerLocomotionInput.MovementInput * 1f : _playerLocomotionInput.MovementInput * 0.5f;
+        Vector3 currentVelocity = new Vector3(_characterController.velocity.x, 0f, _characterController.velocity.z);
+        Vector2 inputTarget = Vector2.zero;
 
-        _currentBlendInput = Vector3.Lerp(_currentBlendInput, inputTarget, locomotionBlendSpeed * Time.deltaTime);
+        if (currentVelocity.magnitude > 0.1f && !isIdling && !isInteracting)
+        {
+            Vector3 localVelocity = transform.InverseTransformDirection(currentVelocity).normalized;
+
+            float speedMultiplier = isSprinting ? 1.5f : (isRunning ? 1f : 0.5f);
+            
+            inputTarget = new Vector2(localVelocity.x, localVelocity.z) * speedMultiplier;
+        }
+
+        _currentBlendInput = Vector2.Lerp(_currentBlendInput, inputTarget, locomotionBlendSpeed * Time.deltaTime);
         
         _animator.SetBool(isGroundedHash, isGrounded);
         _animator.SetBool(isIdlingHash, isIdling);

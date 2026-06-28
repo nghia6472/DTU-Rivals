@@ -49,6 +49,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     private Animator _animator;
     private RecoilSystem _recoilSystem;
     private AudioSource _audioSource;
+    private CharacterController _cc; 
     
     private float _nextFireTime = 0f;
     private int _animIDIsRifleShooting;
@@ -57,6 +58,10 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
     private float _ikWeightSmooth = 0f;
 
     public bool isAiming_Synced = false;
+    public bool isShooting_Synced = false; 
+    
+    public float HorizontalRecoilDelta { get; private set; } 
+
     public float GetSpineRotation() { return _spineRotationX; }
 
     private void Awake()
@@ -67,6 +72,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         _scopeController = GetComponent<ScopeController>();
         _inventoryController = GetComponent<InventoryController>();
         _recoilSystem = GetComponent<RecoilSystem>();
+        _cc = GetComponent<CharacterController>(); 
 
         _audioSource = GetComponent<AudioSource>();
         if (_audioSource == null) _audioSource = gameObject.AddComponent<AudioSource>();
@@ -106,7 +112,7 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         if (photonView.IsMine)
         {
             GameObject currentAmmoObj = GameObject.Find("CurrentAmmoText");
-            if (currentAmmoObj != null) currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
+            if (currentAmmoObj != null) currentAmmoText = currentAmmoText = currentAmmoObj.GetComponent<TMP_Text>();
 
             GameObject totalAmmoObj = GameObject.Find("TotalAmmoText");
             if (totalAmmoObj != null) totalAmmoText = totalAmmoObj.GetComponent<TMP_Text>();
@@ -195,8 +201,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             _spineRotationX = Mathf.Lerp(_spineRotationX, _targetSpineRotationX, Time.deltaTime * 15f);
         }
 
-        if (_animator != null) _animator.speed = isAiming_Synced ? 0f : 1f; 
-
         if (isAiming_Synced && spineBone != null)
         {
             spineBone.Rotate(Vector3.right, _spineRotationX, Space.Self);
@@ -217,11 +221,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         {
             stream.SendNext(_spineRotationX);
             stream.SendNext(isAiming_Synced);
+            stream.SendNext(isShooting_Synced); 
         }
         else
         {
             _targetSpineRotationX = (float)stream.ReceiveNext();
             isAiming_Synced = (bool)stream.ReceiveNext();
+            isShooting_Synced = (bool)stream.ReceiveNext();
         }
     }
 
@@ -283,6 +289,21 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
         {
             isAimingInput = _aimAction != null && _aimAction.IsPressed();
             isShootingInput = _shootAction != null && _shootAction.IsPressed() && GameManager.isMatchStarted && !isInteractingWithBomb;
+            isShooting_Synced = isShootingInput;
+
+            bool isMoving = _cc != null && new Vector3(_cc.velocity.x, 0, _cc.velocity.z).magnitude > 0.1f;
+            if (isAimingInput && !isMoving && !_isReloading && !isInteractingWithBomb)
+            {
+                _animator.speed = 0f; 
+            }
+            else
+            {
+                _animator.speed = 1f; 
+            }
+        }
+        else
+        {
+            isShootingInput = isShooting_Synced;
         }
 
         WeaponController currentWeapon = GetActiveWeapon();
@@ -308,8 +329,13 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
 
         if (isShootingInput && currentWeapon != null)
         {
-            if (currentWeapon.category == WeaponController.WeaponCategory.Primary) isRifleShooting = true;
-            else if (currentWeapon.category == WeaponController.WeaponCategory.Pistol) isPistolShooting = true;
+            bool isLocalAiming = photonView.IsMine && isAimingInput;
+            
+            if (!isLocalAiming) 
+            {
+                if (currentWeapon.category == WeaponController.WeaponCategory.Primary) isRifleShooting = true;
+                else if (currentWeapon.category == WeaponController.WeaponCategory.Pistol) isPistolShooting = true;
+            }
         }
 
         _animator.SetBool(_animIDIsRifleShooting, isRifleShooting);
@@ -347,10 +373,6 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             {
                 if (Camera.main != null)
                 {
-                    Vector3 camForward = Camera.main.transform.forward;
-                    camForward.y = 0;
-                    if (camForward != Vector3.zero) transform.rotation = Quaternion.LookRotation(camForward);
-
                     float camPitch = Camera.main.transform.eulerAngles.x;
                     if (camPitch > 180f) camPitch -= 360f; 
                     _spineRotationX = camPitch; 
@@ -360,18 +382,18 @@ public class ThirdPersonShooterController : MonoBehaviourPunCallbacks, IPunObser
             float sensitivity = _sensitivityController != null ? _sensitivityController.GetAimSensitivity() : 0.5f;
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
-            float rotationY = (mouseDelta.x * sensitivity) + recoilDelta.x; 
-            transform.Rotate(Vector3.up, rotationY);
-
             _spineRotationX -= (mouseDelta.y * sensitivity);
             _spineRotationX += recoilDelta.y;
             _spineRotationX = Mathf.Clamp(_spineRotationX, -lookLimitV, lookLimitV);
+
+            HorizontalRecoilDelta = recoilDelta.x; 
 
             _wasAiming = true; 
         }
         else
         {
             _spineRotationX = Mathf.Lerp(_spineRotationX, 0f, Time.deltaTime * 10f);
+            HorizontalRecoilDelta = 0f; 
             _wasAiming = false;
         }
     }

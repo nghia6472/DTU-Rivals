@@ -4,14 +4,11 @@ using Photon.Pun;
 public class PlayerSetup : MonoBehaviourPun
 {
     [Header("Camera & Audio")]
-    [Tooltip("Kéo Camera nằm bên trong Prefab nhân vật vào đây")]
     public GameObject playerCamera; 
     
-    [Tooltip("Kéo AudioListener (thường nằm chung với Camera) vào đây")]
     public AudioListener audioListener;
 
     [Header("Scripts cần tắt của người khác")]
-    [Tooltip("Kéo các script như PlayerMovement, PlayerShooting... vào đây")]
     public Behaviour[] componentsToDisable;
 
     void Start()
@@ -39,6 +36,7 @@ public class PlayerSetup : MonoBehaviourPun
         {
             if (playerCamera != null) playerCamera.SetActive(true);
             if (audioListener != null) audioListener.enabled = true;
+            
         }
     }
 }

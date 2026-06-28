@@ -7,7 +7,6 @@ using Photon.Pun;
 [DefaultExecutionOrder(-1)]
 public class PlayerController : MonoBehaviourPun 
 {
-    #region Class Variables
     [Header("Components")]
     [SerializeField] private CharacterController _characterController;
     [SerializeField] private Camera _playerCamera;
@@ -16,11 +15,11 @@ public class PlayerController : MonoBehaviourPun
 
     [Header("Base Movement")]
     public float walkAcceleration = 25f;
-    public float walkSpeed = 0.75f;
+    public float walkSpeed = 1.5f;
     public float runAcceleration = 35f;
-    public float runSpeed = 3f;
+    public float runSpeed = 4f;
     public float sprintAcceleration = 50f;
-    public float sprintSpeed = 5f;
+    public float sprintSpeed = 6f;
     public float inAirAcceleration = 25f;
     public float drag = 20f;
     public float inAirDrag = 5f;
@@ -30,7 +29,8 @@ public class PlayerController : MonoBehaviourPun
     public float movingThreshold = 0.01f;
 
     [Header("Speed Modifiers")]
-    public float unarmedSpeedMultiplier = 1.35f; 
+    public float unarmedSpeedMultiplier = 1.2f; 
+    public float aimSpeedMultiplier = 0.5f;
 
     [Header("Animation")]
     public float playerModelRotationSpeed = 15f;
@@ -40,8 +40,6 @@ public class PlayerController : MonoBehaviourPun
     public float lookSenseH = 0.1f;
     public float lookSenseV = 0.1f;
     public float lookLimitV = 89f;
-
-    [Header("Camera Smoothing")]
     public float smoothInputSpeed = 0.05f; 
     
     private Vector2 _currentSmoothInputVector;
@@ -53,6 +51,7 @@ public class PlayerController : MonoBehaviourPun
     private PlayerState _playerState;
     private ThirdPersonShooterController _shooterController;
     private InventoryController _inventoryController; 
+    private Animator _animator;
 
     private Vector2 _cameraRotation = Vector2.zero;
     private Vector2 _playerTargetRotation = Vector2.zero;
@@ -63,15 +62,16 @@ public class PlayerController : MonoBehaviourPun
     private float _stepOffset;
 
     private PlayerMovementState _lastMovementState = PlayerMovementState.Falling;
-    #endregion
+    
+    private Vector3 _dummyCameraOffset;
 
-    #region Startup
     private void Awake()
     {
         _playerLocomotionInput = GetComponent<PlayerLocomotionInput>();
         _playerState = GetComponent<PlayerState>();
         _shooterController = GetComponent<ThirdPersonShooterController>();
         _inventoryController = GetComponent<InventoryController>();
+        _animator = GetComponent<Animator>();
 
         _antiBump = sprintSpeed;
         _stepOffset = _characterController.stepOffset;
@@ -96,12 +96,14 @@ public class PlayerController : MonoBehaviourPun
 
         if (_playerCamera != null)
         {
+            _dummyCameraOffset = _playerCamera.transform.localPosition;
+            
+            _playerCamera.transform.SetParent(null);
+            
             _playerCamera.transform.rotation = Quaternion.Euler(_cameraRotation.y, _cameraRotation.x, 0f);
         }
     }
-    #endregion
 
-    #region Update Logic
     private void Update()
     {
         if (!photonView.IsMine) return;
@@ -109,6 +111,19 @@ public class PlayerController : MonoBehaviourPun
         UpdateMovementState();
         HandleVerticalMovement();
         HandleLateralMovement();
+        UpdateCameraRotation(); 
+    }
+
+    private void LateUpdate()
+    {
+        if (!photonView.IsMine) return;
+
+        if (_playerCamera != null)
+        {
+            _playerCamera.transform.position = transform.position + Vector3.up * _dummyCameraOffset.y;
+            
+            _playerCamera.transform.rotation = Quaternion.Euler(_cameraRotation.y, _cameraRotation.x, 0f);
+        }
     }
 
     private void UpdateMovementState() 
@@ -116,13 +131,14 @@ public class PlayerController : MonoBehaviourPun
          _lastMovementState = _playerState.CurrentPlayerMovementState;
          bool canRun = CanRun();
          bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
+         bool isAiming = _playerLocomotionInput.AimPressed;
          
          Vector2 input = (GameManager.isMatchStarted && !isInteracting) ? _playerLocomotionInput.MovementInput : Vector2.zero;
          
          bool isMovementInput = input != Vector2.zero;            
          bool isMovingLaterally = IsMovingLaterally();                                                
-         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally && input.y > 0;          
-         bool isWalking = isMovingLaterally && (!canRun || _playerLocomotionInput.WalkToggledOn); 
+         bool isSprinting = _playerLocomotionInput.SprintToggledOn && isMovingLaterally && input.y > 0 && !isAiming;          
+         bool isWalking = isMovingLaterally && (_playerLocomotionInput.WalkToggledOn || isAiming); 
          bool isGrounded = IsGrounded();
 
          PlayerMovementState lateralState = isWalking ? PlayerMovementState.Walking :
@@ -177,6 +193,7 @@ public class PlayerController : MonoBehaviourPun
         bool isGrounded = _playerState.InGroundedState();
         bool isWalking = _playerState.CurrentPlayerMovementState == PlayerMovementState.Walking;
         bool isInteracting = _shooterController != null && _shooterController.isInteractingWithBomb;
+        bool isAiming = _playerLocomotionInput.AimPressed;
 
         float speedMultiplier = 1f;
         if (_inventoryController != null)
@@ -186,6 +203,11 @@ public class PlayerController : MonoBehaviourPun
             {
                 speedMultiplier = unarmedSpeedMultiplier;
             }
+        }
+
+        if (isAiming)
+        {
+            speedMultiplier *= aimSpeedMultiplier;
         }
 
         float lateralAcceleration = (!isGrounded ? inAirAcceleration : isWalking ? walkAcceleration : isSprinting ? sprintAcceleration : runAcceleration) * speedMultiplier;
@@ -231,15 +253,6 @@ public class PlayerController : MonoBehaviourPun
         if (!validAngle && _verticalVelocity < 0f) velocity = Vector3.ProjectOnPlane(velocity, normal);
         return velocity;
     }
-    #endregion
-
-    #region Late Update Logic
-    private void LateUpdate()
-    {
-        if (!photonView.IsMine) return;
-
-        UpdateCameraRotation();
-    }
 
     private void UpdateCameraRotation()
     {
@@ -253,38 +266,53 @@ public class PlayerController : MonoBehaviourPun
         );
 
         _cameraRotation.x += lookSenseH * _currentSmoothInputVector.x;
+        if (_shooterController != null) _cameraRotation.x += _shooterController.HorizontalRecoilDelta;
         _cameraRotation.y = Mathf.Clamp(_cameraRotation.y - lookSenseV * _currentSmoothInputVector.y, -lookLimitV, lookLimitV);
-
         _playerCamera.transform.rotation = Quaternion.Euler(_cameraRotation.y, _cameraRotation.x, 0f);
 
         Vector3 camForwardProjectedXZ = new Vector3(_playerCamera.transform.forward.x, 0f, _playerCamera.transform.forward.z).normalized;
-        Vector3 crossProduct = Vector3.Cross(transform.forward, camForwardProjectedXZ);
+        
+        Vector3 playerForwardStable = transform.forward; 
+        Vector3 crossProduct = Vector3.Cross(playerForwardStable, camForwardProjectedXZ);
         float sign = Mathf.Sign(Vector3.Dot(crossProduct, transform.up));
-        RotationMismatch = sign * Vector3.Angle(transform.forward, camForwardProjectedXZ);
+        RotationMismatch = sign * Vector3.Angle(playerForwardStable, camForwardProjectedXZ);
 
         bool isIdling = _playerState.CurrentPlayerMovementState == PlayerMovementState.Idling;
+        bool isAiming = _playerLocomotionInput.AimPressed;
+        bool isShooting = _shooterController != null && _shooterController.isShooting_Synced; 
 
-        if (_playerLocomotionInput.AimPressed) 
+        if (isAiming || isShooting) 
         {
             _playerTargetRotation.x = _cameraRotation.x;
             Quaternion targetRotation = Quaternion.Euler(0f, _playerTargetRotation.x, 0f);
-            
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, playerModelRotationSpeed * 3f * Time.deltaTime);
             IsRotatingToTarget = false;
         }
         else if (!isIdling)
         {
-            _playerTargetRotation.x = _cameraRotation.x;
-            RotatePlayerToTarget();
+            Vector2 moveInput = _playerLocomotionInput.MovementInput;
+            if (moveInput != Vector2.zero)
+            {
+                float targetAngle = Mathf.Atan2(moveInput.x, moveInput.y) * Mathf.Rad2Deg + _cameraRotation.x;
+                _playerTargetRotation.x = targetAngle;
+                RotatePlayerToTarget();
+            }
             IsRotatingToTarget = false;
         }
         else
         {
-            _playerTargetRotation.x = _cameraRotation.x;
-
             if (Mathf.Abs(RotationMismatch) > rotationTolerance)
             {
+                if (!IsRotatingToTarget && _animator != null)
+                {
+                    if (RotationMismatch > 0)
+                        _animator.SetTrigger("TurnRight");
+                    else
+                        _animator.SetTrigger("TurnLeft");
+                }
+
                 IsRotatingToTarget = true;
+                _playerTargetRotation.x = _cameraRotation.x;
             }
 
             if (IsRotatingToTarget)
@@ -335,5 +363,4 @@ public class PlayerController : MonoBehaviourPun
     {
         return true;
     }
-    #endregion
 }
