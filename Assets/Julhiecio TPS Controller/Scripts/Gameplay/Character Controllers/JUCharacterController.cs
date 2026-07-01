@@ -983,14 +983,6 @@ namespace JUTPS
             ApplyRootMotionOnLocomotion();
         }
 
-        [PunRPC]
-        public void RPC_EmitBulletShell_Global(int weaponID) 
-        {
-            var weapon = GetComponentInChildren<JUTPS.WeaponSystem.Weapon>();
-            if(weapon != null) {
-                weapon.EmitBulletShell();
-            }
-        }
     }
 
 }

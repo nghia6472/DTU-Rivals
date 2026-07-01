@@ -57,6 +57,8 @@ namespace JUTPS.CameraSystems
 
         void Update()
         {
+            if (targetCamera == null || targetCamera.mCamera == null) return; 
+
             ObjectInCameraCenter = targetCamera.GetObjectOnCameraCenter(DistanceToDetect, TargetLayer);
             if (ObjectInCameraCenter == null) return;
             if (JUTPS.AI.JUCharacterArtificialInteligenceBrain.TagMatches(ObjectInCameraCenter.tag, AllTags))

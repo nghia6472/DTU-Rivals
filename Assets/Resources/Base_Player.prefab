@@ -31,7 +31,6 @@ GameObject:
   - component: {fileID: 8994305530263797262}
   - component: {fileID: -4196852838566370120}
   - component: {fileID: -6460855963985147089}
-  - component: {fileID: 3157946095676652530}
   m_Layer: 6
   m_Name: Base_Player
   m_TagString: Player
@@ -1002,24 +1001,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   AudioSource: {fileID: -6517369110783815107}
---- !u!114 &3157946095676652530
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 167550997240938212}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 42601d2f99bb9944d9acfa61067b40e4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  localCamera: {fileID: 1422237671312893049}
-  juComponentsToDisable:
-  - {fileID: 7683929778831247404}
-  - {fileID: 3540765311835809803}
-  - {fileID: 5923027424227364744}
-  - {fileID: 8994305530263797262}
 --- !u!1 &605866067169492269
 GameObject:
   m_ObjectHideFlags: 0

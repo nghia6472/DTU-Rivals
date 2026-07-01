@@ -87,13 +87,14 @@ namespace JUTPS
         {
 #if UNITY_EDITOR
 
-            if (Resources.Load("Editor Resources/Models/" + ModelName) == null)
+            // Đã cập nhật đường dẫn mới
+            if (Resources.Load("Models/" + ModelName) == null)
             {
                 Debug.Log("Unable to load model, check model name and directory path.");
                 return null;
             }
 
-            var LoadedMesh = Resources.Load("Editor Resources/Models/" + ModelName) as GameObject;
+            var LoadedMesh = Resources.Load("Models/" + ModelName) as GameObject;
             return LoadedMesh.GetComponent<MeshFilter>().sharedMesh;
 #else
         Debug.Log("Unable to load editor models without being in editor");

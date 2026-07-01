@@ -340,7 +340,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1001 &1077313741
+--- !u!1001 &1424243760
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -352,17 +352,13 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: -7634312092640639047, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
-      propertyPath: ObservedComponents.Array.size
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 167550997240938212, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_Name
       value: Base_Player
       objectReference: {fileID: 0}
     - target: {fileID: 2788928997393540480, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 31.43
+      value: -60
       objectReference: {fileID: 0}
     - target: {fileID: 2788928997393540480, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -370,7 +366,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2788928997393540480, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30.66
+      value: -35
       objectReference: {fileID: 0}
     - target: {fileID: 2788928997393540480, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -399,18 +395,6 @@ PrefabInstance:
     - target: {fileID: 2788928997393540480, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7177431153528731085, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.000000099651515
-      objectReference: {fileID: 0}
-    - target: {fileID: 7177431153528731085, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.048132546
-      objectReference: {fileID: 0}
-    - target: {fileID: 7177431153528731085, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.0939118
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -684,4 +668,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 667436058}
   - {fileID: 1491309838}
-  - {fileID: 1077313741}
+  - {fileID: 1424243760}

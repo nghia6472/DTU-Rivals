@@ -616,7 +616,6 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (hitEffect != null) 
         {
             hitEffect.enabled = false;
-            Debug.Log("🔒 HitMarkerEffect đã tắt khi rời trận");
         }
 
         if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
@@ -656,7 +655,6 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (hitEffect != null) 
         {
             hitEffect.enabled = false;
-            Debug.Log("🔒 HitMarkerEffect đã tắt khi thoát phòng");
         }
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
@@ -696,23 +694,19 @@ public class GameManager : MonoBehaviourPunCallbacks
             if (!hitEffect.enabled)
             {
                 hitEffect.enabled = true;
-                Debug.Log("GameManager: HitMarkerEffect đã được kích hoạt!");
             }
         }
         else
         {
-            Debug.LogWarning("GameManager: Đang retry tìm HitMarkerEffect...");
             yield return new WaitForSeconds(0.5f);
             
             hitEffect = FindObjectOfType<HitMarkerEffect>();
             if (hitEffect != null && !hitEffect.enabled)
             {
                 hitEffect.enabled = true;
-                Debug.Log("GameManager: HitMarkerEffect đã được kích hoạt (retry)!");
             }
             else if (hitEffect == null)
             {
-                Debug.LogError("GameManager: KHÔNG tìm thấy HitMarkerEffect sau 2 lần thử!");
             }
         }
     }

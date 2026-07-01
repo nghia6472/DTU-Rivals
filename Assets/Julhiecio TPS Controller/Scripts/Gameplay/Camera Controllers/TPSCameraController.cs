@@ -47,36 +47,36 @@ namespace JUTPS.CameraSystems
 		}
 		//Rotate camera and update camera states
 		protected virtual void Update()
-		{
-			SetRotationInput();
+        {
+            if (TargetToFollow == null) return; 
 
-			if (FollowUpTarget)
-			{
-				RotateCamera(xmouse, ymouse, upward: characterTarget == null ? TargetToFollow.up : characterTarget.transform.up);
-			}
-			else
-			{
-				RotateCamera(xmouse, ymouse);
-			}
+            SetRotationInput();
 
-			if (EnableAutoRotator)
-			{
-				//Normal Auto Rotation
-				if (characterTarget != null)
-				{
-					NormalAutoRotation(characterTarget);
-				}
-				else
-				{
-					NormalAutoRotation(TargetToFollow);
-				}
-			}
+            if (FollowUpTarget)
+            {
+                RotateCamera(xmouse, ymouse, upward: characterTarget == null ? TargetToFollow.up : characterTarget.transform.up);
+            }
+            else
+            {
+                RotateCamera(xmouse, ymouse);
+            }
 
-			//Camera State Update
-			UpdateCharacterState(characterTarget);
-			ChangeCameraStateAccordingCharacterState(CharacterState);
-			SetCameraToScopePosition();
-		}
+            if (EnableAutoRotator)
+            {
+                if (characterTarget != null)
+                {
+                    NormalAutoRotation(characterTarget);
+                }
+                else
+                {
+                    NormalAutoRotation(TargetToFollow);
+                }
+            }
+
+            UpdateCharacterState(characterTarget);
+            ChangeCameraStateAccordingCharacterState(CharacterState);
+            SetCameraToScopePosition();
+        }
 
 		protected virtual void SetRotationInput()
 		{
@@ -93,29 +93,29 @@ namespace JUTPS.CameraSystems
 
 		//Move camera pivot
 		protected virtual void FixedUpdate()
-		{
-			//SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(TargetToFollow), true);
-			if (characterTarget != null)
-			{
-				DriveVehicles driveAbility = characterTarget.DriveVehicleAbility;
+        {
+            if (TargetToFollow == null) return;
 
-				if (characterTarget.IsAiming) return;
-				if (driveAbility && driveAbility.IsDriving && driveAbility.CurrentVehicle)
-				{
-					SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(driveAbility.CurrentVehicle.transform), true);
-					//Driving Auto Rotation
-					if (EnableVehicleAutoRotation) DrivingVehicleAutoRotation(driveAbility.CurrentVehicle);
-				}
-				else
-				{
-					SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(TargetToFollow), true);
-				}
-			}
-			else
-			{
-				SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(TargetToFollow), true);
-			}
-		}
+            if (characterTarget != null)
+            {
+                DriveVehicles driveAbility = characterTarget.DriveVehicleAbility;
+
+                if (characterTarget.IsAiming) return;
+                if (driveAbility && driveAbility.IsDriving && driveAbility.CurrentVehicle)
+                {
+                    SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(driveAbility.CurrentVehicle.transform), true);
+                    if (EnableVehicleAutoRotation) DrivingVehicleAutoRotation(driveAbility.CurrentVehicle);
+                }
+                else
+                {
+                    SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(TargetToFollow), true);
+                }
+            }
+            else
+            {
+                SetPivotCameraPosition(GetCurrentCameraState.GetCameraPivotPosition(TargetToFollow), true);
+            }
+        }
 
 		//Move real camera and change camera states
 		protected virtual void LateUpdate()

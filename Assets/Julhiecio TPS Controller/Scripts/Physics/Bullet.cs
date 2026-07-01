@@ -127,50 +127,46 @@ namespace JUTPS.WeaponSystem
             if (col.gameObject.tag != "Bullet")
             {
                 float RealDamage = BulletDamage;
-                
                 bool canDealDamage = true;
+
                 if (Owner != null && PhotonNetwork.IsConnected)
                 {
                     PhotonView ownerPv = Owner.GetComponent<PhotonView>();
-                    if (ownerPv != null && !ownerPv.IsMine)
-                    {
-                        canDealDamage = false;
-                    }
+                    if (ownerPv != null && !ownerPv.IsMine) canDealDamage = false;
                 }
 
-                if (col.gameObject.layer == 15 || col.gameObject.layer == 9)
+                PhotonView targetPv = col.gameObject.GetComponentInParent<PhotonView>();
+                if (canDealDamage && targetPv != null && targetPv.CompareTag("Player"))
                 {
-                    if (col.gameObject.layer == 9 && col.gameObject.GetComponentInChildren<DamageableBodyPart>() != null)
+                    targetPv.RPC("RPC_TakeDamage", RpcTarget.All, BulletDamage);
+                }
+                else if (canDealDamage)
+                {
+                    if (col.gameObject.layer == 15 || col.gameObject.layer == 9)
                     {
-                        Physics.IgnoreCollision(col.collider, GetComponent<Collider>());
-                        return;
-                    }
-                    if (col.gameObject.TryGetComponent(out DamageableBodyPart bodyPart))
-                    {
-                        if (canDealDamage) RealDamage = bodyPart.DoDamage(BulletDamage);
-                    }
-                    else
-                    {
-                        if (col.gameObject.GetComponentInParent<JUTPS.CharacterBrain.JUCharacterBrain>())
+                        if (col.gameObject.layer == 9 && col.gameObject.GetComponentInChildren<DamageableBodyPart>() != null)
                         {
-                            if (canDealDamage) col.gameObject.GetComponentInParent<JUTPS.CharacterBrain.JUCharacterBrain>().TakeDamage(BulletDamage);
+                            Physics.IgnoreCollision(col.collider, GetComponent<Collider>());
+                            return;
+                        }
+                        if (col.gameObject.TryGetComponent(out DamageableBodyPart bodyPart))
+                        {
+                            RealDamage = bodyPart.DoDamage(BulletDamage);
+                        }
+                        else if (col.gameObject.GetComponentInParent<JUTPS.CharacterBrain.JUCharacterBrain>())
+                        {
+                            col.gameObject.GetComponentInParent<JUTPS.CharacterBrain.JUCharacterBrain>().TakeDamage(BulletDamage);
                         }
                     }
-                }
-                else
-                {
-                    if (col.gameObject.TryGetComponent(out JUHealth health))
+                    else if (col.gameObject.TryGetComponent(out JUHealth health))
                     {
-                        if (canDealDamage) health.DoDamage(BulletDamage);
+                        health.DoDamage(BulletDamage);
                     }
                 }
 
-                if (ImpactAddForce)
+                if (ImpactAddForce && col.gameObject.TryGetComponent(out Rigidbody other))
                 {
-                    if (col.gameObject.TryGetComponent(out Rigidbody other))
-                    {
-                        other.AddForce(transform.forward * BulletVelocity * rb.mass, ForceMode.Impulse);
-                    }
+                    other.AddForce(transform.forward * BulletVelocity * rb.mass, ForceMode.Impulse);
                 }
 
                 if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 1))
@@ -180,42 +176,22 @@ namespace JUTPS.WeaponSystem
                 }
 
                 CollidedGameObjectTag = col.gameObject.tag;
-
                 SurfaceFX.InstantiateParticleFX(ImpactFX, col.gameObject.tag, FinalPoint, Quaternion.FromToRotation(transform.forward, FinalPointNormal) * transform.rotation, col.gameObject.transform);
 
                 if (GetOwner() != null && Owner.CompareTag("Player"))
                 {
-                    if (col.gameObject.layer == 15 || col.gameObject.layer == 9)
+                    if ((col.gameObject.layer == 15 || col.gameObject.layer == 9) && col.gameObject.GetComponentInParent<JUHealth>() != null)
                     {
-                        if (col.gameObject.GetComponentInParent<JUHealth>() != null)
-                        {
-                            if (col.gameObject.GetComponentInParent<JUHealth>().IsDead == false)
-                            {
-                                HitMarkerEffect.HitCheck(CollidedGameObjectTag, FinalPoint, RealDamage);
-                            }
-                        }
+                        if (!col.gameObject.GetComponentInParent<JUHealth>().IsDead)
+                            HitMarkerEffect.HitCheck(CollidedGameObjectTag, FinalPoint, RealDamage);
                     }
-                    else
-                    {
-                        HitMarkerEffect.HitCheck(CollidedGameObjectTag);
-                    }
+                    else HitMarkerEffect.HitCheck(CollidedGameObjectTag);
                 }
 
-                if (Ricochet)
-                {
-                    if (Vector3.Dot(transform.forward, FinalPointNormal) < -(RicochetAngle / 360))
-                    {
-                        DestroyBullet(DestroyTime);
-                    }
-                    else
-                    {
-                        RicochetBullet(FinalPointNormal);
-                    }
-                }
+                if (Ricochet && Vector3.Dot(transform.forward, FinalPointNormal) >= -(RicochetAngle / 360))
+                    RicochetBullet(FinalPointNormal);
                 else
-                {
                     DestroyBullet(DestroyTime);
-                }
             }
         }
 

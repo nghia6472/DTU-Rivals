@@ -141,5 +141,11 @@ namespace JUTPS
             Armor = newArmorValue;
             LimitHealth();
         }
+
+        [PunRPC]
+        public void RPC_TakeDamage(float damage)
+        {
+            RPC_DoDamage(damage, Vector3.zero);
+        }
     }
 }

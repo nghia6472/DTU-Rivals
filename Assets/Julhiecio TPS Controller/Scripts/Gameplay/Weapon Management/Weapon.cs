@@ -273,21 +273,13 @@ namespace JUTPS.WeaponSystem
             PhotonView pv = PhotonView.Get(TPSControllerUser != null ? TPSControllerUser.gameObject : gameObject);
             if (pv != null && PhotonNetwork.IsConnected && pv.IsMine)
             {
-                pv.RPC(nameof(RPC_PerformShot), RpcTarget.Others, CameraPosition, ShootDirection);
+                pv.RPC("RPC_PerformShot", RpcTarget.Others, CameraPosition, ShootDirection);
             }
 
             ExecuteShot();
         }
 
-        [PunRPC]
-        public void RPC_PerformShot(Vector3 camPos, Vector3 shootDir)
-        {
-            CameraPosition = camPos;
-            ShootDirection = shootDir;
-            ExecuteShot();
-        }
-
-        private void ExecuteShot()
+        public void ExecuteShot()
         {
             RaycastHit CrosshairHit;
 
@@ -501,18 +493,12 @@ namespace JUTPS.WeaponSystem
             PhotonView pv = PhotonView.Get(TPSControllerUser != null ? TPSControllerUser.gameObject : gameObject);
             if (pv != null && PhotonNetwork.IsConnected && pv.IsMine)
             {
-                pv.RPC(nameof(RPC_Reload), RpcTarget.Others);
+                pv.RPC("RPC_Reload", RpcTarget.Others);
             }
             ExecuteReload();
         }
 
-        [PunRPC]
-        public void RPC_Reload()
-        {
-            ExecuteReload();
-        }
-
-        private void ExecuteReload()
+        public void ExecuteReload()
         {
             if (BulletsAmounts < BulletsPerMagazine)
             {
@@ -528,12 +514,6 @@ namespace JUTPS.WeaponSystem
                 }
             }
             mAudioSource.PlayOneShot(ReloadAudio);
-        }
-
-        [PunRPC]
-        public void RPC_EmitBulletShell()
-        {
-            EmitBulletShell();
         }
 
 #if UNITY_EDITOR
