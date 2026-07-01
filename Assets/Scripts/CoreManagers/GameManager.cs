@@ -5,6 +5,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
+using JUTPS.WeaponSystem;
+using JUTPS.FX;
 
 public class GameManager : MonoBehaviourPunCallbacks
 {
@@ -61,20 +63,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (MatchUIManager.Instance != null)
         {
             MatchUIManager.Instance.StartLoadingTransition();
-            UpdateHealthUI(100);
-            UpdateArmorUI(0);
         }
-    }
-
-    public void UpdateHealthUI(int currentHealth)
-    {
-        if (MatchUIManager.Instance != null) MatchUIManager.Instance.UpdateHealth(currentHealth);
     }
 
     public void UpdateArmorUI(int currentArmor)
     {
         currentLocalArmor = currentArmor;
-        if (MatchUIManager.Instance != null) MatchUIManager.Instance.UpdateArmor(currentArmor);
     }
 
     public bool CanOpenShop()
@@ -223,7 +217,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (GetTeamPlayerCount("TeamA") >= 2)
         {
-            MatchUIManager.Instance?.ShowDebugMessage("Team Tấn Công đã đầy!");
+            MatchUIManager.Instance?.ShowSystemMessage("Team Tấn Công đã đầy!");
             return;
         }
         JoinTeam("TeamA");
@@ -233,7 +227,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (GetTeamPlayerCount("TeamB") >= 2)
         {
-            MatchUIManager.Instance?.ShowDebugMessage("Team Phòng Thủ đã đầy!");
+            MatchUIManager.Instance?.ShowSystemMessage("Team Phòng Thủ đã đầy!");
             return;
         }
         JoinTeam("TeamB");
@@ -289,10 +283,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         List<Player> teamMembers = new List<Player>();
         foreach (Player p in PhotonNetwork.PlayerList)
         {
-            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam) teamMembers.Add(p);
+            if (p.CustomProperties.ContainsKey("Team") && (string)p.CustomProperties["Team"] == myTeam) 
+                teamMembers.Add(p);
         }
         
-        if (!teamMembers.Contains(PhotonNetwork.LocalPlayer)) teamMembers.Add(PhotonNetwork.LocalPlayer);
+        if (!teamMembers.Contains(PhotonNetwork.LocalPlayer)) 
+            teamMembers.Add(PhotonNetwork.LocalPlayer);
 
         teamMembers.Sort((a, b) => a.ActorNumber.CompareTo(b.ActorNumber));
         int myIndex = teamMembers.IndexOf(PhotonNetwork.LocalPlayer);
@@ -301,7 +297,11 @@ public class GameManager : MonoBehaviourPunCallbacks
         Transform[] selectedSpawns = (myTeam == "TeamA") ? teamASpawnPoints : teamBSpawnPoints;
         Transform spawnTransform = selectedSpawns[myIndex % selectedSpawns.Length];
 
-        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnTransform.position, spawnTransform.rotation);
+        myPlayerInstance = PhotonNetwork.Instantiate(
+            playerPrefab.name, 
+            spawnTransform.position, 
+            spawnTransform.rotation
+        );
         
         roundStartArmor = 0;
         string savedPrimary = "";
@@ -318,18 +318,38 @@ public class GameManager : MonoBehaviourPunCallbacks
             if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedSecondary"))
                 savedSecondary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedSecondary"];
 
-            InventoryController inv = myPlayerInstance.GetComponent<InventoryController>();
-            if (inv != null)
+            if (myPlayerInstance != null)
             {
-                inv.Init(); 
+                Weapon[] allWeapons = myPlayerInstance.GetComponentsInChildren<Weapon>(true);
                 
-                if (!string.IsNullOrEmpty(savedPrimary)) inv.BuyAndEquip(savedPrimary);
-                if (!string.IsNullOrEmpty(savedSecondary)) inv.BuyAndEquip(savedSecondary);
+                foreach(Weapon w in allWeapons)
+                {
+                    string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
+                    if (wName != "Hands") w.gameObject.SetActive(false);
+                }
+
+                if (!string.IsNullOrEmpty(savedPrimary))
+                {
+                    foreach (Weapon w in allWeapons)
+                    {
+                        if (w.gameObject.name.Replace("(Clone)", "").Trim() == savedPrimary) 
+                            w.gameObject.SetActive(true);
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(savedSecondary))
+                {
+                    foreach (Weapon w in allWeapons)
+                    {
+                        if (w.gameObject.name.Replace("(Clone)", "").Trim() == savedSecondary) 
+                            w.gameObject.SetActive(true);
+                    }
+                }
             }
         }
-
-        UpdateHealthUI(100);
-        UpdateArmorUI(roundStartArmor); 
+        
+        UpdateArmorUI(roundStartArmor);
+        ActivateHitMarkerEffect();
     }
 
     private void CheckAllPlayersReady()
@@ -341,7 +361,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         int readyPlayers = 0;
         foreach (Player p in PhotonNetwork.PlayerList)
         {
-            if (p.CustomProperties.ContainsKey("RoundReady") && (int)p.CustomProperties["RoundReady"] == currentRound) readyPlayers++;
+            if (p.CustomProperties.ContainsKey("RoundReady") && (int)p.CustomProperties["RoundReady"] == currentRound) 
+                readyPlayers++;
         }
 
         if (readyPlayers == PhotonNetwork.CurrentRoom.PlayerCount)
@@ -487,14 +508,19 @@ public class GameManager : MonoBehaviourPunCallbacks
 
             if (!isDead && myPlayerInstance != null)
             {
-                InventoryController inv = myPlayerInstance.GetComponent<InventoryController>();
-                if (inv != null)
+                Weapon[] activeWeapons = myPlayerInstance.GetComponentsInChildren<Weapon>(false);
+                foreach (Weapon w in activeWeapons)
                 {
-                    WeaponController prim = inv.loadoutWeapons.Find(x => x != null && (x.category.ToString() == "Primary" || x.category.ToString() == "Rifle"));
-                    WeaponController sec = inv.loadoutWeapons.Find(x => x != null && x.category.ToString() == "Pistol");
-                    
-                    if (prim != null) myPrimary = prim.weaponName;
-                    if (sec != null) mySecondary = sec.weaponName;
+                    string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
+                    if (wName == "Hands") continue;
+                    if (wName == "Anubis") 
+                    {
+                        mySecondary = wName;
+                    }
+                    else 
+                    {
+                        myPrimary = wName;
+                    }
                 }
             }
             else 
@@ -534,6 +560,9 @@ public class GameManager : MonoBehaviourPunCallbacks
 
             MatchUIManager.Instance?.HideRoundAnnouncement();
             SpawnMyPlayer();
+            
+            yield return new WaitForEndOfFrame();
+            ActivateHitMarkerEffect();
         }
     }
 
@@ -568,7 +597,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(4.0f); 
 
-        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
+        if (CursorController.Instance != null) 
+            CursorController.Instance.SetCursorState(false);
 
         Player mvp = GetMVPPlayer();
         MatchUIManager.Instance?.ShowGameOver(myTeam, winningTeam, scoreTeamA, scoreTeamB, mvp);
@@ -576,9 +606,18 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void ReturnToInsideRoom()
     {
-        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
+        if (CursorController.Instance != null) 
+            CursorController.Instance.SetCursorState(false);
 
-        if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
+        if (SpectatorManager.Instance != null) 
+            SpectatorManager.Instance.StopSpectating();
+
+        HitMarkerEffect hitEffect = FindObjectOfType<HitMarkerEffect>();
+        if (hitEffect != null) 
+        {
+            hitEffect.enabled = false;
+            Debug.Log("🔒 HitMarkerEffect đã tắt khi rời trận");
+        }
 
         if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
         {
@@ -601,14 +640,24 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-        if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu");
+        if (PhotonNetwork.IsMasterClient) 
+            PhotonNetwork.LoadLevel("MainMenu");
     }
 
     public void LeaveRoomAndQuit()
     {
-        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(false);
+        if (CursorController.Instance != null) 
+            CursorController.Instance.SetCursorState(false);
 
-        if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
+        if (SpectatorManager.Instance != null) 
+            SpectatorManager.Instance.StopSpectating();
+
+        HitMarkerEffect hitEffect = FindObjectOfType<HitMarkerEffect>();
+        if (hitEffect != null) 
+        {
+            hitEffect.enabled = false;
+            Debug.Log("🔒 HitMarkerEffect đã tắt khi thoát phòng");
+        }
 
         ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
         hash.Add("Team", "");
@@ -625,5 +674,46 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public override void OnMasterClientSwitched(Player newMasterClient)
     {
+    }
+
+    /// <summary>
+    /// </summary>
+    private void ActivateHitMarkerEffect()
+    {
+        StartCoroutine(ActivateHitMarkerEffectCoroutine());
+    }
+
+    /// <summary>
+    /// </summary>
+    private IEnumerator ActivateHitMarkerEffectCoroutine()
+    {
+        yield return null;
+        
+        HitMarkerEffect hitEffect = FindObjectOfType<HitMarkerEffect>();
+        
+        if (hitEffect != null)
+        {
+            if (!hitEffect.enabled)
+            {
+                hitEffect.enabled = true;
+                Debug.Log("GameManager: HitMarkerEffect đã được kích hoạt!");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("GameManager: Đang retry tìm HitMarkerEffect...");
+            yield return new WaitForSeconds(0.5f);
+            
+            hitEffect = FindObjectOfType<HitMarkerEffect>();
+            if (hitEffect != null && !hitEffect.enabled)
+            {
+                hitEffect.enabled = true;
+                Debug.Log("GameManager: HitMarkerEffect đã được kích hoạt (retry)!");
+            }
+            else if (hitEffect == null)
+            {
+                Debug.LogError("GameManager: KHÔNG tìm thấy HitMarkerEffect sau 2 lần thử!");
+            }
+        }
     }
 }

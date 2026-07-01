@@ -15,6 +15,13 @@ namespace JUTPS
         public float Health = 100;
         public float MaxHealth = 100;
 
+        [JUHeader("Armor Settings")]
+        public float Armor = 0;
+        public float MaxArmor = 100;
+        [Range(0f, 1f)]
+        [Tooltip("Tỉ lệ hấp thụ sát thương của giáp (1 = Giáp gánh 100% sát thương, 0.5 = Giáp gánh 50% sát thương)")]
+        public float ArmorAbsorption = 1f;
+
         [JUHeader("Effects")]
         public bool BloodScreenEffect = false;
         public GameObject BloodHitParticle;
@@ -34,6 +41,7 @@ namespace JUTPS
         private void LimitHealth()
         {
             Health = Mathf.Clamp(Health, 0, MaxHealth);
+            Armor = Mathf.Clamp(Armor, 0, MaxArmor);
         }
 
         public static void DoDamage(JUHealth health, float damage, Vector3 hitPosition = default(Vector3))
@@ -56,7 +64,29 @@ namespace JUTPS
         [PunRPC]
         public void RPC_DoDamage(float damage, Vector3 hitPosition)
         {
-            Health -= damage;
+            if (Armor > 0)
+            {
+                float damageToArmor = damage * ArmorAbsorption;
+                float damageToHealth = damage - damageToArmor;
+
+                if (Armor >= damageToArmor)
+                {
+                    Armor -= damageToArmor;
+                }
+                else
+                {
+                    float remainingDamage = damageToArmor - Armor;
+                    Armor = 0;
+                    damageToHealth += remainingDamage; 
+                }
+                
+                Health -= damageToHealth;
+            }
+            else
+            {
+                Health -= damage;
+            }
+
             LimitHealth();
             Invoke(nameof(CheckHealthState), 0.016f);
 
@@ -91,6 +121,25 @@ namespace JUTPS
             }
 
             if (Health > 0) IsDead = false;
+        }
+
+        public void UpdateArmorThroughNetwork(float newArmorValue)
+        {
+            if (photonView != null && PhotonNetwork.IsConnected)
+            {
+                photonView.RPC(nameof(RPC_SetArmor), RpcTarget.All, newArmorValue);
+            }
+            else
+            {
+                RPC_SetArmor(newArmorValue);
+            }
+        }
+
+        [PunRPC]
+        private void RPC_SetArmor(float newArmorValue)
+        {
+            Armor = newArmorValue;
+            LimitHealth();
         }
     }
 }

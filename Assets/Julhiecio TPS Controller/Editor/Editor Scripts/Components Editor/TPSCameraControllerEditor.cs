@@ -13,21 +13,23 @@ namespace JUTPS.CustomEditors
         public bool CameraSettings, CameraAutoRotator, CameraRecoilSettings, CameraCustomState, CameraDefaultStates;
 
         private TPSCameraController camTarget;
+        
         private void OnEnable()
         {
-            camTarget = (TPSCameraController)target;
+            camTarget = target as TPSCameraController;
         }
+        
         public override void OnInspectorGUI()
         {
-            //base.OnInspectorGUI();
+            if (camTarget == null)
+            {
+                DrawDefaultInspector();
+                return;
+            }
 
             serializedObject.Update();
 
-
-
             JUTPSEditor.CustomEditorUtilities.JUTPSTitle("Camera Controller");
-
-
 
             CameraSettings = GUILayout.Toggle(CameraSettings, "Camera Settings", JUTPSEditor.CustomEditorStyles.Toolbar());
             CameraSettingsVariables(camTarget);
@@ -48,6 +50,7 @@ namespace JUTPS.CustomEditors
             serializedObject.ApplyModifiedProperties();
 
         }
+
         public void CameraSettingsVariables(TPSCameraController target)
         {
             if (CameraSettings)
@@ -139,7 +142,6 @@ namespace JUTPS.CustomEditors
                 EditorGUILayout.PropertyField(serializedObject.FindProperty(nameof(camTarget.AimModeCameraState)));
                 GUILayout.EndHorizontal();
 
-                //Weapon Aim Sway Options
                 GUILayout.BeginHorizontal();
                 GUILayout.Space(30);
                 EditorGUILayout.PropertyField(serializedObject.FindProperty(nameof(camTarget.AimingSwaySettings)));

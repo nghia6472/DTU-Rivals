@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using Photon.Pun;
 
 namespace JUTPS.ActionScripts
 {
-
     [AddComponentMenu("JU TPS/Third Person System/Actions/Fall Damage")]
     public class FallDamage : JUTPSActions.JUTPSAction
     {
@@ -25,13 +25,20 @@ namespace JUTPS.ActionScripts
         public UnityEvent OnFalling;
         private float FallDamageIntensity;
 
+        private PhotonView pv;
+
+        public override void Awake()
+        {
+            base.Awake();
+            pv = GetComponent<PhotonView>();
+        }
 
         void Update()
         {
-            //Falling ground strenght
+            if (pv != null && !pv.IsMine) return; 
+
             if (TPSCharacter.IsGrounded == false && TPSCharacter.CanJump == false)
             {
-                //Falling
                 Falling();
 
                 float LocalUpSpeed = transform.InverseTransformDirection(rb.linearVelocity).y;
@@ -45,28 +52,34 @@ namespace JUTPS.ActionScripts
                     FallDamageIntensity = -LocalUpSpeed / 5;
                 }
 
-                //Update Falling Animation
                 anim.SetFloat(TPSCharacter.AnimatorParameters.LandingIntensity, FallDamageIntensity);
             }
             else
             {
-                //Landing
                 if (FallDamageIntensity > 0)
                 {
-                    //Camera Shake
                     if (FX.Shaker.GetCurrentCameraInstance() != null)
                     {
                         FX.Shaker.GetCurrentCameraInstance().Shake(FallDamageIntensity + 3, 0.2f, 30, 3, 6, CameraShakeIntensity * FallDamageIntensity / 30);
                     }
-                    //Roll
+
                     if (FallDamageIntensity > HeightToMakeCharacterRoll && RollWhenLand)
                     {
                         TPSCharacter._Roll();
                     }
-                    //Damage
+                    
                     if (FallDamageIntensity > HeightToGetDamage)
                     {
-                        TPSCharacter.TakeDamage(FallDamageIntensity * Damage);
+                        float finalDamage = FallDamageIntensity * Damage;
+                        
+                        if (pv != null)
+                        {
+                            pv.RPC("TakeFallDamageRPC", RpcTarget.All, finalDamage);
+                        }
+                        else
+                        {
+                            TPSCharacter.TakeDamage(finalDamage);
+                        }
                     }
                     FallDamageIntensity = 0;
                     Landed();
@@ -78,6 +91,7 @@ namespace JUTPS.ActionScripts
                 FallDamageIntensity = 0;
             }
         }
+        
         protected virtual void Landed()
         {
             OnLanding.Invoke();
@@ -86,6 +100,14 @@ namespace JUTPS.ActionScripts
         {
             OnFalling.Invoke();
         }
-    }
 
+        [PunRPC]
+        public void TakeFallDamageRPC(float damageValue)
+        {
+            if (TPSCharacter != null)
+            {
+                TPSCharacter.TakeDamage(damageValue);
+            }
+        }
+    }
 }

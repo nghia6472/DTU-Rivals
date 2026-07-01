@@ -5,6 +5,7 @@ using TMPro;
 using System.Collections;
 using Photon.Realtime;
 using Unity.Cinemachine;
+using JUTPS;
 
 public class C4Controller : MonoBehaviourPun
 {
@@ -35,7 +36,8 @@ public class C4Controller : MonoBehaviourPun
     private float countdownTimer = 0f;
     
     private GameObject localPlayer;
-    private ThirdPersonShooterController localShooter;
+    
+    private JUCharacterController localShooter;
     private bool isLocalPlayerInteracting = false;
     
     private bool wasMatchStarted = false;
@@ -109,7 +111,8 @@ public class C4Controller : MonoBehaviourPun
                 if (p.GetComponent<PhotonView>() != null && p.GetComponent<PhotonView>().IsMine)
                 {
                     localPlayer = p;
-                    localShooter = p.GetComponent<ThirdPersonShooterController>();
+                    
+                    localShooter = p.GetComponent<JUCharacterController>();
                     break;
                 }
             }
@@ -132,7 +135,8 @@ public class C4Controller : MonoBehaviourPun
             if (isLocalPlayerInteracting)
             {
                 isLocalPlayerInteracting = false;
-                if (localShooter != null) localShooter.SetBombInteraction(false);
+                
+                if (localShooter != null) localShooter.DisableAllMove = false;
             }
             CancelInteraction();
             return;
@@ -163,7 +167,8 @@ public class C4Controller : MonoBehaviourPun
                         if (!isLocalPlayerInteracting)
                         {
                             isLocalPlayerInteracting = true;
-                            if (localShooter != null) localShooter.SetBombInteraction(true);
+                            
+                            if (localShooter != null) localShooter.DisableAllMove = true;
                         }
 
                         if (interactingPlayerId == -1)
@@ -203,7 +208,8 @@ public class C4Controller : MonoBehaviourPun
                             if (isLocalPlayerInteracting)
                             {
                                 isLocalPlayerInteracting = false;
-                                if (localShooter != null) localShooter.SetBombInteraction(false);
+                                
+                                if (localShooter != null) localShooter.DisableAllMove = false;
                             }
                             
                             CancelInteraction();
@@ -221,7 +227,8 @@ public class C4Controller : MonoBehaviourPun
             if (isLocalPlayerInteracting)
             {
                 isLocalPlayerInteracting = false;
-                if (localShooter != null) localShooter.SetBombInteraction(false);
+                
+                if (localShooter != null) localShooter.DisableAllMove = false;
             }
             CancelInteraction();
         }
@@ -415,10 +422,10 @@ public class C4Controller : MonoBehaviourPun
                 float damageMultiplier = 1f - (distanceToBomb / explosionRadius);
                 int calculatedDamage = Mathf.RoundToInt(maxExplosionDamage * damageMultiplier);
 
-                PlayerHealth healthScript = localPlayer.GetComponent<PlayerHealth>();
-                if (healthScript != null)
+                JUCharacterController jcc = localPlayer.GetComponent<JUCharacterController>();
+                if (jcc != null)
                 {
-                    healthScript.TakeDamage(calculatedDamage, planterActorNumber, "C4 Bomb");
+                    jcc.TakeDamage(calculatedDamage);
                 }
             }
         }

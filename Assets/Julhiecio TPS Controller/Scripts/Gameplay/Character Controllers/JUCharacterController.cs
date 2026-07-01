@@ -6,6 +6,7 @@ using JUTPS.PhysicsScripts;
 using JUTPS.CharacterBrain;
 using JUTPS.ExtendedInverseKinematics;
 using JUTPS.JUInputSystem;
+using Photon.Pun;
 
 namespace JUTPS
 {
@@ -980,6 +981,15 @@ namespace JUTPS
         private void OnAnimatorMove()
         {
             ApplyRootMotionOnLocomotion();
+        }
+
+        [PunRPC]
+        public void RPC_EmitBulletShell_Global(int weaponID) 
+        {
+            var weapon = GetComponentInChildren<JUTPS.WeaponSystem.Weapon>();
+            if(weapon != null) {
+                weapon.EmitBulletShell();
+            }
         }
     }
 

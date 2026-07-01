@@ -272,5 +272,6 @@ namespace JUTPS.WeaponSystem
         {
             Destroy(gameObject, destroyTime);
         }
+
     }
 }

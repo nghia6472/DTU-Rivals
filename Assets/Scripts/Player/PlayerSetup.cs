@@ -3,40 +3,34 @@ using Photon.Pun;
 
 public class PlayerSetup : MonoBehaviourPun
 {
-    [Header("Camera & Audio")]
-    public GameObject playerCamera; 
-    
-    public AudioListener audioListener;
+    [Header("Camera Settings")]
+    public GameObject localCamera; 
 
-    [Header("Scripts cần tắt của người khác")]
-    public Behaviour[] componentsToDisable;
+    [Header("JU TPS3 Components To Disable")]
+    public Behaviour[] juComponentsToDisable;
 
     void Start()
     {
         if (!photonView.IsMine)
         {
-            if (playerCamera != null) playerCamera.SetActive(false);
-            if (audioListener != null) audioListener.enabled = false;
+            if (localCamera != null) localCamera.SetActive(false);
 
-            foreach (Behaviour comp in componentsToDisable)
+            foreach (Behaviour comp in juComponentsToDisable)
             {
                 if (comp != null)
                 {
-                    if (comp.GetType() == typeof(ThirdPersonShooterController) || 
-                        comp.GetType() == typeof(ScopeController))
-                    {
-                        continue;
-                    }
-
                     comp.enabled = false;
                 }
+            }
+
+            if (TryGetComponent<Rigidbody>(out Rigidbody rb))
+            {
+                rb.isKinematic = true;
             }
         }
         else
         {
-            if (playerCamera != null) playerCamera.SetActive(true);
-            if (audioListener != null) audioListener.enabled = true;
-            
+            if (localCamera != null) localCamera.SetActive(true);
         }
     }
 }

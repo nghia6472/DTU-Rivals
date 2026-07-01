@@ -30,7 +30,7 @@ TagManager:
   - GhostPlayer
   - FirstPersonView
   - Hitbox
-  - Bullet
+  - 
   - Vehicle
   - Character
   - Bullet
@@ -41,12 +41,20 @@ TagManager:
   - Bones
   - Walls
   - Trigger
- 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   m_SortingLayers:
   - name: Default
     uniqueID: 0
     locked: 0
-
   m_RenderingLayers:
   - Default
-  - IgnoreDecal

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 using JUTPS.ItemSystem;
 using Photon.Pun;
@@ -343,7 +343,12 @@ namespace JUTPS.WeaponSystem
 
                 if (FireMode == WeaponFireMode.Auto || FireMode == WeaponFireMode.SemiAuto)
                 {
-                    EmitBulletShell();
+                    PhotonView playerPv = TPSControllerUser.GetComponent<PhotonView>(); 
+
+                    if (playerPv != null && PhotonNetwork.IsConnected)
+                        playerPv.RPC("RPC_EmitBulletShell_Global", RpcTarget.All, 0);
+                    else
+                        EmitBulletShell();
                 }
             }
             else
@@ -523,6 +528,12 @@ namespace JUTPS.WeaponSystem
                 }
             }
             mAudioSource.PlayOneShot(ReloadAudio);
+        }
+
+        [PunRPC]
+        public void RPC_EmitBulletShell()
+        {
+            EmitBulletShell();
         }
 
 #if UNITY_EDITOR

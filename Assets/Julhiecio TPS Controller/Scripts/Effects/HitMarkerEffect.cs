@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+
 namespace JUTPS.FX
 {
     public class HitMarkerEffect : MonoBehaviour
@@ -29,33 +30,86 @@ namespace JUTPS.FX
         public Color NormalHitColor = Color.white, CriticalHitColor = Color.red;
         private Vector3 HitDamagePosition;
         private float CurrentDamage;
+        
+        private Camera cachedCamera;
+        private float cameraCheckInterval = 0.5f;
+        private float lastCameraCheckTime;
+
         void Awake()
         {
             HitSound = GetComponent<AudioSource>();
             HitImage = GetComponent<Image>();
             if (DamageText != null) DamageText.color = Color.clear;
+            
+            if (Camera.main == null)
+            {
+                enabled = false;
+            }
         }
+
         private void OnEnable()
         {
             instance = this;
         }
-        // Update is called once per frame
+
         void Update()
         {
             if (HitImage != null && EnableHitEffect)
             {
                 HitImage.color = Color.Lerp(HitImage.color, ClearWhite, Speed * Time.deltaTime);
             }
+
             if (ShowDamage && DamageText != null)
             {
                 if (DamageText.color != ClearWhite)
                 {
-                    JUTPS.UI.UIElementToWorldPosition.SetUIWorldPosition(DamageText.gameObject, HitDamagePosition, Vector3.zero);
+                    Camera safeCamera = GetSafeCamera();
+                    
+                    if (safeCamera != null)
+                    {
+                        JUTPS.UI.UIElementToWorldPosition.SetUIWorldPosition(
+                            DamageText.gameObject, 
+                            HitDamagePosition, 
+                            Vector3.zero
+                        );
+                    }
+                    
                     DamageText.color = Color.Lerp(DamageText.color, ClearWhite, TextFadeSpeed * Time.deltaTime);
                 }
-
             }
         }
+
+        /// <summary>
+        /// </summary>
+        private Camera GetSafeCamera()
+        {
+            if (Time.time - lastCameraCheckTime > cameraCheckInterval)
+            {
+                lastCameraCheckTime = Time.time;
+                
+                if (Camera.main != null)
+                {
+                    cachedCamera = Camera.main;
+                    return cachedCamera;
+                }
+                
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null)
+                {
+                    Camera playerCam = player.GetComponentInChildren<Camera>();
+                    if (playerCam != null)
+                    {
+                        cachedCamera = playerCam;
+                        return cachedCamera;
+                    }
+                }
+                
+                cachedCamera = Camera.current;
+            }
+            
+            return cachedCamera;
+        }
+
         private void Hit()
         {
             if (HitImage != null)
@@ -76,8 +130,11 @@ namespace JUTPS.FX
                 }
             }
         }
+
         public static void HitCheck(string CollidedObjectTag, Vector3 hitPosition = default(Vector3), float Damage = 0)
         {
+            if (instance == null) return;
+            
             foreach (string tag in instance.HitTags)
             {
                 if (CollidedObjectTag == tag)

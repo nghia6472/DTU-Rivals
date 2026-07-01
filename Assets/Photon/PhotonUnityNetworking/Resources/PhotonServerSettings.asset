@@ -64,6 +64,15 @@ MonoBehaviour:
   - RPC_PerformShot
   - RPC_Reload
   - RPC_DoDamage
+  - RPC_SyncRagdollState
+  - RPC_DropItem
+  - RPC_DropItemWithHand
+  - RPC_EquipItem
+  - RPC_SwitchToItem
+  - RPC_UnequipItem
+  - TakeFallDamageRPC
+  - RPC_EmitBulletShell
+  - RPC_EmitBulletShell_Global
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

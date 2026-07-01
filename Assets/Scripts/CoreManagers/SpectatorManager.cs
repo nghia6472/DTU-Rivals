@@ -2,16 +2,20 @@ using UnityEngine;
 using Photon.Pun;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
+using JUTPS;
+using JUTPS.CameraSystems;
 
 public class SpectatorManager : MonoBehaviour
 {
     public static SpectatorManager Instance;
 
-    private List<ThirdPersonShooterController> alivePlayers = new List<ThirdPersonShooterController>();
+    private List<JUCharacterController> alivePlayers = new List<JUCharacterController>();
     private int currentIndex = 0;
     private bool isSpectating = false;
 
-    private ThirdPersonShooterController currentSpectatedPlayer;
+    private JUCharacterController currentSpectatedPlayer;
+    
+    private JUCameraController localCameraController;
 
     private void Awake()
     {
@@ -22,6 +26,9 @@ public class SpectatorManager : MonoBehaviour
     public void StartSpectating()
     {
         isSpectating = true;
+        
+        FindLocalCamera();
+        
         RefreshAlivePlayers();
 
         if (alivePlayers.Count == 0) return; 
@@ -35,16 +42,19 @@ public class SpectatorManager : MonoBehaviour
         
         if (currentSpectatedPlayer != null)
         {
-            if (PlayerHealth.LocalPlayerInstance != null)
+            if (localCameraController != null)
             {
-                var myScope = PlayerHealth.LocalPlayerInstance.GetComponent<ScopeController>();
-                if (myScope != null) myScope.SetSpectateTarget(null);
+                GameObject localPlayer = GetLocalPlayer();
+                if (localPlayer != null)
+                {
+                    localCameraController.TargetToFollow = localPlayer.transform; 
+                }
             }
             currentSpectatedPlayer = null;
         }
     }
 
-    public ThirdPersonShooterController GetCurrentSpectatedPlayer()
+    public JUCharacterController GetCurrentSpectatedPlayer()
     {
         return currentSpectatedPlayer;
     }
@@ -60,7 +70,7 @@ public class SpectatorManager : MonoBehaviour
     private void RefreshAlivePlayers()
     {
         alivePlayers.Clear();
-        ThirdPersonShooterController[] players = FindObjectsByType<ThirdPersonShooterController>(FindObjectsSortMode.None);
+        JUCharacterController[] players = FindObjectsByType<JUCharacterController>(FindObjectsSortMode.None);
 
         string myTeam = "";
         if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
@@ -70,14 +80,15 @@ public class SpectatorManager : MonoBehaviour
 
         foreach (var p in players)
         {
-            var health = p.GetComponent<PlayerHealth>();
+            var health = p.GetComponent<JUHealth>();
+            var pv = p.GetComponent<PhotonView>();
             
-            if (health != null && health.currentHealth > 0 && !p.photonView.IsMine)
+            if (health != null && !health.IsDead && pv != null && !pv.IsMine)
             {
                 string theirTeam = "";
-                if (p.photonView.Owner != null && p.photonView.Owner.CustomProperties.ContainsKey("Team"))
+                if (pv.Owner != null && pv.Owner.CustomProperties.ContainsKey("Team"))
                 {
-                    theirTeam = (string)p.photonView.Owner.CustomProperties["Team"];
+                    theirTeam = (string)pv.Owner.CustomProperties["Team"];
                 }
 
                 if (string.IsNullOrEmpty(myTeam) || theirTeam == myTeam)
@@ -103,10 +114,10 @@ public class SpectatorManager : MonoBehaviour
     {
         if (!isSpectating || alivePlayers.Count == 0) return;
 
-        ThirdPersonShooterController target = alivePlayers[currentIndex];
-        var health = target.GetComponent<PlayerHealth>();
+        JUCharacterController target = alivePlayers[currentIndex];
+        var health = target.GetComponent<JUHealth>();
 
-        if (target == null || health == null || health.currentHealth <= 0)
+        if (target == null || health == null || health.IsDead)
         {
             SwitchTarget(1);
             return;
@@ -115,14 +126,33 @@ public class SpectatorManager : MonoBehaviour
         if (currentSpectatedPlayer != target)
         {
             currentSpectatedPlayer = target;
-            if (PlayerHealth.LocalPlayerInstance != null)
+            
+            if (localCameraController != null)
             {
-                var myScope = PlayerHealth.LocalPlayerInstance.GetComponent<ScopeController>();
-                if (myScope != null)
-                {
-                    myScope.SetSpectateTarget(target);
-                }
+                localCameraController.TargetToFollow = target.transform;
             }
         }
+    }
+    
+    private void FindLocalCamera()
+    {
+        if (localCameraController != null) return;
+        
+        GameObject localPlayer = GetLocalPlayer();
+        if (localPlayer != null)
+        {
+            localCameraController = localPlayer.GetComponentInChildren<JUCameraController>(true);
+        }
+    }
+    
+    private GameObject GetLocalPlayer()
+    {
+        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+        foreach(GameObject p in players)
+        {
+            PhotonView pv = p.GetComponent<PhotonView>();
+            if (pv != null && pv.IsMine) return p;
+        }
+        return null;
     }
 }

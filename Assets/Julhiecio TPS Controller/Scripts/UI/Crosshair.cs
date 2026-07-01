@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-
+using Photon.Pun;
 using JUTPS.JUInputSystem;
 using JUTPS.CameraSystems;
 using JUTPS.WeaponSystem;
@@ -48,27 +48,31 @@ namespace JUTPS.UI
 
         protected virtual void Start()
         {
-            //Assign this instance
             Instance = this;
 
-            //Assign camera
             cameraController = FindObjectOfType<JUCameraController>();
 
-            //if theres no player, theres nothing to 
-            var playerobject = GameObject.FindGameObjectWithTag("Player");
-            player = playerobject.GetComponent<JUCharacterController>();
+            GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+            foreach (GameObject p in players)
+            {
+                PhotonView pv = p.GetComponent<PhotonView>();
+                if (pv != null && pv.IsMine)
+                {
+                    player = p.GetComponent<JUCharacterController>();
+                    break;
+                }
+            }
+
             if (player == null) return;
 
-            //Save Crosshairs start positions
             CrosshairsStartPositions = GetCrosshairPositions(Crosshairs);
 
-            //Save Start Scale
             CrosshairStartScale = Crosshairs[0].transform.localScale;
 
-            //Get crosshair center point
             CrosshairCenterPoint = GetComponent<Image>();
             ParentCanvas = GetComponentInParent<Canvas>();
         }
+
         protected virtual void Update()
         {
             //if theres no player, no crosshair update

@@ -13,20 +13,12 @@ public class MatchUIManager : MonoBehaviour
     [SerializeField] private GameObject loadingPanel;
     public float loadingDuration = 2f;
 
-    [Header("HUD Elements (Ẩn lúc chờ)")]
-    [Tooltip("Kéo Crosshair, Hp & Armor Panel, Weapon Info Panel... vào đây để ẩn lúc chọn Team")]
-    public GameObject[] hudElementsToHide;
-
     [Header("Match UI")]
     public TMP_Text timerText;
     public TMP_Text teamAScoreText;
     public TMP_Text teamBScoreText;
     public GameObject prepTextObj;
     private TMP_Text prepTextComponent;
-
-    [Header("Health & Armor UI")]
-    public TMP_Text healthText;
-    public TMP_Text armorText;
 
     [Header("Round UI")]
     public GameObject roundAnnouncementPanel;
@@ -73,9 +65,11 @@ public class MatchUIManager : MonoBehaviour
     public AvatarDatabaseSO avatarDatabase;
     public string avatarPropertyKey = "AvatarID";
 
-    [Header("Debug UI")]
-    public GameObject debugPanel;
-    public TMP_Text debugText;
+    [Header("Messages UI (JU TPS)")]
+    [Tooltip("Kéo MenssagesPanel vào đây")]
+    public GameObject messagesPanel; 
+    [Tooltip("Kéo Object Text (con của MenssagesPanel) vào đây")]
+    public Text messageText; // Đã đổi sang chuẩn Text Legacy của Unity
 
     private void Awake()
     {
@@ -87,9 +81,8 @@ public class MatchUIManager : MonoBehaviour
     {
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
-        if (debugPanel != null) debugPanel.SetActive(false);
-
         if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
+        if (messagesPanel != null) messagesPanel.SetActive(false);
 
         if (prepTextObj != null)
         {
@@ -98,13 +91,25 @@ public class MatchUIManager : MonoBehaviour
         }
     }
 
-    private void ToggleHUDElements(bool state)
+    #region Messages System
+    /// <summary>
+    /// Hiển thị thông báo sử dụng MenssagesPanel mặc định của JU TPS
+    /// </summary>
+    public void ShowSystemMessage(string message)
     {
-        foreach (GameObject element in hudElementsToHide)
+        if (messagesPanel != null)
         {
-            if (element != null) element.SetActive(state);
+            messagesPanel.SetActive(false); 
+            messagesPanel.SetActive(true);
+            messagesPanel.transform.SetAsLastSibling();
+
+            if (messageText != null) 
+            {
+                messageText.text = message;
+            }
         }
     }
+    #endregion
 
     #region Bomb Progress
     public void ShowBombProgress()
@@ -146,8 +151,6 @@ public class MatchUIManager : MonoBehaviour
         if (loadingPanel != null) loadingPanel.SetActive(true);
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
         
-        ToggleHUDElements(false); 
-        
         StartCoroutine(TransitionToTeamSelection());
     }
 
@@ -163,7 +166,6 @@ public class MatchUIManager : MonoBehaviour
     {
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
         if (loadingPanel != null) loadingPanel.SetActive(true);
-        ToggleHUDElements(false);
     }
 
     public void HideLoadingScreen()
@@ -174,29 +176,10 @@ public class MatchUIManager : MonoBehaviour
     public void HideTeamSelection()
     {
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
-        
-        ToggleHUDElements(true); 
     }
     #endregion
 
     #region Match HUD Updates
-    public void UpdateHealth(int currentHealth)
-    {
-        if (healthText != null) healthText.text = currentHealth.ToString();
-    }
-
-    public void UpdateArmor(int currentArmor)
-    {
-        if (armorText != null)
-        {
-            armorText.text = currentArmor.ToString();
-            if (armorText.transform.parent != null)
-            {
-                armorText.transform.parent.gameObject.SetActive(currentArmor > 0);
-            }
-        }
-    }
-
     public void UpdateTimer(string timeString, Color color)
     {
         if (timerText != null)
@@ -239,23 +222,12 @@ public class MatchUIManager : MonoBehaviour
     {
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
     }
-
-    public void ShowDebugMessage(string message)
-    {
-        if (debugPanel != null)
-        {
-            debugPanel.SetActive(true);
-            debugPanel.transform.SetAsLastSibling();
-            if (debugText != null) debugText.text = message;
-        }
-    }
     #endregion
 
     #region Game Over UI
     public void ShowGameOver(string myTeam, string winningTeam, int scoreTeamA, int scoreTeamB, Player mvpPlayer)
     {
         HideRoundAnnouncement();
-        ToggleHUDElements(false);
 
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (victoryPanel != null) victoryPanel.SetActive(false);
