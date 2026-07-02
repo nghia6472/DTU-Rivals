@@ -352,6 +352,18 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -5783502375973254580, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+      propertyPath: m_SynchronizeParameters.Array.data[4].SynchronizeType
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5783502375973254580, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+      propertyPath: m_SynchronizeParameters.Array.data[5].SynchronizeType
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5783502375973254580, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+      propertyPath: m_SynchronizeParameters.Array.data[6].SynchronizeType
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 167550997240938212, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
       propertyPath: m_Name
       value: Base_Player

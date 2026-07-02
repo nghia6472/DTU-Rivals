@@ -784,11 +784,11 @@ MonoBehaviour:
   prefixField: -1
   Synchronization: 3
   OwnershipTransfer: 0
-  observableSearch: 2
+  observableSearch: 0
   ObservedComponents:
-  - {fileID: -5783502375973254580}
-  - {fileID: 7049838404377056027}
   - {fileID: 2033982896198610718}
+  - {fileID: 7049838404377056027}
+  - {fileID: -5783502375973254580}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
@@ -814,52 +814,52 @@ MonoBehaviour:
     SynchronizeType: 0
     Name: CoverLeftSide
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Moving
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Running
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: Speed
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: Horizontal
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: Vertical
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: IdleTurn
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: MovingTurn
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: LandingIntensity
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: ItemWieldingLeftHandPoseID
   - Type: 1
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: ItemWieldingRightHandPoseID
   - Type: 3
-    SynchronizeType: 0
+    SynchronizeType: 2
     Name: ItemsWieldingIdentifier
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: ItemEquiped
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Grounded
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Jumping
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: FireMode
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Crouched
   - Type: 4
     SynchronizeType: 0
@@ -868,10 +868,10 @@ MonoBehaviour:
     SynchronizeType: 0
     Name: Driving
   - Type: 4
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Die
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: Punch
   - Type: 9
     SynchronizeType: 0
@@ -880,47 +880,47 @@ MonoBehaviour:
     SynchronizeType: 0
     Name: Throw
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: ReloadRightWeapon
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: ReloadLeftWeapon
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: PullWeaponSlider
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: TwoHandMeleeAttack
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: OneHandMeleeAttack
   - Type: 9
-    SynchronizeType: 0
+    SynchronizeType: 1
     Name: DualHandMeleeAttack
   m_SynchronizeLayers:
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 0
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 1
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 2
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 3
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 4
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 5
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 6
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 7
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 8
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 9
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 10
-  - SynchronizeType: 0
+  - SynchronizeType: 1
     LayerIndex: 11
 --- !u!114 &7049838404377056027
 MonoBehaviour:
