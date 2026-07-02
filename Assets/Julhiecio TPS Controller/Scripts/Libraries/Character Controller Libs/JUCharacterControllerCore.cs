@@ -324,7 +324,7 @@ namespace JUTPS.CharacterBrain
             HoldableItemInUseRightHand = null;
 
             // Get Camera references
-            MyPivotCamera = (IsArtificialIntelligence == false) ? FindObjectOfType<JUCameraController>() : null;
+            MyPivotCamera = (IsArtificialIntelligence == false) ? GetComponentInChildren<JUCameraController>(true) : null;
             MyCamera = (MyPivotCamera != null && IsArtificialIntelligence == false) ? MyPivotCamera.mCamera : null;
 
             // Get last character spine bone
@@ -2033,8 +2033,8 @@ namespace JUTPS.CharacterBrain
         {
             if (IsDead == false) return;
 
-            //Reset Camera
-            if (FindObjectOfType<TPSCameraController>() != null) { FindObjectOfType<TPSCameraController>().mCamera.transform.localEulerAngles = Vector3.zero; }
+            TPSCameraController tpsCam = GetComponentInChildren<TPSCameraController>(true);
+            if (tpsCam != null) { tpsCam.mCamera.transform.localEulerAngles = Vector3.zero; }
 
 
             //Get up

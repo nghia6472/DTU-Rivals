@@ -140,6 +140,7 @@ namespace JUTPS.WeaponSystem
                 {
                     targetPv.RPC("RPC_TakeDamage", RpcTarget.All, BulletDamage);
                 }
+            
                 else if (canDealDamage)
                 {
                     if (col.gameObject.layer == 15 || col.gameObject.layer == 9)
@@ -176,6 +177,7 @@ namespace JUTPS.WeaponSystem
                 }
 
                 CollidedGameObjectTag = col.gameObject.tag;
+                
                 SurfaceFX.InstantiateParticleFX(ImpactFX, col.gameObject.tag, FinalPoint, Quaternion.FromToRotation(transform.forward, FinalPointNormal) * transform.rotation, col.gameObject.transform);
 
                 if (GetOwner() != null && Owner.CompareTag("Player"))
@@ -248,6 +250,5 @@ namespace JUTPS.WeaponSystem
         {
             Destroy(gameObject, destroyTime);
         }
-
     }
 }
