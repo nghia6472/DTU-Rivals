@@ -55,11 +55,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         isMatchStarted = false;
 
-        if (CursorController.Instance != null)
-        {
-            CursorController.Instance.SetCursorState(false);
-        }
-
         if (MatchUIManager.Instance != null)
         {
             MatchUIManager.Instance.StartLoadingTransition();
@@ -263,7 +258,6 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (!PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash")) hash.Add("Cash", 800);
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
-        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(true);
 
         StartCoroutine(SpawnMyPlayerDelayed(0.5f));
     }
@@ -597,18 +591,12 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(4.0f); 
 
-        if (CursorController.Instance != null) 
-            CursorController.Instance.SetCursorState(false);
-
         Player mvp = GetMVPPlayer();
         MatchUIManager.Instance?.ShowGameOver(myTeam, winningTeam, scoreTeamA, scoreTeamB, mvp);
     }
 
     public void ReturnToInsideRoom()
     {
-        if (CursorController.Instance != null) 
-            CursorController.Instance.SetCursorState(false);
-
         if (SpectatorManager.Instance != null) 
             SpectatorManager.Instance.StopSpectating();
 
@@ -645,9 +633,6 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void LeaveRoomAndQuit()
     {
-        if (CursorController.Instance != null) 
-            CursorController.Instance.SetCursorState(false);
-
         if (SpectatorManager.Instance != null) 
             SpectatorManager.Instance.StopSpectating();
 
@@ -674,15 +659,11 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
     }
 
-    /// <summary>
-    /// </summary>
     private void ActivateHitMarkerEffect()
     {
         StartCoroutine(ActivateHitMarkerEffectCoroutine());
     }
 
-    /// <summary>
-    /// </summary>
     private IEnumerator ActivateHitMarkerEffectCoroutine()
     {
         yield return null;
@@ -704,9 +685,6 @@ public class GameManager : MonoBehaviourPunCallbacks
             if (hitEffect != null && !hitEffect.enabled)
             {
                 hitEffect.enabled = true;
-            }
-            else if (hitEffect == null)
-            {
             }
         }
     }

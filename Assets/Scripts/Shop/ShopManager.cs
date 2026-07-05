@@ -182,7 +182,8 @@ public class ShopManager : MonoBehaviour
     {
         isShopOpen = !isShopOpen;
         weaponShopPanel.SetActive(isShopOpen);
-        if (CursorController.Instance != null) CursorController.Instance.SetCursorState(!isShopOpen);
+
+        JUTPS.CameraSystems.JUCameraController.LockMouse(!isShopOpen, !isShopOpen);
     }
 
     public void CloseShop()
@@ -192,10 +193,7 @@ public class ShopManager : MonoBehaviour
         isShopOpen = false;
         weaponShopPanel.SetActive(false);
 
-        if (CursorController.Instance != null)
-        {
-            CursorController.Instance.SetCursorState(true);
-        }
+        JUTPS.CameraSystems.JUCameraController.LockMouse(true, true);
     }
 
     public void SellPistol()
