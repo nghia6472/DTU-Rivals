@@ -19,7 +19,6 @@ namespace JUTPS
         public float Armor = 0;
         public float MaxArmor = 100;
         [Range(0f, 1f)]
-        [Tooltip("Tỉ lệ hấp thụ sát thương của giáp (1 = Giáp gánh 100% sát thương, 0.5 = Giáp gánh 50% sát thương)")]
         public float ArmorAbsorption = 1f;
 
         [JUHeader("Effects")]
@@ -88,21 +87,25 @@ namespace JUTPS
             }
 
             LimitHealth();
-            Invoke(nameof(CheckHealthState), 0.016f);
-
-            if (BloodScreenEffect)
-            {
-                if (photonView == null || photonView.IsMine)
-                {
-                    BloodScreen.PlayerTakingDamaged();
-                }
-            }
+            CheckHealthState();
 
             if (hitPosition != Vector3.zero && BloodHitParticle != null)
             {
                 GameObject fxParticle = Instantiate(BloodHitParticle, hitPosition, Quaternion.identity);
                 fxParticle.hideFlags = HideFlags.HideInHierarchy;
                 Destroy(fxParticle, 3);
+            }
+
+            if (BloodScreenEffect)
+            {
+                if (photonView == null || photonView.IsMine)
+                {
+                    try 
+                    { 
+                        BloodScreen.PlayerTakingDamaged(); 
+                    } 
+                    catch { }
+                }
             }
         }
 
@@ -117,7 +120,28 @@ namespace JUTPS
 
                 foreach (Damager dmg in GetComponentsInChildren<Damager>()) dmg.gameObject.SetActive(false);
 
-                OnDeath.Invoke();
+                Rigidbody rb = GetComponent<Rigidbody>();
+                if (rb != null)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                    rb.useGravity = false;
+                    rb.isKinematic = true;
+                }
+
+                CapsuleCollider col = GetComponent<CapsuleCollider>();
+                if (col != null) col.enabled = false;
+
+                Animator anim = GetComponent<Animator>();
+                if (anim != null)
+                {
+                    anim.SetBool("Dying", true);
+                }
+
+                try 
+                { 
+                    OnDeath?.Invoke(); 
+                } 
+                catch { }
             }
 
             if (Health > 0) IsDead = false;

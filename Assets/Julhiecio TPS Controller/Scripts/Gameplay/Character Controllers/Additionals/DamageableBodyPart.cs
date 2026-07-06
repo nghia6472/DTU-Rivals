@@ -21,7 +21,6 @@ namespace JUTPS.ArmorSystem
         {
             if (Health == null)
             {
-                Debug.LogWarning("Could not do damage as the Health variable is null");
                 return 0;
             }
             Health.DoDamage(DamageMultiplier * Damage);
@@ -33,5 +32,4 @@ namespace JUTPS.ArmorSystem
             return DamageMultiplier * Damage;
         }
     }
-
 }

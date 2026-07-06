@@ -92,8 +92,9 @@ namespace JUTPS
                 transform.localPosition = _startLocalPosition;
                 if (Rigidbody)
                 {
+                    // ĐÃ SỬA: Đặt isKinematic = false TRƯỚC để tránh lỗi Console
+                    Rigidbody.isKinematic = false; 
                     Rigidbody.linearVelocity = Vector3.zero;
-                    Rigidbody.isKinematic = false;
                 }
             }
 
@@ -135,12 +136,6 @@ namespace JUTPS
 
             if (!TagsToDamage.Contains(other.tag))
                 return;
-
-            if (other.gameObject.layer == 9)
-            {
-                if (other.gameObject.GetComponentInChildren<DamageableBodyPart>() != null)
-                    return;
-            }
 
             IsColliding = true;
             DoDamage(other, point, normal, Damage, HitParticlesList, HitSoundsAudioSource);

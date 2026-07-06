@@ -12,8 +12,6 @@ namespace JUTPS.UI
         [Header("UI Bar Settings")]
         [SerializeField] private JUHealth HealthComponent;
         [SerializeField] private bool IsPlayerHealthBar = true;
-        
-        [Tooltip("Tích vào đây nếu Component này dùng cho Thanh Giáp")]
         [SerializeField] private bool IsArmorBar = false; 
 
         [SerializeField] private Image BarImage; 
@@ -31,25 +29,24 @@ namespace JUTPS.UI
         
         void Start()
         {
-            if (IsPlayerHealthBar)
-            {
-                GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
-                foreach (GameObject p in players)
-                {
-                    Photon.Pun.PhotonView pv = p.GetComponent<Photon.Pun.PhotonView>();
-                    if (pv != null && pv.IsMine)
-                    {
-                        HealthComponent = p.GetComponent<JUHealth>();
-                        break;
-                    }
-                }
-            }
-
             if (BarImage != null) oldFillAmount = BarImage.fillAmount;
         }
 
         void Update()
         {
+            if (IsPlayerHealthBar && (HealthComponent == null || (HealthComponent.photonView != null && !HealthComponent.photonView.IsMine)))
+            {
+                JUHealth[] allHealths = FindObjectsOfType<JUHealth>();
+                foreach (JUHealth h in allHealths)
+                {
+                    if (h.photonView != null && h.photonView.IsMine)
+                    {
+                        HealthComponent = h;
+                        break;
+                    }
+                }
+            }
+
             if (HealthComponent == null || BarImage == null) return;
 
             float currentValue = IsArmorBar ? HealthComponent.Armor : HealthComponent.Health;

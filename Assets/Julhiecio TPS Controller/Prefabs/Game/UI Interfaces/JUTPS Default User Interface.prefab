@@ -2582,7 +2582,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   HealthComponent: {fileID: 6376564922696124439, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
-  IsPlayerHealthBar: 0
+  IsPlayerHealthBar: 1
   IsArmorBar: 1
   BarImage: {fileID: 1180253297309742598}
   Speed: 0.2
