@@ -126,9 +126,10 @@ namespace JUTPS.PhysicsScripts
             character = this.gameObject;
             animator = GetComponent<Animator>();
             rigidBody = GetComponent<Rigidbody>();
-            isStartAnimatorUpdateInPhysics = (animator.updateMode == AnimatorUpdateMode.Fixed);
-
+            
             if (animator == null || character == null) return;
+            
+            isStartAnimatorUpdateInPhysics = (animator.updateMode == AnimatorUpdateMode.Fixed);
 
             Hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             HipsParent = Hips.parent;
@@ -143,7 +144,7 @@ namespace JUTPS.PhysicsScripts
                 List<Transform> AllBonesFiltered = new List<Transform>();
                 foreach (Transform bone in AllBones)
                 {
-                    if (bone.gameObject.layer == 15)
+                    if (bone.gameObject.layer == 15 || bone.gameObject.layer == 9)
                     {
                         AllBonesFiltered.Add(bone);
                     }
@@ -153,7 +154,7 @@ namespace JUTPS.PhysicsScripts
                 List<Rigidbody> RagdollBonesFiltered = new List<Rigidbody>();
                 foreach (Rigidbody rbBone in RagdollBones)
                 {
-                    if (rbBone.gameObject.layer == 15)
+                    if (rbBone.gameObject.layer == 15 || rbBone.gameObject.layer == 9)
                     {
                         RagdollBonesFiltered.Add(rbBone);
                     }
@@ -193,9 +194,15 @@ namespace JUTPS.PhysicsScripts
                     Hips.parent = null;
                 }
 
+                JUHealth health = GetComponent<JUHealth>();
+                bool isDead = health != null && health.IsDead;
+
                 if (HipsRigidbody.linearVelocity.magnitude < 0.01f && IsInvoking("SetWaitStablePositionInvoked") == false)
                 {
-                    Invoke("SetWaitStablePositionInvoked", TimeToGetUp);
+                    if (!isDead) 
+                    {
+                        Invoke("SetWaitStablePositionInvoked", TimeToGetUp);
+                    }
                 }
                 if (Hips.parent == null)
                 {
@@ -208,7 +215,11 @@ namespace JUTPS.PhysicsScripts
                     transform.position = HipsPosition;
 
                     groundNormal = hipshitground.normal != Vector3.zero ? hipshitground.normal : Vector3.up;
-                    SetTransformRotationToBodyDirection();
+                    
+                    if (!isDead)
+                    {
+                        SetTransformRotationToBodyDirection();
+                    }
                 }
                 transform.position = Hips.position;
             }
@@ -305,6 +316,9 @@ namespace JUTPS.PhysicsScripts
 
         private void SetWaitStablePositionInvoked()
         {
+            JUHealth health = GetComponent<JUHealth>();
+            if (health != null && health.IsDead) return;
+
             if (photonView == null || photonView.IsMine || !PhotonNetwork.IsConnected)
             {
                 State = RagdollState.WaitStablePosition;
@@ -360,85 +374,5 @@ namespace JUTPS.PhysicsScripts
                 State = RagdollState.Ragdolled;
             }
         }
-
-#if UNITY_EDITOR
-        [HideInInspector] private Camera MainCamera;
-        private void OnDrawGizmos()
-        {
-            if (MainCamera == null)
-            {
-                MainCamera = Camera.current;
-            }
-
-            if (State == RagdollState.Ragdolled && ViewBodyDirection)
-            {
-                Handles.Label(Hips.position + MainCamera.transform.right * 1f, "Ragdoll Body Direction");
-                if (GetUpFromBelly)
-                {
-                    Handles.color = Color.cyan;
-                    Handles.ArrowHandleCap(0, Hips.position + MainCamera.transform.right * 1f, Quaternion.LookRotation(BodyDirection()), 0.5f, EventType.Repaint);
-                }
-                else
-                {
-                    Handles.color = Color.white;
-                    Handles.ArrowHandleCap(0, Hips.position + MainCamera.transform.right * 1f, Quaternion.LookRotation(BodyDirection()), 0.5f, EventType.Repaint);
-                }
-            }
-
-            if (AllBones != null)
-            {
-                if (ViewHumanBodyBones)
-                {
-                    foreach (var CurrentBone in AllBones)
-                    {
-                        if (CurrentBone.transform.parent == null)
-                            continue;
-                        if (CurrentBone.transform.parent == transform)
-                            continue;
-                        if (State == RagdollState.Animated)
-                        {
-                            Handles.color = Color.yellow;
-                            Handles.DrawDottedLine(CurrentBone.position, CurrentBone.transform.parent.position, 0.3f);
-                            Gizmos.color = Color.red;
-                            Gizmos.DrawSphere(CurrentBone.position, 0.02f);
-                        }
-                        else
-                        {
-                            Handles.color = Color.grey;
-                            Handles.DrawDottedLine(CurrentBone.position, CurrentBone.transform.parent.position, 0.3f);
-                        }
-                    }
-                }
-
-                if (ViewBodyPhysics)
-                {
-                    foreach (var CurrentBone in RagdollBones)
-                    {
-                        if (!CurrentBone)
-                            continue;
-                        if (CurrentBone.transform.parent == null)
-                            continue;
-                        if (CurrentBone.transform.parent == transform)
-                            continue;
-                        if (State == RagdollState.Ragdolled)
-                        {
-                            Color green = new Color(0, 1, 0, .5f);
-                            Gizmos.color = green;
-                            Gizmos.DrawSphere(CurrentBone.position + CurrentBone.transform.up * 0.2f, 0.05f);
-
-                            Gizmos.color = green;
-                            Gizmos.DrawLine(CurrentBone.position, CurrentBone.position + CurrentBone.transform.up * 0.2f);
-                        }
-                        else
-                        {
-                            Gizmos.color = Color.gray;
-                            Gizmos.DrawSphere(CurrentBone.position + CurrentBone.transform.up * 0.2f, 0.05f);
-                            Gizmos.DrawWireSphere(CurrentBone.position + CurrentBone.transform.up * 0.2f, 0.05f);
-                        }
-                    }
-                }
-            }
-        }
-#endif
     }
 }

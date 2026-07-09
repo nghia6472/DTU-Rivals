@@ -100,11 +100,7 @@ namespace JUTPS
             {
                 if (photonView == null || photonView.IsMine)
                 {
-                    try 
-                    { 
-                        BloodScreen.PlayerTakingDamaged(); 
-                    } 
-                    catch { }
+                    try { BloodScreen.PlayerTakingDamaged(); } catch { }
                 }
             }
         }
@@ -120,12 +116,34 @@ namespace JUTPS
 
                 foreach (Damager dmg in GetComponentsInChildren<Damager>()) dmg.gameObject.SetActive(false);
 
-                Rigidbody rb = GetComponent<Rigidbody>();
-                if (rb != null)
+                JUTPS.PhysicsScripts.AdvancedRagdollController ragdoll = GetComponent<JUTPS.PhysicsScripts.AdvancedRagdollController>();
+                if (ragdoll != null) ragdoll.enabled = false; 
+
+                JUFootPlacement footPlacer = GetComponent<JUFootPlacement>();
+                if (footPlacer != null) footPlacer.enabled = false; 
+
+                JUCharacterController controller = GetComponent<JUCharacterController>();
+                if (controller != null) controller.enabled = false;
+
+                if (photonView != null && !photonView.IsMine)
                 {
-                    rb.linearVelocity = Vector3.zero;
-                    rb.useGravity = false;
-                    rb.isKinematic = true;
+                    PhotonTransformView ptv = GetComponent<PhotonTransformView>();
+                    if (ptv != null) ptv.enabled = false;
+
+                    PhotonRigidbodyView prv = GetComponent<PhotonRigidbodyView>();
+                    if (prv != null) prv.enabled = false;
+                }
+
+                Rigidbody rootRb = GetComponent<Rigidbody>();
+                if (rootRb != null)
+                {
+                    if (!rootRb.isKinematic)
+                    {
+                        rootRb.linearVelocity = Vector3.zero;
+                        rootRb.angularVelocity = Vector3.zero;
+                    }
+                    rootRb.isKinematic = true;
+                    rootRb.useGravity = false;
                 }
 
                 CapsuleCollider col = GetComponent<CapsuleCollider>();
@@ -134,14 +152,28 @@ namespace JUTPS
                 Animator anim = GetComponent<Animator>();
                 if (anim != null)
                 {
-                    anim.SetBool("Dying", true);
+                    anim.enabled = true; 
+                    anim.applyRootMotion = false; 
+                    
+                    anim.SetLayerWeight(1, 0);
+                    anim.SetLayerWeight(2, 0);
+                    anim.SetLayerWeight(3, 0);
+                    anim.SetLayerWeight(4, 0);
+                    anim.SetLayerWeight(5, 0);
+                    
+                    anim.SetBool("Die", true);
                 }
 
-                try 
-                { 
-                    OnDeath?.Invoke(); 
-                } 
-                catch { }
+                if (photonView == null || photonView.IsMine)
+                {
+                    if (controller != null)
+                    {
+                        controller.RagdollWhenDie = false;
+                        controller.KillCharacter();
+                    }
+                }
+
+                try { OnDeath?.Invoke(); } catch { }
             }
 
             if (Health > 0) IsDead = false;

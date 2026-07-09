@@ -4,9 +4,6 @@ using JUTPS.PhysicsScripts;
 
 namespace JUTPS.CustomEditors
 {
-    /// <summary>
-    /// Custom editor of the <see cref="AdvancedRagdollController"/> component.
-    /// </summary>
     [CustomEditor(typeof(AdvancedRagdollController))]
     public class AdvancedRagdollEditor : Editor
     {
@@ -14,9 +11,6 @@ namespace JUTPS.CustomEditors
         private bool _isStatesOpen;
         private bool _isDebugEnabled;
 
-        /// <summary>
-        /// The <see cref="AdvancedRagdollController"/> instance of this editor.
-        /// </summary>
         public AdvancedRagdollController RagdollController
         {
             get => (AdvancedRagdollController)target;
@@ -28,9 +22,6 @@ namespace JUTPS.CustomEditors
             _isSettingsOpen = EditorPrefs.GetBool($"{nameof(AdvancedRagdollController)}.{nameof(_isSettingsOpen)}");
             _isStatesOpen = EditorPrefs.GetBool($"{nameof(AdvancedRagdollController)}.{nameof(_isStatesOpen)}");
             _isDebugEnabled = EditorPrefs.GetBool($"{nameof(AdvancedRagdollController)}.{nameof(_isDebugEnabled)}");
-
-            if (RagdollController.RagdollBones == null || RagdollController.RagdollBones.Length == 0)
-                RagdollController.StartAdvancedRagdollController();
         }
 
         private void OnDestroy()
@@ -41,20 +32,24 @@ namespace JUTPS.CustomEditors
             EditorPrefs.SetBool($"{nameof(AdvancedRagdollController)}.{nameof(_isDebugEnabled)}", _isDebugEnabled);
         }
 
-        /// <inheritdoc/>
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
             JUTPSEditor.CustomEditorUtilities.JUTPSTitle("Advanced Ragdoll Controller");
-            if (RagdollController.RagdollBones == null)
+            
+            if (GUILayout.Button("Load / Refresh Ragdoll Bones"))
             {
-                GUILayout.Label("No Ragdoll Bones found, please create a Ragdoll", JUTPSEditor.CustomEditorStyles.ErrorStyle());
                 RagdollController.StartAdvancedRagdollController();
             }
-            else if (RagdollController.RagdollBones.Length > 0)
+
+            if (RagdollController.RagdollBones == null || RagdollController.RagdollBones.Length == 0)
             {
-                //SETTINGS
+                GUILayout.Label("No Ragdoll Bones found!\nPlease create a Ragdoll and press the button above.", JUTPSEditor.CustomEditorStyles.ErrorStyle());
+            }
+            else
+            {
+                // SETTINGS
                 _isSettingsOpen = GUILayout.Toggle(_isSettingsOpen, "Ragdoll Transition Blending Settings", JUTPSEditor.CustomEditorStyles.Toolbar());
                 if (_isSettingsOpen)
                 {
@@ -63,12 +58,12 @@ namespace JUTPS.CustomEditors
                     serializedObject.FindProperty(nameof(RagdollController.RagdollDrag)).floatValue = EditorGUILayout.Slider("  Ragdoll Bones Drag", RagdollController.RagdollDrag, 0.001f, 4f);
                 }
 
-                //STATE
+                // STATE
                 _isStatesOpen = GUILayout.Toggle(_isStatesOpen, "Ragdoll States", JUTPSEditor.CustomEditorStyles.Toolbar());
                 if (_isStatesOpen)
                     GUILayout.Label(RagdollController.State.ToString(), JUTPSEditor.CustomEditorStyles.EnabledStyle());
 
-                //DEBUG
+                // DEBUG
                 _isDebugEnabled = GUILayout.Toggle(_isDebugEnabled, "Debugging", JUTPSEditor.CustomEditorStyles.Toolbar());
                 if (_isDebugEnabled == true)
                 {

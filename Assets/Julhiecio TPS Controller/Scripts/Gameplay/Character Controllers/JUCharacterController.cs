@@ -37,7 +37,14 @@ namespace JUTPS
         public string[] PhysicalDamageIgnoreTags = new string[] { "Player", "Enemy", "Bones", "Wall", "Bullet" };
         void FixedUpdate()
         {
-            if (IsDead == true || DisableAllMove == true || JUPauseGame.IsPaused) { return; }
+            if (IsDead || DisableAllMove || JUPauseGame.IsPaused) 
+            {
+                if (rb != null && !rb.isKinematic) 
+                {
+                    rb.linearVelocity = Vector3.zero;
+                }
+                return; 
+            }
             Movement();
             SlopeSlide();
             StepCorrectionMovement();
@@ -47,16 +54,13 @@ namespace JUTPS
         {
             if (JUPauseGame.IsPaused) return;
 
-            FootPlacementIKController();
-
-            GroundCheck();
-            HealthCheck();
-
-            SetAnimatorParameters();
-            SetupDefaultLayersWeights();
-
             if (IsDead) return;
 
+            FootPlacementIKController();
+            GroundCheck();
+            HealthCheck();
+            SetAnimatorParameters();
+            SetupDefaultLayersWeights();
             DrivingCheck();
             WallAHeadCheck();
 

@@ -896,11 +896,11 @@ MonoBehaviour:
   prefixField: -1
   Synchronization: 3
   OwnershipTransfer: 0
-  observableSearch: 0
+  observableSearch: 2
   ObservedComponents:
-  - {fileID: 2033982896198610718}
-  - {fileID: 7049838404377056027}
   - {fileID: -5783502375973254580}
+  - {fileID: 7049838404377056027}
+  - {fileID: 2033982896198610718}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
