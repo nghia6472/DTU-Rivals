@@ -1,54 +1,48 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using Photon.Pun;
 
 namespace JUTPS.WeaponSystem
 {
-    /// <summary>
-    /// Used to show a scope UI when the player <see cref="JUCharacterController"/> <see cref="Weapon"/> is on Aim Mode.
-    /// </summary>
     public class JUScopeSystemUI : MonoBehaviour
     {
-        /// <summary>
-        /// The scope UI image.
-        /// </summary>
         public Image ScopeImage;
-
-        /// <summary>
-        /// The target player controller.
-        /// </summary>
         public JUCharacterController PlayerCharacter;
-
-        /// <summary>
-        /// Return true if the scope UI is active.
-        /// </summary>
         public bool IsShowingScope { get; private set; }
 
         private void Start()
         {
-            if (!PlayerCharacter)
-                PlayerCharacter = GameObject.FindGameObjectWithTag("Player")?.GetComponent<JUCharacterController>();
+            foreach (var controller in FindObjectsByType<JUCharacterController>(FindObjectsSortMode.None))
+            {
+                if (controller.GetComponent<PhotonView>() != null && controller.GetComponent<PhotonView>().IsMine)
+                {
+                    PlayerCharacter = controller;
+                    break;
+                }
+            }
         }
 
         private void Update()
         {
-            if (!PlayerCharacter || !PlayerCharacter.HoldableItemInUseRightHand)
-                return;
-
             IsShowingScope = false;
 
-            //if item is a weapon
-            if (PlayerCharacter.HoldableItemInUseRightHand is Weapon weapon)
+            if (PlayerCharacter != null && PlayerCharacter.HoldableItemInUseRightHand != null)
             {
-                //if is aiming and Weapon Aim Mode is Scope Mode
-                if (PlayerCharacter.IsAiming && weapon.AimMode == Weapon.WeaponAimMode.Scope)
+                if (PlayerCharacter.HoldableItemInUseRightHand is Weapon weapon)
                 {
-                    IsShowingScope = true;
-                    if (weapon.ScopeTexture)
-                        ScopeImage.sprite = weapon.ScopeTexture;
+                    if (PlayerCharacter.IsAiming && weapon.AimMode == Weapon.WeaponAimMode.Scope)
+                    {
+                        IsShowingScope = true;
+                        if (weapon.ScopeTexture)
+                            ScopeImage.sprite = weapon.ScopeTexture;
+                    }
                 }
             }
 
-            ScopeImage.gameObject.SetActive(IsShowingScope);
+            if (ScopeImage.gameObject.activeSelf != IsShowingScope)
+            {
+                ScopeImage.gameObject.SetActive(IsShowingScope);
+            }
         }
     }
 }

@@ -2868,7 +2868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8083e44ba74aac447a24b01a16405fc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  HealthComponent: {fileID: 6376564922696124439, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+  HealthComponent: {fileID: 0}
   IsPlayerHealthBar: 1
   IsArmorBar: 0
   BarImage: {fileID: 8103260766021686837}

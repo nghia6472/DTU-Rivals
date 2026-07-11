@@ -65,11 +65,9 @@ public class MatchUIManager : MonoBehaviour
     public AvatarDatabaseSO avatarDatabase;
     public string avatarPropertyKey = "AvatarID";
 
-    [Header("Messages UI (JU TPS)")]
-    [Tooltip("Kéo MenssagesPanel vào đây")]
-    public GameObject messagesPanel; 
-    [Tooltip("Kéo Object Text (con của MenssagesPanel) vào đây")]
-    public Text messageText; // Đã đổi sang chuẩn Text Legacy của Unity
+    [Header("Messages UI")]
+    public GameObject messagesPanel;
+    public Text messageText;
 
     private void Awake()
     {
@@ -93,7 +91,7 @@ public class MatchUIManager : MonoBehaviour
 
     #region Messages System
     /// <summary>
-    /// Hiển thị thông báo sử dụng MenssagesPanel mặc định của JU TPS
+    /// Hiển thị thông báo sử dụng MenssagesPanel
     /// </summary>
     public void ShowSystemMessage(string message)
     {

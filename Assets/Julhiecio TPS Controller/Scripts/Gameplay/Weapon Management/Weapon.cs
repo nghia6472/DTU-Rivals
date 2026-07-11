@@ -335,12 +335,7 @@ namespace JUTPS.WeaponSystem
 
                 if (FireMode == WeaponFireMode.Auto || FireMode == WeaponFireMode.SemiAuto)
                 {
-                    PhotonView playerPv = TPSControllerUser.GetComponent<PhotonView>(); 
-
-                    if (playerPv != null && PhotonNetwork.IsConnected)
-                        playerPv.RPC("RPC_EmitBulletShell_Global", RpcTarget.All, 0);
-                    else
-                        EmitBulletShell();
+                    EmitBulletShell(); 
                 }
             }
             else

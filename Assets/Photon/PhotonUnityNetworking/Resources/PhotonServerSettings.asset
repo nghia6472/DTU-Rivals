@@ -74,6 +74,7 @@ MonoBehaviour:
   - RPC_EmitBulletShell
   - RPC_EmitBulletShell_Global
   - RPC_TakeDamage
+  - RPC_SyncWeapon
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1
