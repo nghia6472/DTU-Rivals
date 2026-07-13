@@ -142,7 +142,7 @@ public class MainMenuManager : MonoBehaviour
     public void OpenRoomListPanel()
     {
         ShowPanel(Room_List_LobbyPanel, "");
-        LabelPanelBottom.SetActive(true);
+        LabelPanelBottom.SetActive(false);
         UserPanel.SetActive(false);
         
         if (roomListAni != null) roomListAni.SetBool("Open", true);
@@ -260,7 +260,7 @@ public class MainMenuManager : MonoBehaviour
         else if (Room_List_LobbyPanel.activeInHierarchy && currentPanel != Room_List_LobbyPanel)
         {
             currentPanel = Room_List_LobbyPanel;
-            LabelPanelBottom.SetActive(true);
+            LabelPanelBottom.SetActive(false);
             UserPanel.SetActive(false);
             
             if (roomListAni != null) roomListAni.SetBool("Open", true);
