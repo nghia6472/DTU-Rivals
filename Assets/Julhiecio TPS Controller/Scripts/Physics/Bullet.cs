@@ -91,18 +91,22 @@ namespace JUTPS.WeaponSystem
         {
             if (hasHit) return;
             if (hitObject.CompareTag("Bullet")) return;
-
             if (Owner != null && hitObject.transform.root == Owner.transform.root) return;
 
             hasHit = true;
+            PhotonView ownerPv = (Owner != null) ? Owner.GetComponent<PhotonView>() : null;
             
+            string killerName = (ownerPv != null) ? ownerPv.Owner.NickName : "Unknown";
+            
+            Weapon wp = GetComponentInParent<Weapon>();
+            string weaponName = (wp != null) ? wp.ItemName : this.gameObject.name.Replace("(Clone)", "").Trim();
+
             float finalDamage = BulletDamage;
             bool canDealDamage = true; 
 
-            if (Owner != null && PhotonNetwork.IsConnected)
+            if (ownerPv != null && PhotonNetwork.IsConnected && !ownerPv.IsMine)
             {
-                PhotonView ownerPv = Owner.GetComponent<PhotonView>();
-                if (ownerPv != null && !ownerPv.IsMine) canDealDamage = false;
+                canDealDamage = false;
             }
 
             if (canDealDamage)
@@ -110,6 +114,8 @@ namespace JUTPS.WeaponSystem
                 if (hitObject.TryGetComponent(out DamageableBodyPart bodyPart))
                 {
                     finalDamage = bodyPart.DoDamage(BulletDamage);
+                    JUHealth health = hitObject.GetComponentInParent<JUHealth>();
+                    if (health != null) health.DoDamage(finalDamage, killerName, weaponName, hitPoint);
                 }
                 else if (hitObject.GetComponentInParent<JUTPS.CharacterBrain.JUCharacterBrain>())
                 {
@@ -117,7 +123,7 @@ namespace JUTPS.WeaponSystem
                 }
                 else if (hitObject.TryGetComponent(out JUHealth health))
                 {
-                    health.DoDamage(BulletDamage);
+                    health.DoDamage(BulletDamage, killerName, weaponName, hitPoint);
                 }
             }
 

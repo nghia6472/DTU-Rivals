@@ -17,9 +17,9 @@ public class LoginManager : MonoBehaviour
     public GameObject registerPanel;
     public GameObject loadingCanvas;
     
-    [Header("Bug/Error Panel")]
-    public GameObject bugPanel;
-    public TMP_Text debugText;
+    [Header("Messages Panel")]
+    public GameObject messagesPanel;
+    public Text messageText;
 
     [Header("Login UI References")]
     public TMP_InputField usernameInput;
@@ -109,17 +109,17 @@ public class LoginManager : MonoBehaviour
 
         if (string.IsNullOrEmpty(input))
         {
-            ShowError("Vui lòng nhập Tài khoản hoặc Email!");
+            ShowError("Please enter your Account or Email!");
             return;
         }
 
         if (string.IsNullOrEmpty(password))
         {
-            ShowError("Vui lòng nhập Mật khẩu!");
+            ShowError("Please enter your password!");
             return;
         }
 
-        ShowError("Đang xác thực tài khoản...");
+        ShowError("Account verification in progress...");
 
         if (input.Contains("@"))
         {
@@ -179,7 +179,7 @@ public class LoginManager : MonoBehaviour
 
         PlayFabClientAPI.UpdateUserData(request, 
             res => { StartCoroutine(LoadMainMenuAsync()); }, 
-            err => { ShowError("Lỗi hệ thống PlayFab!"); }
+            err => { ShowError("PlayFab system error!"); }
         );
     }
 
@@ -203,10 +203,10 @@ public class LoginManager : MonoBehaviour
 
     private void OnLoginError(PlayFabError error)
     {
-        string errorMessage = "Đăng nhập thất bại!";
+        string errorMessage = "Login failed!";
         
-        if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) errorMessage = "Sai Tài khoản hoặc Mật khẩu!";
-        else if (error.Error == PlayFabErrorCode.AccountNotFound) errorMessage = "Tài khoản không tồn tại!";
+        if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) errorMessage = "Incorrect Account or Password!";
+        else if (error.Error == PlayFabErrorCode.AccountNotFound) errorMessage = "The account does not exist!";
         else errorMessage = error.ErrorMessage;
 
         ShowError(errorMessage);
@@ -219,13 +219,13 @@ public class LoginManager : MonoBehaviour
 
     public void ShowError(string message)
     {
-        if (bugPanel != null)
+        if (messagesPanel != null)
         {
-            bugPanel.transform.SetAsLastSibling();
-            bugPanel.SetActive(true);
+            messagesPanel.transform.SetAsLastSibling();
+            messagesPanel.SetActive(true);
 
             if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
-            if (debugText != null) debugText.text = message;
+            if (messageText != null) messageText.text = message;
             hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }
     }
@@ -238,7 +238,7 @@ public class LoginManager : MonoBehaviour
 
     public void HideError()
     {
-        if (bugPanel != null) bugPanel.SetActive(false);
+        if (messagesPanel != null) messagesPanel.SetActive(false);
         if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
         hideErrorCoroutine = null;
     }

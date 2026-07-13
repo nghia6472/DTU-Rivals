@@ -9,8 +9,8 @@ public class RegisterManager : MonoBehaviour
     public static RegisterManager Instance;
 
     [Header("Register UI References")]
+    public TMP_InputField regIngamenameInput;
     public TMP_InputField regUsernameInput;
-    public TMP_InputField regIdInput;
     public TMP_InputField regEmailInput;
     public TMP_InputField regPasswordInput;
     public TMP_InputField regConfirmInput;
@@ -23,8 +23,8 @@ public class RegisterManager : MonoBehaviour
 
     public void ResetRegisterInputs()
     {
+        if (regIngamenameInput != null) regIngamenameInput.text = "";
         if (regUsernameInput != null) regUsernameInput.text = "";
-        if (regIdInput != null) regIdInput.text = "";
         if (regEmailInput != null) regEmailInput.text = "";
         if (regPasswordInput != null) regPasswordInput.text = "";
         if (regConfirmInput != null) regConfirmInput.text = "";
@@ -32,73 +32,73 @@ public class RegisterManager : MonoBehaviour
 
     public void OnRegisterButtonClicked()
     {
-        string displayName = regUsernameInput != null ? regUsernameInput.text.Trim() : "";
-        string idName = regIdInput != null ? regIdInput.text.Trim() : "";
+        string displayName = regIngamenameInput != null ? regIngamenameInput.text.Trim() : "";
+        string idName = regUsernameInput != null ? regUsernameInput.text.Trim() : "";
         string email = regEmailInput != null ? regEmailInput.text.Trim() : "";
         string pass = regPasswordInput != null ? regPasswordInput.text : "";
         string confirmPass = regConfirmInput != null ? regConfirmInput.text : "";
 
         if (string.IsNullOrEmpty(displayName))
         {
-            LoginManager.Instance.ShowError("Vui lòng nhập Tên người dùng!");
+            LoginManager.Instance.ShowError("Please enter your ingame name!");
             return;
         }
         if (displayName.Length < 3 || displayName.Length > 20)
         {
-            LoginManager.Instance.ShowError("Tên người dùng phải từ 3 đến 20 ký tự!");
+            LoginManager.Instance.ShowError("Ingame Name must be between 3 and 20 characters long!");
             return;
         }
 
         if (string.IsNullOrEmpty(idName))
         {
-            LoginManager.Instance.ShowError("Vui lòng nhập ID đăng nhập!");
+            LoginManager.Instance.ShowError("Please enter your Username!");
             return;
         }
         if (idName.Length < 3 || idName.Length > 16)
         {
-            LoginManager.Instance.ShowError("ID đăng nhập phải từ 3 đến 16 ký tự!");
+            LoginManager.Instance.ShowError("Username must be between 3 and 16 characters!");
             return;
         }
         if (!Regex.IsMatch(idName, "^[a-zA-Z0-9_]+$"))
         {
-            LoginManager.Instance.ShowError("ID đăng nhập không chứa ký tự đặc biệt/khoảng trắng!");
+            LoginManager.Instance.ShowError("Username must not contain special characters or spaces!");
             return;
         }
 
         if (string.IsNullOrEmpty(email))
         {
-            LoginManager.Instance.ShowError("Vui lòng nhập Email!");
+            LoginManager.Instance.ShowError("Please enter your email address!");
             return;
         }
         if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
-            LoginManager.Instance.ShowError("Định dạng Email không hợp lệ!");
+            LoginManager.Instance.ShowError("Invalid email format!");
             return;
         }
 
         if (string.IsNullOrEmpty(pass))
         {
-            LoginManager.Instance.ShowError("Vui lòng nhập Mật khẩu!");
+            LoginManager.Instance.ShowError("Please enter your password!");
             return;
         }
         if (pass.Length < 8)
         {
-            LoginManager.Instance.ShowError("Mật khẩu phải dài ít nhất 8 ký tự!");
+            LoginManager.Instance.ShowError("Passwords must be at least 8 characters long!");
             return;
         }
         if (!Regex.IsMatch(pass, "[a-zA-Z]") || !Regex.IsMatch(pass, "[0-9]"))
         {
-            LoginManager.Instance.ShowError("Mật khẩu phải bao gồm ít nhất 1 chữ cái và 1 chữ số!");
+            LoginManager.Instance.ShowError("Passwords must contain at least one letter and one digit!");
             return;
         }
 
         if (pass != confirmPass)
         {
-            LoginManager.Instance.ShowError("Mật khẩu xác nhận không trùng khớp!");
+            LoginManager.Instance.ShowError("The verification password doesn't match!");
             return;
         }
 
-        LoginManager.Instance.ShowError("Đang kết nối đến máy chủ...");
+        LoginManager.Instance.ShowError("Connecting to the server...");
 
         var request = new RegisterPlayFabUserRequest
         {
@@ -114,17 +114,17 @@ public class RegisterManager : MonoBehaviour
     private void OnRegisterSuccess(RegisterPlayFabUserResult result)
     {
         LoginManager.Instance.ShowLoginPanel(true);
-        LoginManager.Instance.usernameInput.text = regIdInput.text; 
-        LoginManager.Instance.ShowError("Tạo tài khoản thành công! Vui lòng đăng nhập.");
+        LoginManager.Instance.usernameInput.text = regUsernameInput.text; 
+        LoginManager.Instance.ShowError("Account created successfully! Please log in.");
     }
 
     private void OnRegisterError(PlayFabError error)
     {
-        string errorMessage = "Lỗi đăng ký!";
+        string errorMessage = "Registration error!";
         
-        if (error.Error == PlayFabErrorCode.UsernameNotAvailable) errorMessage = "ID Đăng nhập này đã có người sử dụng!";
-        else if (error.Error == PlayFabErrorCode.EmailAddressNotAvailable) errorMessage = "Email này đã được đăng ký!";
-        else if (error.Error == PlayFabErrorCode.InvalidEmailAddress) errorMessage = "Email không hợp lệ!";
+        if (error.Error == PlayFabErrorCode.UsernameNotAvailable) errorMessage = "This login ID is already in use!";
+        else if (error.Error == PlayFabErrorCode.EmailAddressNotAvailable) errorMessage = "This email address has already been registered!";
+        else if (error.Error == PlayFabErrorCode.InvalidEmailAddress) errorMessage = "Invalid email address!";
         else errorMessage = error.ErrorMessage; 
 
         LoginManager.Instance.ShowError(errorMessage);

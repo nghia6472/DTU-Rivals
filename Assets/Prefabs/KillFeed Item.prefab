@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.15471691, g: 0.14449975, b: 0.14449975, a: 0.78431374}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -258,7 +258,8 @@ MonoBehaviour:
   killerText: {fileID: 8341848099015074824}
   victimText: {fileID: 8620996741625366880}
   weaponIcon: {fileID: 5012991422809341277}
-  displayTime: 4
+  displayTime: 3
+  fadeOutTime: 1
 --- !u!114 &3498488771379155335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -306,7 +307,7 @@ RectTransform:
   m_GameObject: {fileID: 3364147515380845031}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.4, y: 0.4, z: 0.4}
+  m_LocalScale: {x: 0.66, y: 0.66, z: 0.66}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2221731225502594010}
@@ -338,13 +339,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -353558888, guid: 4ea0fcc85b9191a4ba420f8b5cde5c46, type: 3}
+  m_Sprite: {fileID: 1045621259, guid: 6e1863a711882e0419e03d6aaefbd5f8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

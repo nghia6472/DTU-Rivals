@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4348445531186067569}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Left Hand IK Position
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -40,7 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6511299785103071763}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: Shooting Position
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -73,7 +73,7 @@ GameObject:
   - component: {fileID: 6278887463947088853}
   - component: {fileID: 184836635431450103}
   - component: {fileID: 6513781194497251615}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: P226_Gatilho
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -159,7 +159,7 @@ GameObject:
   - component: {fileID: 7808792400257572547}
   - component: {fileID: 7251645625115971788}
   - component: {fileID: 8102055597061422105}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: P226_Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -249,7 +249,7 @@ GameObject:
   - component: {fileID: 9061191107087665080}
   - component: {fileID: 5421868034426093685}
   - component: {fileID: 6361827001088036238}
-  m_Layer: 14
+  m_Layer: 17
   m_Name: P226
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -554,7 +554,7 @@ GameObject:
   - component: {fileID: 7478774004710146718}
   - component: {fileID: 2463425585640884193}
   - component: {fileID: 2848743951747879255}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: p226_Slide
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -640,7 +640,7 @@ GameObject:
   - component: {fileID: 7410096338784383832}
   - component: {fileID: 6698067749021429930}
   - component: {fileID: 3649654764640890239}
-  m_Layer: 0
+  m_Layer: 17
   m_Name: P226_Magazine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -726,6 +726,10 @@ PrefabInstance:
     - target: {fileID: 402290317581203873, guid: 79e6602010da4aa4bbf28ad5706d57e5, type: 3}
       propertyPath: m_Name
       value: Bullet Shell Particle
+      objectReference: {fileID: 0}
+    - target: {fileID: 402290317581203873, guid: 79e6602010da4aa4bbf28ad5706d57e5, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 2906255855059563669, guid: 79e6602010da4aa4bbf28ad5706d57e5, type: 3}
       propertyPath: m_RootOrder

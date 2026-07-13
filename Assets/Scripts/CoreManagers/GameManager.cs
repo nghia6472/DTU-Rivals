@@ -344,6 +344,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         
         UpdateArmorUI(roundStartArmor);
         ActivateHitMarkerEffect();
+
+        MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
     private void CheckAllPlayersReady()
@@ -597,6 +599,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void ReturnToInsideRoom()
     {
+        MatchUIManager.Instance?.HideJUTPSUI();
+
         if (SpectatorManager.Instance != null) 
             SpectatorManager.Instance.StopSpectating();
 
@@ -633,6 +637,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void LeaveRoomAndQuit()
     {
+        MatchUIManager.Instance?.HideJUTPSUI();
+
         if (SpectatorManager.Instance != null) 
             SpectatorManager.Instance.StopSpectating();
 

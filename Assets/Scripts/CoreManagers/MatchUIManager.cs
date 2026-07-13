@@ -8,6 +8,9 @@ public class MatchUIManager : MonoBehaviour
 {
     public static MatchUIManager Instance;
 
+    [Header("JUTPS Gameplay UI")]
+    public GameObject jutpsGameplayUI;
+
     [Header("Team & Loading UI")]
     [SerializeField] private GameObject teamSelectionPanel;
     [SerializeField] private GameObject loadingPanel;
@@ -82,6 +85,8 @@ public class MatchUIManager : MonoBehaviour
         if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
         if (messagesPanel != null) messagesPanel.SetActive(false);
 
+        HideJUTPSUI(); 
+
         if (prepTextObj != null)
         {
             prepTextObj.SetActive(false);
@@ -89,10 +94,19 @@ public class MatchUIManager : MonoBehaviour
         }
     }
 
+    #region JUTPS UI Management
+    public void ShowJUTPSUI()
+    {
+        if (jutpsGameplayUI != null) jutpsGameplayUI.SetActive(true);
+    }
+
+    public void HideJUTPSUI()
+    {
+        if (jutpsGameplayUI != null) jutpsGameplayUI.SetActive(false);
+    }
+    #endregion
+
     #region Messages System
-    /// <summary>
-    /// Hiển thị thông báo sử dụng MenssagesPanel
-    /// </summary>
     public void ShowSystemMessage(string message)
     {
         if (messagesPanel != null)
@@ -149,6 +163,8 @@ public class MatchUIManager : MonoBehaviour
         if (loadingPanel != null) loadingPanel.SetActive(true);
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
         
+        HideJUTPSUI();
+        
         StartCoroutine(TransitionToTeamSelection());
     }
 
@@ -164,6 +180,7 @@ public class MatchUIManager : MonoBehaviour
     {
         if (teamSelectionPanel != null) teamSelectionPanel.SetActive(false);
         if (loadingPanel != null) loadingPanel.SetActive(true);
+        HideJUTPSUI();
     }
 
     public void HideLoadingScreen()
@@ -226,6 +243,7 @@ public class MatchUIManager : MonoBehaviour
     public void ShowGameOver(string myTeam, string winningTeam, int scoreTeamA, int scoreTeamB, Player mvpPlayer)
     {
         HideRoundAnnouncement();
+        HideJUTPSUI();
 
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (victoryPanel != null) victoryPanel.SetActive(false);

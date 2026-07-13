@@ -184,6 +184,15 @@ public class ShopManager : MonoBehaviour
         weaponShopPanel.SetActive(isShopOpen);
 
         JUTPS.CameraSystems.JUCameraController.LockMouse(!isShopOpen, !isShopOpen);
+
+        if (isShopOpen)
+        {
+            MatchUIManager.Instance?.HideJUTPSUI();
+        }
+        else
+        {
+            MatchUIManager.Instance?.ShowJUTPSUI();
+        }
     }
 
     public void CloseShop()
@@ -194,6 +203,8 @@ public class ShopManager : MonoBehaviour
         weaponShopPanel.SetActive(false);
 
         JUTPS.CameraSystems.JUCameraController.LockMouse(true, true);
+        
+        MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
     public void SellPistol()

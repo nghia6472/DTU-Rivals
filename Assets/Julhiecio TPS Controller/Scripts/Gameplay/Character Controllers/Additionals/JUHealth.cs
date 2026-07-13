@@ -31,6 +31,9 @@ namespace JUTPS
         [JUHeader("Stats")]
         public bool IsDead;
 
+        [HideInInspector] public string lastKillerName = "";
+        [HideInInspector] public string lastWeaponName = "";
+
         void Start()
         {
             LimitHealth();
@@ -58,6 +61,26 @@ namespace JUTPS
             {
                 RPC_DoDamage(damage, hitPosition);
             }
+        }
+
+        public void DoDamage(float damage, string killerName, string weaponName, Vector3 hitPosition = default(Vector3))
+        {
+            if (photonView != null && PhotonNetwork.IsConnected)
+            {
+                photonView.RPC(nameof(RPC_DoDamageWithInfo), RpcTarget.All, damage, killerName, weaponName, hitPosition);
+            }
+            else
+            {
+                RPC_DoDamageWithInfo(damage, killerName, weaponName, hitPosition);
+            }
+        }
+
+        [PunRPC]
+        public void RPC_DoDamageWithInfo(float damage, string killerName, string weaponName, Vector3 hitPosition)
+        {
+            lastKillerName = killerName;
+            lastWeaponName = weaponName;
+            RPC_DoDamage(damage, hitPosition);
         }
 
         [PunRPC]
@@ -170,6 +193,12 @@ namespace JUTPS
                     {
                         controller.RagdollWhenDie = false;
                         controller.KillCharacter();
+                    }
+
+                    if (!string.IsNullOrEmpty(lastKillerName) && KillFeedManager.Instance != null)
+                    {
+                        string victimName = photonView != null ? photonView.Owner.NickName : "Unknown";
+                        KillFeedManager.Instance.BroadcastKill(lastKillerName, victimName, lastWeaponName);
                     }
                 }
 

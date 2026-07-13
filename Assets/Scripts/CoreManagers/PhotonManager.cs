@@ -12,9 +12,9 @@ using PlayFab.ClientModels;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
-    [Header("GLOBAL ERROR UI")]
-    public GameObject globalBugPanel; 
-    public TMP_Text globalBugText;
+    [Header("GLOBAL MESSAGES UI")]
+    public GameObject globalMessagesPanel; 
+    public Text globalMessageText;
 
     [Header("Room UI")]
     public TMP_InputField roomNameText;
@@ -88,7 +88,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private void Awake()
     {
         Application.runInBackground = true;
-        PhotonNetwork.KeepAliveInBackground = 300f; 
+        PhotonNetwork.KeepAliveInBackground = 600f;
+        PhotonNetwork.AutomaticallySyncScene = true;
     }
 
     void Start()
@@ -99,7 +100,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
-        PhotonNetwork.AutomaticallySyncScene = true;
 
         if (roomNameText != null) roomNameText.characterLimit = maxNameLength;
 
@@ -159,6 +159,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
     }
 
+    private int sessionCheckFailCount = 0;
     private IEnumerator CheckSessionRoutine()
     {
         WaitForSeconds waitTime = new WaitForSeconds(5f);
@@ -167,14 +168,15 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             if (PlayFabClientAPI.IsClientLoggedIn())
             {
                 PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
-                {
+                {   
+                    sessionCheckFailCount = 0;
                     if (result.Data != null && result.Data.ContainsKey("SessionID"))
                     {
                         string cloudSession = result.Data["SessionID"].Value;
 
                         if (!string.IsNullOrEmpty(mySessionId) && cloudSession != mySessionId)
                         {
-                            PlayerPrefs.SetString("DisconnectReason", "Tài khoản của bạn đã được đăng nhập ở nơi khác!");
+                            PlayerPrefs.SetString("DisconnectReason", "Your account is already logged in elsewhere!");
                             PlayerPrefs.Save();
                             
                             if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
@@ -183,7 +185,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                             SceneManager.LoadScene("Login Scene");
                         }
                     }
-                }, error => { });
+                }, error =>
+                {
+                    sessionCheckFailCount++;
+                    if (sessionCheckFailCount >= 3) {}
+                });
             }
             yield return waitTime;
         }
@@ -248,7 +254,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.IsConnectedAndReady || !PhotonNetwork.InLobby)
         {
-            ShowGlobalError("Đang kết nối lại với sảnh, vui lòng đợi...");
+            ShowGlobalError("Reconnecting to the lobby, please wait...");
             return;
         }
 
@@ -267,7 +273,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
             else 
             {
-                ShowGlobalError("Hiện tại chỉ có chế độ 2vs2!");
+                ShowGlobalError("Only the 2v2 mode is available!");
                 gameModeDropdown.value = 0; 
                 return; 
             }
@@ -279,6 +285,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             
             roomOptions.CustomRoomProperties = customRoomProperties;
             roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm", "pw" };
+            roomOptions.EmptyRoomTtl = 60000;
 
             PhotonNetwork.CreateRoom(roomName, roomOptions);
         }
@@ -313,7 +320,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (string.IsNullOrEmpty(selectedRoomName) || !roomListData.ContainsKey(selectedRoomName))
         {
-            ShowGlobalError("Vui lòng chọn một phòng ở danh sách bên trái!");
+            ShowGlobalError("Please select a room from the list on the left!");
             return;
         }
 
@@ -321,13 +328,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         if (!info.IsOpen)
         {
-            ShowGlobalError("Phòng này đã bắt đầu!");
+            ShowGlobalError("This room has started!");
             return; 
         }
 
         if (info.PlayerCount >= info.MaxPlayers && info.MaxPlayers != 0)
         {
-            ShowGlobalError("Phòng đã đầy!");
+            ShowGlobalError("The room is full!");
             return;
         }
 
@@ -347,7 +354,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (string.IsNullOrEmpty(joinPasswordInput.text))
         {
-            ShowGlobalError("Vui lòng nhập mật khẩu!");
+            ShowGlobalError("Please enter the password!");
             return;
         }
 
@@ -362,7 +369,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
             else
             {
-                ShowGlobalError("Mật khẩu sai!");
+                ShowGlobalError("Incorrect password!");
             }
         }
     }
@@ -376,7 +383,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.IsConnectedAndReady)
         {
-            ShowGlobalError("Chưa kết nối máy chủ!");
+            ShowGlobalError("Server not connected!");
             return;
         }
 
@@ -401,7 +408,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
         else
         {
-            ShowGlobalError("Không tìm thấy phòng phù hợp!");
+            ShowGlobalError("No suitable rooms found!");
         }
     }
 
@@ -409,26 +416,26 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (string.IsNullOrEmpty(text))
         {
-            ShowGlobalError($"Vui lòng nhập {fieldName}!");
+            ShowGlobalError($"Please enter {fieldName}!");
             return false;
         }
 
         if (text.Length < minLength)
         {
-            ShowGlobalError($"{fieldName} quá ngắn (Tối thiểu {minLength} ký tự)!");
+            ShowGlobalError($"{fieldName} too short (Minimum {minLength} characters)!");
             return false;
         }
 
         if (!Regex.IsMatch(text, "^[a-zA-Z0-9_]*$"))
         {
-            ShowGlobalError($"{fieldName} không được chứa ký tự đặc biệt!");
+            ShowGlobalError($"{fieldName} No special characters allowed!");
             return false;
         }
 
         string spamPattern = @"(\w)\1{" + maxRepeatingChars + ",}";
         if (Regex.IsMatch(text, spamPattern))
         {
-            ShowGlobalError($"{fieldName} không được lặp lại quá nhiều ký tự!");
+            ShowGlobalError($"{fieldName} Do not repeat too many characters!");
             return false;
         }
 
@@ -437,14 +444,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private void ShowGlobalError(string message)
     {
-        if (globalBugPanel != null)
+        if (globalMessagesPanel != null)
         {
             if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
 
-            globalBugPanel.SetActive(true);
-            globalBugPanel.transform.SetAsLastSibling(); 
+            globalMessagesPanel.SetActive(true);
+            globalMessagesPanel.transform.SetAsLastSibling(); 
 
-            if (globalBugText != null) globalBugText.text = message;
+            if (globalMessageText != null) globalMessageText.text = message;
 
             hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }
@@ -456,14 +463,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         HideError();
     }
 
-    public void OnCloseBugPanel()
+    public void OnCloseMessagesPanel()
     {
         HideError();
     }
 
     private void HideError()
     {
-        if (globalBugPanel != null) globalBugPanel.SetActive(false);
+        if (globalMessagesPanel != null) globalMessagesPanel.SetActive(false);
         if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
         hideErrorCoroutine = null;
     }
@@ -555,14 +562,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1)
             {
                 ActivateMyPanel(RoomListPanel.name);
-                ShowGlobalError("Phòng đã giải tán");
+                ShowGlobalError("The room has been disbanded.");
                 PlayerPrefs.SetInt("RoomDisbanded", 0); 
                 PlayerPrefs.Save();
             }
             else if (wasKicked)
             {
                 ActivateMyPanel(RoomListPanel.name);
-                ShowGlobalError("Bạn đã bị kick khỏi phòng!");
+                ShowGlobalError("You've been kicked!");
                 wasKicked = false;
             }
             else
@@ -585,14 +592,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
-        ShowGlobalError("Tên phòng đã tồn tại hoặc mạng không ổn định!");
+        ShowGlobalError("The room number already exists/ The network connection is unstable!");
     }
 
     public override void OnJoinRoomFailed(short returnCode, string message)
     {
-        if (returnCode == ErrorCode.GameFull) ShowGlobalError("Phòng đã đầy!");
-        else if (returnCode == ErrorCode.GameClosed) ShowGlobalError("Phòng này đã đóng hoặc đang trong trận!");
-        else ShowGlobalError("Không thể tham gia phòng: " + message);
+        if (returnCode == ErrorCode.GameFull) ShowGlobalError("The room is full!");
+        else if (returnCode == ErrorCode.GameClosed) ShowGlobalError("This room is either closed or in play!");
+        else ShowGlobalError("Unable to join the room: " + message);
         
         ActivateMyPanel(RoomListPanel.name);
     }
@@ -625,13 +632,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
-        ShowGlobalError($"{newPlayer.NickName} đã vào phòng!");
+        ShowGlobalError($"{newPlayer.NickName} entered room!");
         UpdatePlayerListUI();
     }
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
-        ShowGlobalError($"{otherPlayer.NickName} đã rời phòng!");
+        ShowGlobalError($"{otherPlayer.NickName} left room!");
         UpdatePlayerListUI();
     }
 
@@ -729,7 +736,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
             {
-                ShowGlobalError("Cần ít nhất 2 người chơi để bắt đầu trận đấu!");
+                ShowGlobalError("At least two players are needed to start a match!");
                 return;
             }
 
@@ -815,14 +822,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnDisconnected(DisconnectCause cause)
     {
-        Debug.Log("Bị ngắt kết nối. Lý do: " + cause.ToString());
+        Debug.Log("Lost connection: " + cause.ToString());
 
-        if (cause != DisconnectCause.DisconnectByClientLogic) 
+        if (globalMessagesPanel != null)
         {
-            PlayerPrefs.SetString("DisconnectReason", "Mất kết nối với máy chủ: " + cause.ToString());
+            ShowGlobalError("Disconnected! Trying to reconnect...");
+            PhotonNetwork.ConnectUsingSettings();
         }
-
-        SceneManager.LoadScene("Login Scene"); 
     }
     #endregion
 

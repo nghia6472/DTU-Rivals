@@ -25,33 +25,40 @@ public class KillFeedManager : MonoBehaviourPun
         if (Instance == null) Instance = this;
     }
 
-    public void BroadcastKill(int killerActorNumber, int victimActorNumber, string weaponName)
+    public void BroadcastKill(string killerName, string victimName, string weaponName)
     {
-        photonView.RPC("RPC_ShowKillFeed", RpcTarget.All, killerActorNumber, victimActorNumber, weaponName);
+        if (photonView != null)
+        {
+            photonView.RPC(nameof(RPC_ShowKillFeed), RpcTarget.All, killerName, victimName, weaponName);
+        }
     }
 
     [PunRPC]
-    private void RPC_ShowKillFeed(int killerActorNumber, int victimActorNumber, string weaponName)
+    private void RPC_ShowKillFeed(string killerName, string victimName, string weaponName)
     {
-        Player killer = PhotonNetwork.CurrentRoom.GetPlayer(killerActorNumber);
-        Player victim = PhotonNetwork.CurrentRoom.GetPlayer(victimActorNumber);
-
-        string killerName = killer != null ? killer.NickName : "Unknown";
-        string victimName = victim != null ? victim.NickName : "Unknown";
+        if (killFeedItemPrefab == null || killFeedContainer == null) return;
 
         GameObject go = Instantiate(killFeedItemPrefab, killFeedContainer);
-        KillFeedItem item = go.GetComponent<KillFeedItem>();
+        
+        go.transform.SetAsLastSibling();
 
-        Sprite icon = GetWeaponSprite(weaponName);
-
-        item.Setup(killerName, victimName, icon);
+        if (go.TryGetComponent(out KillFeedItem item))
+        {
+            Sprite icon = GetWeaponSprite(weaponName);
+            item.Setup(killerName, victimName, icon);
+        }
     }
 
     private Sprite GetWeaponSprite(string wName)
     {
+        if (string.IsNullOrEmpty(wName)) return null;
+
         foreach (var w in weaponIcons)
         {
-            if (w.weaponName == wName) return w.weaponSprite;
+            if (wName.ToLower().Contains(w.weaponName.ToLower()) || w.weaponName.ToLower().Contains(wName.ToLower())) 
+            {
+                return w.weaponSprite;
+            }
         }
         return null;
     }

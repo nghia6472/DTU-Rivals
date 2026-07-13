@@ -19,7 +19,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     private bool syncedIsAiming;
 
     private Vector3 smoothLookAtPosition; 
-    private Quaternion currentPivotRotation; // Biến lưu góc xoay chuẩn
+    private Quaternion currentPivotRotation;
     private float rightIKWeight;
     private float leftIKWeight;
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 
 public class KillFeedItem : MonoBehaviour
 {
@@ -11,22 +12,49 @@ public class KillFeedItem : MonoBehaviour
 
     [Header("Settings")]
     public float displayTime = 4f;
+    public float fadeOutTime = 1f;
+
+    private CanvasGroup canvasGroup;
 
     public void Setup(string killerName, string victimName, Sprite icon)
     {
-        killerText.text = killerName;
-        victimText.text = victimName;
+        if (killerText != null) killerText.text = killerName;
+        if (victimText != null) victimText.text = victimName;
         
-        if (icon != null)
+        if (weaponIcon != null)
         {
-            weaponIcon.sprite = icon;
-            weaponIcon.gameObject.SetActive(true);
-        }
-        else
-        {
-            weaponIcon.gameObject.SetActive(false);
+            if (icon != null)
+            {
+                weaponIcon.sprite = icon;
+                weaponIcon.gameObject.SetActive(true);
+            }
+            else
+            {
+                weaponIcon.gameObject.SetActive(false);
+            }
         }
 
-        Destroy(gameObject, displayTime);
+        canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+
+        StartCoroutine(FadeOutRoutine());
+    }
+
+    private IEnumerator FadeOutRoutine()
+    {
+        yield return new WaitForSeconds(displayTime);
+
+        float timer = 0f;
+        while (timer < fadeOutTime)
+        {
+            timer += Time.deltaTime;
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = Mathf.Lerp(1f, 0f, timer / fadeOutTime);
+            }
+            yield return null;
+        }
+
+        Destroy(gameObject);
     }
 }
