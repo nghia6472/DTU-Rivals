@@ -18,6 +18,11 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     private bool syncedFiringMode;
     private bool syncedIsAiming;
 
+    private Vector3 smoothLookAtPosition; 
+    private Quaternion currentPivotRotation; // Biến lưu góc xoay chuẩn
+    private float rightIKWeight;
+    private float leftIKWeight;
+
     void Awake()
     {
         if (photonView.IsMine)
@@ -46,9 +51,9 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     {
         if (stream.IsWriting)
         {
-            Vector3 lookPos = (juController != null) ? juController.GetLookPosition() : Vector3.zero;
-            bool isFiring = (juController != null) ? juController.FiringMode : false;
-            bool isAiming = (juController != null) ? juController.IsAiming : false;
+            Vector3 lookPos = juController != null ? juController.GetLookPosition() : Vector3.zero;
+            bool isFiring = juController != null && juController.FiringMode;
+            bool isAiming = juController != null && juController.IsAiming;
 
             stream.SendNext(lookPos);
             stream.SendNext(isFiring);
@@ -79,30 +84,35 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
 
                 if (juController.HoldableItemInUseRightHand is Weapon wR) wR.GenerateProceduralAnimation = false;
                 if (juController.HoldableItemInUseLeftHand is Weapon wL) wL.GenerateProceduralAnimation = false;
+                if (smoothLookAtPosition == Vector3.zero) smoothLookAtPosition = syncedLookAtPosition;
+                smoothLookAtPosition = Vector3.Lerp(smoothLookAtPosition, syncedLookAtPosition, 15f * Time.deltaTime);
 
-                if (juController.PivotItemRotation != null && syncedLookAtPosition != Vector3.zero && syncedFiringMode)
+                if (juController.PivotItemRotation != null && syncedFiringMode && smoothLookAtPosition != Vector3.zero)
                 {
-                    Vector3 aimDirection = syncedLookAtPosition - juController.PivotItemRotation.transform.position;
-                    if (aimDirection.sqrMagnitude > 0.01f)
+                    Vector3 aimDir = smoothLookAtPosition - juController.PivotItemRotation.transform.position;
+                    if (aimDir.sqrMagnitude > 0.01f)
                     {
-                        Quaternion targetRotation = Quaternion.LookRotation(aimDirection);
-                        targetRotation = Quaternion.Euler(targetRotation.eulerAngles.x, targetRotation.eulerAngles.y, 0);
-                        
-                        juController.PivotItemRotation.transform.rotation = Quaternion.Lerp(
-                            juController.PivotItemRotation.transform.rotation, 
-                            targetRotation, 
-                            30f * Time.deltaTime
-                        );
+                        Quaternion targetRot = Quaternion.LookRotation(aimDir);
+                        targetRot = Quaternion.Euler(targetRot.eulerAngles.x, targetRot.eulerAngles.y, 0);
+                        currentPivotRotation = Quaternion.Lerp(currentPivotRotation, targetRot, 25f * Time.deltaTime);
                     }
                 }
+                else
+                {
+                    currentPivotRotation = Quaternion.Lerp(currentPivotRotation, transform.rotation, 15f * Time.deltaTime);
+                }
 
-                float targetWeight = syncedFiringMode ? 1f : 0f;
-                float blendSpeed = 25f * Time.deltaTime; 
+                bool hasLeftHandIK = juController.HoldableItemInUseRightHand != null && juController.HoldableItemInUseRightHand.OppositeHandPosition != null;
+                float targetLegs = syncedFiringMode ? 1f : 0f;
+                float targetRightArm = syncedFiringMode ? 1f : 0f;
+                float targetBothArms = syncedFiringMode && hasLeftHandIK ? 1f : 0f;
 
-                anim.SetLayerWeight(1, Mathf.MoveTowards(anim.GetLayerWeight(1), targetWeight, blendSpeed));
-                anim.SetLayerWeight(2, Mathf.MoveTowards(anim.GetLayerWeight(2), targetWeight, blendSpeed));
-                anim.SetLayerWeight(3, Mathf.MoveTowards(anim.GetLayerWeight(3), targetWeight, blendSpeed));
-                anim.SetLayerWeight(4, Mathf.MoveTowards(anim.GetLayerWeight(4), targetWeight, blendSpeed));
+                float blendSpeed = 15f * Time.deltaTime; 
+
+                anim.SetLayerWeight(1, Mathf.MoveTowards(anim.GetLayerWeight(1), targetLegs, blendSpeed));
+                anim.SetLayerWeight(2, Mathf.MoveTowards(anim.GetLayerWeight(2), targetRightArm, blendSpeed));
+                anim.SetLayerWeight(3, Mathf.MoveTowards(anim.GetLayerWeight(3), 0f, blendSpeed)); 
+                anim.SetLayerWeight(4, Mathf.MoveTowards(anim.GetLayerWeight(4), targetBothArms, blendSpeed));
 
                 if (juController.AnimatorParameters != null)
                 {
@@ -123,7 +133,6 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
         if (juInventory != null)
         {
             int currentID = juInventory.CurrentRightHandItemID;
-            
             if (currentID != lastWeaponID)
             {
                 photonView.RPC(nameof(RPC_SyncWeapon), RpcTarget.OthersBuffered, currentID);
@@ -136,10 +145,22 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     {
         if (!photonView.IsMine && anim != null && juController != null && !juController.IsDead)
         {
-            if (syncedFiringMode)
+            if (juController.PivotItemRotation != null && juController.HumanoidSpine != null)
             {
-                anim.SetLookAtWeight(1f, 0.3f, 0.8f, 1f, 0.5f);
-                anim.SetLookAtPosition(syncedLookAtPosition);
+                juController.PivotItemRotation.transform.position = juController.HumanoidSpine.position;
+                juController.PivotItemRotation.transform.rotation = currentPivotRotation;
+            }
+
+            bool hasLeftHandIK = juController.HoldableItemInUseRightHand != null && juController.HoldableItemInUseRightHand.OppositeHandPosition != null;
+            float targetIK = syncedFiringMode ? 1f : 0f;
+            
+            rightIKWeight = Mathf.MoveTowards(rightIKWeight, targetIK, 10f * Time.deltaTime);
+            leftIKWeight = Mathf.MoveTowards(leftIKWeight, hasLeftHandIK ? targetIK : 0f, 10f * Time.deltaTime);
+
+            if (syncedFiringMode || rightIKWeight > 0f)
+            {
+                anim.SetLookAtWeight(rightIKWeight, 0.3f, 0.8f, 1f, 0.5f);
+                anim.SetLookAtPosition(smoothLookAtPosition);
 
                 if (juController.HoldableItemInUseRightHand != null && juController.WeaponHoldingPositions != null)
                 {
@@ -147,17 +168,20 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
                     if (wieldID >= 0 && wieldID < juController.WeaponHoldingPositions.WeaponPositionTransform.Count)
                     {
                         Transform rightHandTarget = juController.WeaponHoldingPositions.WeaponPositionTransform[wieldID];
-                        
-                        anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 1f);
-                        anim.SetIKRotationWeight(AvatarIKGoal.RightHand, 1f);
+
+                        rightHandTarget.localPosition = juController.WeaponHoldingPositions._storedLocalPositions[wieldID];
+                        rightHandTarget.localRotation = juController.WeaponHoldingPositions._storedLocalRotations[wieldID];
+
+                        anim.SetIKPositionWeight(AvatarIKGoal.RightHand, rightIKWeight);
+                        anim.SetIKRotationWeight(AvatarIKGoal.RightHand, rightIKWeight);
                         anim.SetIKPosition(AvatarIKGoal.RightHand, rightHandTarget.position);
                         anim.SetIKRotation(AvatarIKGoal.RightHand, rightHandTarget.rotation);
 
-                        if (juController.HoldableItemInUseRightHand.OppositeHandPosition != null)
+                        if (hasLeftHandIK)
                         {
                             Transform leftHandTarget = juController.HoldableItemInUseRightHand.OppositeHandPosition;
-                            anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, 1f);
-                            anim.SetIKRotationWeight(AvatarIKGoal.LeftHand, 1f);
+                            anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, leftIKWeight);
+                            anim.SetIKRotationWeight(AvatarIKGoal.LeftHand, leftIKWeight);
                             anim.SetIKPosition(AvatarIKGoal.LeftHand, leftHandTarget.position);
                             anim.SetIKRotation(AvatarIKGoal.LeftHand, leftHandTarget.rotation);
                         }
