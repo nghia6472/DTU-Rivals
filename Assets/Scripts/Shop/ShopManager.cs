@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 using JUTPS; 
 using JUTPS.WeaponSystem;
+using JUTPS.InventorySystem;
 
 public class ShopManager : MonoBehaviour
 {
@@ -21,7 +22,7 @@ public class ShopManager : MonoBehaviour
 
     private Dictionary<string, int> weaponPriceDictionary = new Dictionary<string, int>()
     {
-        { "Anubis", 0 },
+        { "Rabbit", 0 },
         { "Ceasar", 500 },
         { "Mustang", 800 },
         { "Solar", 2000 },
@@ -32,7 +33,7 @@ public class ShopManager : MonoBehaviour
 
     private Dictionary<string, string> weaponCategoryDictionary = new Dictionary<string, string>()
     {
-        { "Anubis", "Pistol" },
+        { "Rabbit", "Pistol" },
         { "Ceasar", "Primary" },
         { "Mustang", "Primary" },
         { "Solar", "Primary" },
@@ -43,7 +44,6 @@ public class ShopManager : MonoBehaviour
 
     private List<string> weaponsBoughtThisRound = new List<string>();
     private bool wasPrepPhase = false;
-    
     private int currentArmorPricePaid = 0; 
 
     private void Update()
@@ -93,19 +93,19 @@ public class ShopManager : MonoBehaviour
 
         GameObject localPlayer = GetLocalPlayer();
         if (localPlayer == null) return;
+        JUInventory inventory = localPlayer.GetComponent<JUInventory>();
+        if (inventory == null) return;
 
         string targetCategory = weaponCategoryDictionary.ContainsKey(weaponName) ? weaponCategoryDictionary[weaponName] : "Primary";
         int refundAmount = 0;
         string oldWeaponToDisable = "";
 
-        Weapon[] allWeapons = localPlayer.GetComponentsInChildren<Weapon>(true);
-        foreach (Weapon w in allWeapons)
+        foreach (var item in inventory.HoldableItensRightHand)
         {
-            string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
-
+            string wName = item.ItemName;
             if (weaponCategoryDictionary.ContainsKey(wName) && weaponCategoryDictionary[wName] == targetCategory)
             {
-                if (w.gameObject.activeInHierarchy)
+                if (item.Unlocked)
                 {
                     if (wName == weaponName) return;
 
@@ -124,12 +124,10 @@ public class ShopManager : MonoBehaviour
         if (currentMoney >= actualCost)
         {
             SubtractMoney(actualCost);
-            
             weaponPriceDictionary[weaponName] = price;
             weaponsBoughtThisRound.Add(weaponName);
 
-            EquipWeaponInJU(localPlayer, oldWeaponToDisable, weaponName);
-
+            EquipWeaponInJU(inventory, oldWeaponToDisable, weaponName);
             CloseShop();
         }
         else
@@ -150,12 +148,7 @@ public class ShopManager : MonoBehaviour
         if (localPlayer == null) return;
 
         JUHealth health = localPlayer.GetComponent<JUHealth>();
-        if (health == null) return;
-
-        if (health.Armor >= targetArmorAmount) 
-        {
-            return;
-        }
+        if (health == null || health.Armor >= targetArmorAmount) return;
 
         int refundAmount = currentArmorPricePaid;
         int actualCost = targetPrice - refundAmount;
@@ -182,17 +175,10 @@ public class ShopManager : MonoBehaviour
     {
         isShopOpen = !isShopOpen;
         weaponShopPanel.SetActive(isShopOpen);
-
         JUTPS.CameraSystems.JUCameraController.LockMouse(!isShopOpen, !isShopOpen);
 
-        if (isShopOpen)
-        {
-            MatchUIManager.Instance?.HideJUTPSUI();
-        }
-        else
-        {
-            MatchUIManager.Instance?.ShowJUTPSUI();
-        }
+        if (isShopOpen) MatchUIManager.Instance?.HideJUTPSUI();
+        else MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
     public void CloseShop()
@@ -201,37 +187,28 @@ public class ShopManager : MonoBehaviour
 
         isShopOpen = false;
         weaponShopPanel.SetActive(false);
-
         JUTPS.CameraSystems.JUCameraController.LockMouse(true, true);
-        
         MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
-    public void SellPistol()
-    {
-        SellWeaponByCategory("Pistol", "Anubis");
-    }
-
-    public void SellWeapon(string category)
-    {
-        SellWeaponByCategory(category, "");
-    }
+    public void SellPistol() { SellWeaponByCategory("Pistol", "Rabbit"); }
+    public void SellWeapon(string category) { SellWeaponByCategory(category, ""); }
 
     private void SellWeaponByCategory(string category, string fallbackWeapon)
     {
         GameObject localPlayer = GetLocalPlayer();
         if (localPlayer == null) return;
+        JUInventory inventory = localPlayer.GetComponent<JUInventory>();
+        if (inventory == null) return;
 
-        Weapon[] allWeapons = localPlayer.GetComponentsInChildren<Weapon>(true);
         string weaponToSell = "";
 
-        foreach (Weapon w in allWeapons)
+        foreach (var item in inventory.HoldableItensRightHand)
         {
-            string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
-
+            string wName = item.ItemName;
             if (weaponCategoryDictionary.ContainsKey(wName) && weaponCategoryDictionary[wName] == category)
             {
-                if (w.gameObject.activeInHierarchy && wName != fallbackWeapon)
+                if (item.Unlocked && wName != fallbackWeapon)
                 {
                     weaponToSell = wName;
                     break;
@@ -246,8 +223,7 @@ public class ShopManager : MonoBehaviour
             {
                 SubtractMoney(-price);
                 weaponsBoughtThisRound.Remove(weaponToSell);
-                
-                EquipWeaponInJU(localPlayer, weaponToSell, fallbackWeapon);
+                EquipWeaponInJU(inventory, weaponToSell, fallbackWeapon);
             }
         }
     }
@@ -256,7 +232,6 @@ public class ShopManager : MonoBehaviour
     {
         GameObject localPlayer = GetLocalPlayer();
         if (localPlayer == null) return;
-
         JUHealth health = localPlayer.GetComponent<JUHealth>();
         
         if (health != null && currentArmorPricePaid > 0)
@@ -267,18 +242,15 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    private void EquipWeaponInJU(GameObject player, string weaponToDisable, string weaponToEnable)
+    private void EquipWeaponInJU(JUInventory inventory, string weaponToDisable, string weaponToEnable)
     {
-        Weapon[] allWeapons = player.GetComponentsInChildren<Weapon>(true);
-        
         if (!string.IsNullOrEmpty(weaponToDisable))
         {
-            foreach (Weapon w in allWeapons)
+            foreach (var item in inventory.HoldableItensRightHand)
             {
-                string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
-                if (wName == weaponToDisable)
+                if (item.ItemName == weaponToDisable)
                 {
-                    w.gameObject.SetActive(false);
+                    item.Unlocked = false; 
                     break;
                 }
             }
@@ -286,12 +258,12 @@ public class ShopManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(weaponToEnable))
         {
-            foreach (Weapon w in allWeapons)
+            foreach (var item in inventory.HoldableItensRightHand)
             {
-                string wName = w.gameObject.name.Replace("(Clone)", "").Trim();
-                if (wName == weaponToEnable)
+                if (item.ItemName == weaponToEnable)
                 {
-                    w.gameObject.SetActive(true);
+                    item.Unlocked = true;
+                    inventory.SwitchToItem(item.ItemSwitchID, true);
                     break;
                 }
             }
