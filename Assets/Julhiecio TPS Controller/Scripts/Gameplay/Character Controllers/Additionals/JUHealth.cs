@@ -121,7 +121,7 @@ namespace JUTPS
 
             if (BloodScreenEffect)
             {
-                if (photonView == null || photonView.IsMine)
+                if (photonView != null && photonView.IsMine)
                 {
                     try { BloodScreen.PlayerTakingDamaged(); } catch { }
                 }

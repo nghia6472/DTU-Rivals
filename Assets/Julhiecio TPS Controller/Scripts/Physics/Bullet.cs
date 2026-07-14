@@ -94,12 +94,20 @@ namespace JUTPS.WeaponSystem
             if (Owner != null && hitObject.transform.root == Owner.transform.root) return;
 
             hasHit = true;
-            PhotonView ownerPv = (Owner != null) ? Owner.GetComponent<PhotonView>() : null;
             
+            PhotonView ownerPv = (Owner != null) ? Owner.GetComponent<PhotonView>() : null;
             string killerName = (ownerPv != null) ? ownerPv.Owner.NickName : "Unknown";
             
-            Weapon wp = GetComponentInParent<Weapon>();
-            string weaponName = (wp != null) ? wp.ItemName : this.gameObject.name.Replace("(Clone)", "").Trim();
+            string weaponName = this.gameObject.name.Replace("(Clone)", "").Trim(); 
+            
+            if (Owner != null)
+            {
+                var juController = Owner.GetComponent<JUTPS.JUCharacterController>();
+                if (juController != null && juController.HoldableItemInUseRightHand != null)
+                {
+                    weaponName = juController.HoldableItemInUseRightHand.ItemName;
+                }
+            }
 
             float finalDamage = BulletDamage;
             bool canDealDamage = true; 
@@ -113,7 +121,7 @@ namespace JUTPS.WeaponSystem
             {
                 if (hitObject.TryGetComponent(out DamageableBodyPart bodyPart))
                 {
-                    finalDamage = bodyPart.DoDamage(BulletDamage);
+                    finalDamage = BulletDamage * bodyPart.DamageMultiplier;
                     JUHealth health = hitObject.GetComponentInParent<JUHealth>();
                     if (health != null) health.DoDamage(finalDamage, killerName, weaponName, hitPoint);
                 }
