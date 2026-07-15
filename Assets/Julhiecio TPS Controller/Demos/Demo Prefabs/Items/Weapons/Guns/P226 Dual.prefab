@@ -406,13 +406,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   BulletsPerMagazine: 16
-  TotalBullets: 64
+  TotalBullets: 48
   BulletsAmounts: 16
   NumberOfShotgunBulletsPerShot: 12
   InfiniteAmmo: 0
   Fire_Rate: 0.1
   CurrentFireRateToShoot: 0
-  Precision: 25
+  Precision: 100
   LossOfAccuracyPerShot: 1
   ShotErrorProbability: 0
   BulletPrefab: {fileID: 3163126826636465162, guid: 02e0e3a4e7ef532438a19a6e72cc7503, type: 3}

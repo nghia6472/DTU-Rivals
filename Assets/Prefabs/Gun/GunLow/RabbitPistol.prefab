@@ -293,9 +293,9 @@ MonoBehaviour:
   RaycastingLayers:
     serializedVersion: 2
     m_Bits: 512
-  BulletsPerMagazine: 16
-  TotalBullets: 32
-  BulletsAmounts: 16
+  BulletsPerMagazine: 12
+  TotalBullets: 36
+  BulletsAmounts: 12
   NumberOfShotgunBulletsPerShot: 12
   InfiniteAmmo: 0
   Fire_Rate: 0.1

@@ -16,16 +16,13 @@ namespace JUTPS.InventorySystem.UI
         public Sprite EmptySprite;
         public Image Icon;
         public Text ItemName;
-        public Text ItemQuantity;
         public GameObject BulletLabel;
         public Text BulletQuantity;
-        public Image ItemHealth;
+
         void Start()
         {
-            //Player = JUGameManager.PlayerController;
         }
 
-        // Update is called once per frame
         void Update()
         {
             if (Player == null)
@@ -40,48 +37,43 @@ namespace JUTPS.InventorySystem.UI
 
             if (CurrentItem == null)
             {
-                Icon.sprite = EmptySprite;
-                BulletLabel.SetActive(false);
-                ItemName.text = "Hand";
-                ItemQuantity.text = "";
-                ItemHealth.fillAmount = 1;
+                if (Icon != null) Icon.sprite = EmptySprite;
+                if (BulletLabel != null) BulletLabel.SetActive(false);
+                if (ItemName != null) ItemName.text = "Hand";
             }
             else
             {
                 if (CurrentItem is Weapon)
                 {
-                    Icon.sprite = CurrentItem.ItemIcon;
-                    ItemName.text = CurrentItem.ItemName;
-                    ItemQuantity.text = CurrentItem.ItemQuantity + "/" + CurrentItem.MaxItemQuantity;
+                    if (Icon != null) Icon.sprite = CurrentItem.ItemIcon;
+                    if (ItemName != null) ItemName.text = CurrentItem.ItemName;
 
-                    BulletLabel.SetActive(true);
-                    BulletQuantity.text = ((Weapon)CurrentItem).BulletsAmounts + "/" + ((Weapon)CurrentItem).TotalBullets;
-                    ItemHealth.fillAmount = (float)((Weapon)CurrentItem).BulletsAmounts / (float)((Weapon)CurrentItem).BulletsPerMagazine;
+                    if (BulletLabel != null) BulletLabel.SetActive(true);
+                    if (BulletQuantity != null) 
+                    {
+                        string currentAmmo = ((Weapon)CurrentItem).BulletsAmounts.ToString();
+                        string totalAmmo = ((Weapon)CurrentItem).TotalBullets.ToString();
+                        BulletQuantity.text = "<color=red>" + currentAmmo + "</color>/" + totalAmmo;
+                    }
                     return;
                 }
 
                 if (CurrentItem is JUHoldableItem || CurrentItem is ThrowableItem)
                 {
-                    Icon.sprite = CurrentItem.ItemIcon;
-                    ItemName.text = CurrentItem.ItemName;
-                    ItemQuantity.text = CurrentItem.ItemQuantity + "/" + CurrentItem.MaxItemQuantity;
+                    if (Icon != null) Icon.sprite = CurrentItem.ItemIcon;
+                    if (ItemName != null) ItemName.text = CurrentItem.ItemName;
 
-                    BulletLabel.SetActive(false);
-                    ItemHealth.fillAmount = (float)CurrentItem.ItemQuantity / (float)CurrentItem.MaxItemQuantity;
+                    if (BulletLabel != null) BulletLabel.SetActive(false);
                 }
 
                 if (CurrentItem is MeleeWeapon)
                 {
-                    Icon.sprite = CurrentItem.ItemIcon;
-                    ItemName.text = CurrentItem.ItemName;
-                    ItemQuantity.text = CurrentItem.ItemQuantity + "/" + CurrentItem.MaxItemQuantity;
+                    if (Icon != null) Icon.sprite = CurrentItem.ItemIcon;
+                    if (ItemName != null) ItemName.text = CurrentItem.ItemName;
 
-                    BulletLabel.SetActive(false);
-                    ItemHealth.fillAmount = (float)((MeleeWeapon)CurrentItem).MeleeWeaponHealth / 100;
-
+                    if (BulletLabel != null) BulletLabel.SetActive(false);
                 }
             }
         }
     }
-
 }
