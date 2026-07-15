@@ -1345,7 +1345,7 @@ MonoBehaviour:
     m_Bits: 71681
   CrosshairRaycastLayerMask:
     serializedVersion: 2
-    m_Bits: 262657
+    m_Bits: 16897
   LockCursor: 1
   HideCursor: 1
   CustomCameraStates: []

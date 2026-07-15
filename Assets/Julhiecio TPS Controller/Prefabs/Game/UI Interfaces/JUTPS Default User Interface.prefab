@@ -1760,10 +1760,8 @@ MonoBehaviour:
   EmptySprite: {fileID: 21300000, guid: 9f3660465497d254d95204f68fe1b6c2, type: 3}
   Icon: {fileID: 2709735696096698318}
   ItemName: {fileID: 136997174145907298}
-  ItemQuantity: {fileID: 0}
   BulletLabel: {fileID: 2228757307407033504}
   BulletQuantity: {fileID: 544574550368230089}
-  ItemHealth: {fileID: 0}
 --- !u!1 &1732170386285401933
 GameObject:
   m_ObjectHideFlags: 0
@@ -2725,7 +2723,6 @@ GameObject:
   - component: {fileID: 8594836652173809622}
   - component: {fileID: 1245077898203681856}
   - component: {fileID: 5402597610358624879}
-  - component: {fileID: 955570333779382852}
   - component: {fileID: 9144090633579240716}
   m_Layer: 5
   m_Name: JUTPS Default User Interface
@@ -2895,66 +2892,6 @@ MonoBehaviour:
   OnContinue:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &955570333779382852
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8103260765398148013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1e10501a59849b4da17ce0538caedb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  MoveHorizontal: 0
-  MoveVertical: 0
-  RotateHorizontal: 0
-  RotateVertical: 0
-  PressedShooting: 0
-  PressedAiming: 0
-  PressedReload: 0
-  PressedRun: 0
-  PressedJump: 0
-  PressedPunch: 0
-  PressedCrouch: 0
-  PressedProne: 0
-  PressedRoll: 0
-  PressedPickup: 0
-  PressedInteract: 0
-  PressedNextItem: 0
-  PressedPreviousItem: 0
-  PressedShootingDown: 0
-  PressedAimingDown: 0
-  PressedReloadDown: 0
-  PressedRunDown: 0
-  PressedJumpDown: 0
-  PressedPunchDown: 0
-  PressedCrouchDown: 0
-  PressedProneDown: 0
-  PressedRollDown: 0
-  PressedPickupDown: 0
-  PressedInteractDown: 0
-  PressedNextItemDown: 0
-  PressedPreviousItemDown: 0
-  PressedOpenInventoryDown: 0
-  PressedShootingUp: 0
-  PressedAimingUp: 0
-  PressedReloadUp: 0
-  PressedRunUp: 0
-  PressedJumpUp: 0
-  PressedPunchUp: 0
-  PressedCrouchUp: 0
-  PressedProneUp: 0
-  PressedRollUp: 0
-  PressedPickupUp: 0
-  PressedInteractUp: 0
-  PressedNextItemUp: 0
-  PressedPreviousItemUp: 0
-  CustomTouchButton: []
-  CustomTouchfield: []
-  CustomJoystickVirtual: []
-  CustomButton: []
 --- !u!114 &9144090633579240716
 MonoBehaviour:
   m_ObjectHideFlags: 0

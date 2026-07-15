@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Photon.Pun;
 
 namespace JUTPS.FX
 {
@@ -14,18 +15,36 @@ namespace JUTPS.FX
         Image img;
         float healthvalue;
         Color currentColor;
+
         void Start()
         {
-            var player = GameObject.FindGameObjectWithTag("Player");
-            pl = (player != null) ? player.GetComponent<JUTPS.CharacterBrain.JUCharacterBrain>() : null;
             img = GetComponent<Image>();
             instance = this;
+            FindLocalPlayer();
         }
 
-        // Update is called once per frame
+        void FindLocalPlayer()
+        {
+            GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+            foreach (GameObject p in players)
+            {
+                PhotonView pv = p.GetComponent<PhotonView>();
+                if (pv != null && pv.IsMine)
+                {
+                    pl = p.GetComponent<JUTPS.CharacterBrain.JUCharacterBrain>();
+                    break;
+                }
+            }
+        }
+
         void Update()
         {
-            if (pl == null) return;
+            if (pl == null)
+            {
+                FindLocalPlayer();
+                return;
+            }
+
             if (pl.CharacterHealth != null)
             {
                 healthvalue = Mathf.Lerp(healthvalue, pl.CharacterHealth.Health / pl.CharacterHealth.MaxHealth, 15 * Time.deltaTime);
@@ -33,14 +52,15 @@ namespace JUTPS.FX
                 img.color = Color.Lerp(img.color, currentColor, 5 * Time.deltaTime);
             }
         }
+
         private void PlayerHasHited()
         {
             img.color = Color.white;
         }
+
         public static void PlayerTakingDamaged()
         {
             if (instance == null) { return; }
-
             instance.PlayerHasHited();
         }
     }

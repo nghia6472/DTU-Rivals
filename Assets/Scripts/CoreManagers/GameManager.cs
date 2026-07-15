@@ -239,8 +239,14 @@ public class GameManager : MonoBehaviourPunCallbacks
         Transform[] selectedSpawns = (myTeam == "TeamA") ? teamASpawnPoints : teamBSpawnPoints;
         Transform spawnTransform = selectedSpawns[myIndex % selectedSpawns.Length];
 
-        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, spawnTransform.position, spawnTransform.rotation);
+        Vector3 finalSpawnPos = spawnTransform.position;
+        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * 1.2f;
+        finalSpawnPos += new Vector3(randomOffset.x, 0, randomOffset.y);
+
+        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, finalSpawnPos, spawnTransform.rotation);
         
+        StartCoroutine(FixPlayerOrientation(myPlayerInstance, spawnTransform));
+
         roundStartArmor = 0;
         string savedPrimary = "";
         string savedSecondary = "";
@@ -300,6 +306,40 @@ public class GameManager : MonoBehaviourPunCallbacks
         UpdateArmorUI(roundStartArmor);
         ActivateHitMarkerEffect();
         MatchUIManager.Instance?.ShowJUTPSUI();
+    }
+
+    private IEnumerator FixPlayerOrientation(GameObject playerObj, Transform spawnPoint)
+    {
+        yield return new WaitForSeconds(0.1f);
+
+        if (playerObj != null)
+        {
+            Rigidbody rb = playerObj.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.rotation = spawnPoint.rotation;
+            }
+
+            playerObj.transform.rotation = spawnPoint.rotation;
+
+            JUTPS.JUCharacterController tpsController = playerObj.GetComponent<JUTPS.JUCharacterController>();
+            if (tpsController != null && tpsController.MyPivotCamera != null)
+            {
+                Transform camPivot = tpsController.MyPivotCamera.transform;
+
+                Vector3 targetEuler = spawnPoint.eulerAngles;
+                camPivot.rotation = Quaternion.Euler(0f, targetEuler.y, 0f);
+
+                Behaviour camBehaviour = tpsController.MyPivotCamera as Behaviour;
+                if (camBehaviour != null)
+                {
+                    camBehaviour.enabled = false;
+                    camBehaviour.enabled = true;
+                }
+            }
+        }
     }
 
     private void CheckAllPlayersReady()

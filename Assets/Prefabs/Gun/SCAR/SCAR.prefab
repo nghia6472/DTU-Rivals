@@ -213,7 +213,7 @@ MonoBehaviour:
   CameraPosition: {x: 19.269566, y: 1.6326524, z: 27.595827}
   RaycastingLayers:
     serializedVersion: 2
-    m_Bits: 105217
+    m_Bits: 16897
   BulletsPerMagazine: 32
   TotalBullets: 128
   BulletsAmounts: 32
