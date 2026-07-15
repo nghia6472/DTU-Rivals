@@ -96,16 +96,19 @@ namespace JUTPS.WeaponSystem
             hasHit = true;
             
             PhotonView ownerPv = (Owner != null) ? Owner.GetComponent<PhotonView>() : null;
-            string killerName = (ownerPv != null) ? ownerPv.Owner.NickName : "Unknown";
+            string killerName = (ownerPv != null && ownerPv.Owner != null) ? ownerPv.Owner.NickName : "Unknown";
             
-            string weaponName = this.gameObject.name.Replace("(Clone)", "").Trim(); 
+            string weaponName = this.gameObject.name.Replace("(Clone)", "").Trim();
             
             if (Owner != null)
             {
-                var juController = Owner.GetComponent<JUTPS.JUCharacterController>();
-                if (juController != null && juController.HoldableItemInUseRightHand != null)
+                if (Owner.TryGetComponent(out JUTPS.InventorySystem.JUInventory inventory))
                 {
-                    weaponName = juController.HoldableItemInUseRightHand.ItemName;
+                    var rightHandItem = inventory.HoldableItemInUseInRightHand;
+                    if (rightHandItem != null && !string.IsNullOrEmpty(rightHandItem.ItemName))
+                    {
+                        weaponName = rightHandItem.ItemName;
+                    }
                 }
             }
 

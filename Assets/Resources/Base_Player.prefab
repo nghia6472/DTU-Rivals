@@ -31,7 +31,7 @@ GameObject:
   - component: {fileID: 8994305530263797262}
   - component: {fileID: -4196852838566370120}
   - component: {fileID: -6460855963985147089}
-  m_Layer: 6
+  m_Layer: 2
   m_Name: Base_Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -1139,7 +1139,7 @@ GameObject:
   - component: {fileID: 1100059347490169110}
   m_Layer: 9
   m_Name: mixamorig:LeftHandRing1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1169,7 +1169,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9072474355878738665}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandRing3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1203,7 +1203,7 @@ GameObject:
   - component: {fileID: 878354209039177099}
   m_Layer: 9
   m_Name: mixamorig:RightHandThumb1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1235,7 +1235,7 @@ GameObject:
   - component: {fileID: 631999398114908432}
   m_Layer: 9
   m_Name: mixamorig:RightHandIndex1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1267,7 +1267,7 @@ GameObject:
   - component: {fileID: 6941994752650518190}
   m_Layer: 9
   m_Name: mixamorig:LeftHandMiddle1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1300,7 +1300,7 @@ GameObject:
   - component: {fileID: 5030087940996393464}
   - component: {fileID: 8520091556472240910}
   - component: {fileID: 2566932107611337092}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: ThirdPerson Camera Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1345,7 +1345,7 @@ MonoBehaviour:
     m_Bits: 71681
   CrosshairRaycastLayerMask:
     serializedVersion: 2
-    m_Bits: 262145
+    m_Bits: 262657
   LockCursor: 1
   HideCursor: 1
   CustomCameraStates: []
@@ -1475,21 +1475,19 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1422237671312893049}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6f45ba71c7b8bd439d293e5a72eab0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   DistanceToDetect: 100
-  AssistentForce: 15
+  AssistentForce: 5
   TargetLayer:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 512
   TargetsTagsAndOffsets:
-  - Tag: Player
-    UpOffset: 1
-  - Tag: Enemy
-    UpOffset: 1
+  - Tag: Skin
+    UpOffset: 0
 --- !u!114 &2566932107611337092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1514,7 +1512,7 @@ GameObject:
   - component: {fileID: 4282436886335638839}
   m_Layer: 9
   m_Name: mixamorig:LeftHandPinky1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1546,7 +1544,7 @@ GameObject:
   - component: {fileID: 4964461896549317104}
   m_Layer: 9
   m_Name: mixamorig:RightToe_End
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1581,7 +1579,7 @@ GameObject:
   - component: {fileID: 6063951627818795588}
   m_Layer: 9
   m_Name: mixamorig:Head
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1726,7 +1724,7 @@ GameObject:
   - component: {fileID: 779538753489749964}
   m_Layer: 9
   m_Name: mixamorig:LeftArm
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1868,13 +1866,13 @@ GameObject:
   m_Component:
   - component: {fileID: 6733924765978649273}
   - component: {fileID: 3767925837574381895}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Small Gun Prevent Cliping
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &6733924765978649273
 Transform:
   m_ObjectHideFlags: 0
@@ -1923,7 +1921,7 @@ GameObject:
   - component: {fileID: 8230362835160311231}
   m_Layer: 9
   m_Name: mixamorig:LeftUpLeg
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2064,7 +2062,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8739672121377132054}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandPinky2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2098,7 +2096,7 @@ GameObject:
   - component: {fileID: 680096790992056376}
   m_Layer: 9
   m_Name: mixamorig:RightHandMiddle1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2130,7 +2128,7 @@ GameObject:
   - component: {fileID: 7239172779290475611}
   m_Layer: 9
   m_Name: mixamorig:RightHandPinky1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2160,7 +2158,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2685961327475736951}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandRing2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2192,7 +2190,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4356838986011103583}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandPinky3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2226,7 +2224,7 @@ GameObject:
   - component: {fileID: 1564547749005251445}
   m_Layer: 9
   m_Name: mixamorig:LeftHandThumb1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2262,7 +2260,7 @@ GameObject:
   - component: {fileID: 925541849592175727}
   m_Layer: 9
   m_Name: mixamorig:LeftForeArm
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2406,7 +2404,7 @@ GameObject:
   - component: {fileID: 626190622292152281}
   m_Layer: 9
   m_Name: mixamorig:Spine2
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2438,7 +2436,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4928916853334496468}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandRing4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2469,7 +2467,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9081527230988797710}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandThumb4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2506,7 +2504,7 @@ GameObject:
   - component: {fileID: 1820147238191525304}
   m_Layer: 9
   m_Name: mixamorig:RightLeg
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2649,7 +2647,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4773501189982176199}
   - component: {fileID: 2479016271756981065}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Left Hand Small Weapon Position
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2698,7 +2696,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2144150485657929578}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2732,7 +2730,7 @@ GameObject:
   - component: {fileID: 1068605283777154882}
   m_Layer: 9
   m_Name: mixamorig:RightFoot
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2764,7 +2762,7 @@ GameObject:
   - component: {fileID: 1982914007672482661}
   m_Layer: 9
   m_Name: mixamorig:RightToeBase
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2794,7 +2792,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4323532126005470166}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandMiddle3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2831,7 +2829,7 @@ GameObject:
   - component: {fileID: 7031556437476516415}
   - component: {fileID: 4622714875223843856}
   - component: {fileID: 3780697084982963303}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -3047,7 +3045,7 @@ GameObject:
   - component: {fileID: 2837520700815100974}
   m_Layer: 9
   m_Name: mixamorig:Spine
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3078,13 +3076,13 @@ GameObject:
   m_Component:
   - component: {fileID: 7607180968561561279}
   - component: {fileID: 4109675314699795695}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Big Weapon Position Reference
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &7607180968561561279
 Transform:
   m_ObjectHideFlags: 0
@@ -3128,13 +3126,13 @@ GameObject:
   m_Component:
   - component: {fileID: 6180423735107255362}
   - component: {fileID: 4030777603818473188}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Big Gun Prevent Clipping
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &6180423735107255362
 Transform:
   m_ObjectHideFlags: 0
@@ -3179,7 +3177,7 @@ GameObject:
   - component: {fileID: 290593415390817378}
   m_Layer: 9
   m_Name: mixamorig:LeftFoot
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3215,7 +3213,7 @@ GameObject:
   - component: {fileID: 2839251884829215100}
   m_Layer: 9
   m_Name: mixamorig:RightForeArm
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3358,13 +3356,13 @@ GameObject:
   m_Component:
   - component: {fileID: 4568205919122144275}
   - component: {fileID: 2362566791107834894}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Flash Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &4568205919122144275
 Transform:
   m_ObjectHideFlags: 0
@@ -3407,7 +3405,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1614606083489927407}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandMiddle3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3439,7 +3437,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1279174577627610053}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3471,7 +3469,7 @@ GameObject:
   m_Component:
   - component: {fileID: 733201593484057610}
   - component: {fileID: 7131129937460637242}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Small Weapon Position Reference
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3522,7 +3520,7 @@ GameObject:
   - component: {fileID: 3535065842429182909}
   m_Layer: 9
   m_Name: mixamorig:LeftToe_End
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3551,7 +3549,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6521558942580537310}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandMiddle2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3583,7 +3581,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6906794239291604343}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandRing4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3614,7 +3612,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3057461526899107351}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Camera Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3646,7 +3644,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 591877716685299537}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandPinky4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3677,7 +3675,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2146406730893191867}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandThumb2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3709,7 +3707,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6742967360913225173}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandRing3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3743,7 +3741,7 @@ GameObject:
   - component: {fileID: 838952697254646896}
   m_Layer: 9
   m_Name: mixamorig:Neck
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3775,7 +3773,7 @@ GameObject:
   - component: {fileID: 4569138822468129447}
   m_Layer: 9
   m_Name: mixamorig:RightHandRing1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3806,7 +3804,7 @@ GameObject:
   m_Component:
   - component: {fileID: 60526709517745389}
   - component: {fileID: 5236927999335862016}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Item Wield Rotation Center
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3880,7 +3878,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1089655140004515257}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3912,7 +3910,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 822814115302124144}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandThumb3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3944,7 +3942,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1524013569005397992}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandMiddle2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3976,7 +3974,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5463694278086566969}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4014,7 +4012,7 @@ GameObject:
   - component: {fileID: 2893342759656060364}
   m_Layer: 9
   m_Name: mixamorig:LeftLeg
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4156,7 +4154,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6334166473914191955}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandPinky4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4189,7 +4187,7 @@ GameObject:
   - component: {fileID: 7962245282276052926}
   m_Layer: 9
   m_Name: mixamorig:HeadTop_End
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4220,7 +4218,7 @@ GameObject:
   - component: {fileID: 7484157357081495500}
   m_Layer: 9
   m_Name: mixamorig:RightShoulder
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4250,7 +4248,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3417436936879178366}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandThumb4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4281,7 +4279,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8402052275244017891}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4315,7 +4313,7 @@ GameObject:
   - component: {fileID: 2354392585212341511}
   m_Layer: 9
   m_Name: mixamorig:RightHand
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4357,9 +4355,9 @@ GameObject:
   m_Component:
   - component: {fileID: 8776635111137886370}
   - component: {fileID: 7165073336706164218}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: TOC_LP
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4497,7 +4495,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3446163025104994294}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Item Wielding Hands Positions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4534,7 +4532,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 376536807015982234}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandThumb2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4566,7 +4564,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8438534747635477322}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandRing2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4598,7 +4596,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3830978124133205125}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandThumb3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4630,7 +4628,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8378698423423899039}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:LeftHandMiddle4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4661,7 +4659,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1125165046524423657}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandPinky2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4693,7 +4691,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4025282984580336034}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4726,7 +4724,7 @@ GameObject:
   - component: {fileID: 3572052128225833680}
   m_Layer: 9
   m_Name: mixamorig:LeftShoulder
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4758,7 +4756,7 @@ GameObject:
   - component: {fileID: 5858383662112429253}
   m_Layer: 9
   m_Name: mixamorig:LeftHand
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4799,7 +4797,7 @@ GameObject:
   - component: {fileID: 6052453724177123248}
   m_Layer: 9
   m_Name: mixamorig:RightUpLeg
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4942,7 +4940,7 @@ GameObject:
   - component: {fileID: 5877797878676834475}
   m_Layer: 9
   m_Name: mixamorig:LeftToeBase
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4972,7 +4970,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5755963390275526469}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandPinky3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5006,7 +5004,7 @@ GameObject:
   - component: {fileID: 740675717684267733}
   m_Layer: 9
   m_Name: mixamorig:LeftHandIndex1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5041,7 +5039,7 @@ GameObject:
   - component: {fileID: 2126564064756975296}
   m_Layer: 9
   m_Name: mixamorig:Hips
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5142,7 +5140,7 @@ GameObject:
   - component: {fileID: 7486142445162715077}
   m_Layer: 9
   m_Name: mixamorig:RightArm
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5289,7 +5287,7 @@ GameObject:
   - component: {fileID: 2217959630224975779}
   m_Layer: 9
   m_Name: mixamorig:Spine1
-  m_TagString: Untagged
+  m_TagString: Skin
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5428,7 +5426,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5366816530583371771}
-  m_Layer: 9
+  m_Layer: 2
   m_Name: mixamorig:RightHandMiddle4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5458,13 +5456,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2354392585212341511}
     m_Modifications:
+    - target: {fileID: 498887664698294939, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_Name
       value: M4A1
       objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2699567156601855460, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162188961189367166, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 3331848617611806558, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5505,6 +5515,26 @@ PrefabInstance:
     - target: {fileID: 3331848617611806558, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 136.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6083344395494953046, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6138420474150848457, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6602522453590561640, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6748799810214871141, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8886329265244017465, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5980,6 +6010,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5858383662112429253}
     m_Modifications:
+    - target: {fileID: 656867656420765115, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 2261002572458860519, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: AimMode
       value: 1
@@ -6052,9 +6086,37 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 23.132996
       objectReference: {fileID: 0}
+    - target: {fileID: 5261289473874395844, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Name
       value: P226 Dual
+      objectReference: {fileID: 0}
+    - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6624238273081905882, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7582071995827300668, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8220106742947534625, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8435503260402225806, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190804340465824845, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6222,9 +6284,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2354392585212341511}
     m_Modifications:
+    - target: {fileID: 498887664698294939, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
       propertyPath: m_Name
       value: SCAR
+      objectReference: {fileID: 0}
+    - target: {fileID: 2699567156601855460, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 3331848617611806558, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6266,6 +6336,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 136.1
       objectReference: {fileID: 0}
+    - target: {fileID: 6083344395494953046, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6138420474150848457, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7411341242190227699, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8886329265244017465, guid: 73c15edce697f4d409bfd2326c8e9110, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6284,6 +6370,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2354392585212341511}
     m_Modifications:
+    - target: {fileID: 857811340335329635, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 1210570094752190334, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2113080254742490130, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2681502863711027665, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.0504
@@ -6329,8 +6427,16 @@ PrefabInstance:
       value: RabbitPistol
       objectReference: {fileID: 0}
     - target: {fileID: 3349917300126915435, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349917300126915435, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3629114530401787892, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 6511299785103071763, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6373,6 +6479,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2354392585212341511}
     m_Modifications:
+    - target: {fileID: 656867656420765115, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 2261002572458860519, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: AimMode
       value: 1
@@ -6437,13 +6547,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5261289473874395844, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Name
       value: P226 Dual
       objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6624238273081905882, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7582071995827300668, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8220106742947534625, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8435503260402225806, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 9190804340465824845, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6627,13 +6765,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 136.1
       objectReference: {fileID: 0}
+    - target: {fileID: 3685113209310873014, guid: adb104378856a7748abb638ce946bec0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
     - target: {fileID: 5649899735864999517, guid: adb104378856a7748abb638ce946bec0, type: 3}
       propertyPath: m_Name
       value: Benelli M4
       objectReference: {fileID: 0}
     - target: {fileID: 5649899735864999517, guid: adb104378856a7748abb638ce946bec0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 5649899735864999517, guid: adb104378856a7748abb638ce946bec0, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6142990378359667555, guid: adb104378856a7748abb638ce946bec0, type: 3}
+      propertyPath: m_Layer
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991222579861448848, guid: adb104378856a7748abb638ce946bec0, type: 3}
+      propertyPath: m_Layer
+      value: 17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
