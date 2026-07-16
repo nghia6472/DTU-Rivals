@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 498887664698294939}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4882204, y: 0.050706815, z: 0.8291816, w: 0.26744637}
-  m_LocalPosition: {x: -0.11743295, y: 0.012795493, z: 0.18051523}
+  m_LocalPosition: {x: -0.1068, y: 0.012795493, z: 0.1272}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -219,7 +219,7 @@ MonoBehaviour:
   BulletsAmounts: 32
   NumberOfShotgunBulletsPerShot: 12
   InfiniteAmmo: 0
-  Fire_Rate: 0.09
+  Fire_Rate: 0.1
   CurrentFireRateToShoot: 0.0933857
   Precision: 20
   LossOfAccuracyPerShot: 0.2
@@ -231,12 +231,12 @@ MonoBehaviour:
   - {fileID: 0}
   FireMode: 0
   AimMode: 1
-  CameraAimingPosition: {x: 0, y: 0.14, z: -0.1}
+  CameraAimingPosition: {x: 0, y: 0.1317, z: -0.1}
   ScopeTexture: {fileID: 0}
   CameraFOV: 30
   GenerateProceduralAnimation: 1
-  RecoilForce: 0.105
-  RecoilForceRotation: 8.5
+  RecoilForce: 0.11
+  RecoilForceRotation: 9.5
   SliderMovementAxis: 0
   GunSlider: {fileID: 0}
   SliderMovementOffset: 0.072
@@ -244,11 +244,11 @@ MonoBehaviour:
   SliderStartLocalPosition: {x: 0, y: 0, z: 0.01442367}
   WeaponPositionSpeed: 20
   WeaponRotationSpeed: 20
-  CameraRecoilMultiplier: 0.44
+  CameraRecoilMultiplier: 0.5
   BulletCasingPrefab: {fileID: 8886329265244017465}
   BulletCasingParticle: {fileID: 8630969926876806787, guid: 79e6602010da4aa4bbf28ad5706d57e5, type: 3}
   IsParticle: 1
-  ShootAudio: {fileID: 8300000, guid: 8cd46d534bac50e47ac2ce48de6e57e1, type: 3}
+  ShootAudio: {fileID: 8300000, guid: 52505e240ba3e4446bc223c8ac6f9e60, type: 3}
   ReloadAudio: {fileID: 8300000, guid: 17534bbf483d6194e802ccd8f011b494, type: 3}
   EmptyMagazineAudio: {fileID: 8300000, guid: be916288d58d41c449a94afa1c16b3dd, type: 3}
   WeaponEquipAudio: {fileID: 8300000, guid: b77e860d6e13ce24fbcd3ce025a40025, type: 3}
@@ -271,8 +271,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.05, y: 0.23075783, z: 0.70723724}
-  m_Center: {x: 0, y: -0.00089651346, z: 0.00044822693}
+  m_Size: {x: 0.05, y: 0.16720314, z: 0.49689218}
+  m_Center: {x: 0, y: 0.02844929, z: 0.09878661}
 --- !u!54 &3979216840810669336
 Rigidbody:
   m_ObjectHideFlags: 0

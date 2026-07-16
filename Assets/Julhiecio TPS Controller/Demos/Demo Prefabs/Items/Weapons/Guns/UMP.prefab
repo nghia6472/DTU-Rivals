@@ -394,7 +394,7 @@ MonoBehaviour:
   BulletsAmounts: 32
   NumberOfShotgunBulletsPerShot: 12
   InfiniteAmmo: 0
-  Fire_Rate: 0.09
+  Fire_Rate: 0.08
   CurrentFireRateToShoot: 0.0933857
   Precision: 20
   LossOfAccuracyPerShot: 0.2
