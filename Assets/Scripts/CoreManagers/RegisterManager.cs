@@ -113,20 +113,47 @@ public class RegisterManager : MonoBehaviour
 
     private void OnRegisterSuccess(RegisterPlayFabUserResult result)
     {
-        LoginManager.Instance.ShowLoginPanel(true);
-        LoginManager.Instance.usernameInput.text = regUsernameInput.text; 
-        LoginManager.Instance.ShowError("Account created successfully! Please log in.");
+        if (LoginManager.Instance != null)
+        {
+            LoginManager.Instance.ShowLoginPanel(true);
+            
+            if (LoginManager.Instance.usernameInput != null && regUsernameInput != null)
+            {
+                LoginManager.Instance.usernameInput.text = regUsernameInput.text; 
+            }
+            
+            LoginManager.Instance.ShowError("Account created successfully! Please log in.");
+        }
     }
 
     private void OnRegisterError(PlayFabError error)
     {
         string errorMessage = "Registration error!";
         
-        if (error.Error == PlayFabErrorCode.UsernameNotAvailable) errorMessage = "This login ID is already in use!";
-        else if (error.Error == PlayFabErrorCode.EmailAddressNotAvailable) errorMessage = "This email address has already been registered!";
-        else if (error.Error == PlayFabErrorCode.InvalidEmailAddress) errorMessage = "Invalid email address!";
-        else errorMessage = error.ErrorMessage; 
+        if (error.Error == PlayFabErrorCode.ConnectionError || string.IsNullOrEmpty(error.ErrorMessage)) 
+        {
+            errorMessage = "Cannot connect to server. Please check your internet connection!";
+        }
+        else if (error.Error == PlayFabErrorCode.UsernameNotAvailable) 
+        {
+            errorMessage = "This login ID is already in use!";
+        }
+        else if (error.Error == PlayFabErrorCode.EmailAddressNotAvailable) 
+        {
+            errorMessage = "This email address has already been registered!";
+        }
+        else if (error.Error == PlayFabErrorCode.InvalidEmailAddress) 
+        {
+            errorMessage = "Invalid email address!";
+        }
+        else 
+        {
+            errorMessage = error.ErrorMessage; 
+        }
 
-        LoginManager.Instance.ShowError(errorMessage);
+        if (LoginManager.Instance != null)
+        {
+            LoginManager.Instance.ShowError(errorMessage);
+        }
     }
 }

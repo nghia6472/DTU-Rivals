@@ -56,7 +56,19 @@ public class LoginManager : MonoBehaviour
             if (isRemembered)
             {
                 if (usernameInput != null) usernameInput.text = PlayerPrefs.GetString("SavedUsername", "");
-                if (passwordInput != null) passwordInput.text = PlayerPrefs.GetString("SavedPassword", "");
+                
+                if (passwordInput != null) 
+                {
+                    string savedPw = PlayerPrefs.GetString("SavedPassword", "");
+                    if (!string.IsNullOrEmpty(savedPw))
+                    {
+                        try 
+                        {
+                            passwordInput.text = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(savedPw));
+                        } 
+                        catch { passwordInput.text = ""; }
+                    }
+                }
             }
             else if (usernameInput != null)
             {
@@ -146,9 +158,13 @@ public class LoginManager : MonoBehaviour
     private void OnLoginSuccess(LoginResult result)
     {
         string displayName = "Player";
-        if (result.InfoResultPayload != null && result.InfoResultPayload.PlayerProfile != null)
+        if (result.InfoResultPayload != null && result.InfoResultPayload.PlayerProfile != null && !string.IsNullOrEmpty(result.InfoResultPayload.PlayerProfile.DisplayName))
         {
             displayName = result.InfoResultPayload.PlayerProfile.DisplayName;
+        }
+        else if (usernameInput != null && !string.IsNullOrEmpty(usernameInput.text))
+        {
+            displayName = usernameInput.text.Trim(); 
         }
 
         PlayerPrefs.SetString("PlayerName", displayName); 
@@ -156,7 +172,10 @@ public class LoginManager : MonoBehaviour
         if (rememberMeToggle != null && rememberMeToggle.isOn)
         {
             PlayerPrefs.SetString("SavedUsername", usernameInput.text);
-            PlayerPrefs.SetString("SavedPassword", passwordInput.text);
+            
+            string encodedPw = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(passwordInput.text));
+            PlayerPrefs.SetString("SavedPassword", encodedPw);
+            
             PlayerPrefs.SetInt("RememberMe", 1);
         }
         else
@@ -179,7 +198,10 @@ public class LoginManager : MonoBehaviour
 
         PlayFabClientAPI.UpdateUserData(request, 
             res => { StartCoroutine(LoadMainMenuAsync()); }, 
-            err => { ShowError("PlayFab system error!"); }
+            err => { 
+                if (loadingCanvas != null) loadingCanvas.SetActive(false);
+                ShowError("PlayFab system error! Cannot save session."); 
+            }
         );
     }
 
@@ -205,9 +227,22 @@ public class LoginManager : MonoBehaviour
     {
         string errorMessage = "Login failed!";
         
-        if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) errorMessage = "Incorrect Account or Password!";
-        else if (error.Error == PlayFabErrorCode.AccountNotFound) errorMessage = "The account does not exist!";
-        else errorMessage = error.ErrorMessage;
+        if (error.Error == PlayFabErrorCode.ConnectionError || string.IsNullOrEmpty(error.ErrorMessage)) 
+        {
+            errorMessage = "Cannot connect to server. Please check your internet connection!";
+        }
+        else if (error.Error == PlayFabErrorCode.InvalidUsernameOrPassword) 
+        {
+            errorMessage = "Incorrect Account or Password!";
+        }
+        else if (error.Error == PlayFabErrorCode.AccountNotFound) 
+        {
+            errorMessage = "The account does not exist!";
+        }
+        else 
+        {
+            errorMessage = error.ErrorMessage;
+        }
 
         ShowError(errorMessage);
     }
@@ -232,7 +267,7 @@ public class LoginManager : MonoBehaviour
 
     private IEnumerator AutoHideError(float delay)
     {
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSecondsRealtime(delay); 
         HideError();
     }
 
