@@ -5401,7 +5401,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -64.3, y: -140.61}
+  m_AnchoredPosition: {x: -64.3, y: -135}
   m_SizeDelta: {x: 813.8905, y: 58.6706}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &826209672
@@ -5424,7 +5424,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "GIAI \u0110O\u1EA0N CHU\u1EA8N B\u1ECA"
+  m_text: PREPARE ROUND
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5302535af1044152a457ed104f1f4b91, type: 2}
   m_sharedMaterial: {fileID: 2164040, guid: 5302535af1044152a457ed104f1f4b91, type: 2}
