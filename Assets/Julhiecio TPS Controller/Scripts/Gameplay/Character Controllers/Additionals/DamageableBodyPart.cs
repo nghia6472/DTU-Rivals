@@ -17,19 +17,19 @@ namespace JUTPS.ArmorSystem
                 Health = GetComponentInParent<JUHealth>();
             }
         }
-        public float DoDamage(float Damage)
+        public float DoDamage(float damage, string killerName, string weaponName, Vector3 hitPoint)
         {
             if (Health == null)
-            {
                 return 0;
-            }
-            Health.DoDamage(DamageMultiplier * Damage);
-            if (ArmorProtecting != null)
-            {
-                ArmorProtecting.DoDamageOnArmor(Damage);
-            }
 
-            return DamageMultiplier * Damage;
+            float finalDamage = DamageMultiplier * damage;
+
+            Health.DoDamage(finalDamage, killerName, weaponName, hitPoint);
+
+            if (ArmorProtecting != null)
+                ArmorProtecting.DoDamageOnArmor(damage);
+
+            return finalDamage;
         }
     }
 }

@@ -92,7 +92,6 @@ namespace JUTPS
                 transform.localPosition = _startLocalPosition;
                 if (Rigidbody)
                 {
-                    // ĐÃ SỬA: Đặt isKinematic = false TRƯỚC để tránh lỗi Console
                     Rigidbody.isKinematic = false; 
                     Rigidbody.linearVelocity = Vector3.zero;
                 }
@@ -248,26 +247,30 @@ namespace JUTPS
             DamageableBodyPart bodyPart = collider.GetComponentInChildren<DamageableBodyPart>();
             float realDamage = damage;
 
+            string killerName = GetComponentInParent<PhotonView>()?.Owner.NickName ?? "Unknown";
+
             if (!bodyPart)
             {
                 JUHealth health = collider.GetComponentInParent<JUHealth>();
 
                 if (health)
                 {
-                    health.DoDamage(damage);
-                    if (ShowHitMarker)
-                        if (!health.IsDead && realDamage > 0)
-                            HitMarkerEffect.HitCheck(health.transform.tag, point, realDamage);
+                    health.DoDamage(damage, killerName, "Hands", point); 
+
+                    if (ShowHitMarker && !health.IsDead && realDamage > 0)
+                        HitMarkerEffect.HitCheck(health.transform.tag, point, realDamage);
                 }
             }
             else
             {
-                realDamage = bodyPart.DoDamage(damage);
-                if (ShowHitMarker)
-                {
-                    if (!bodyPart.Health.IsDead && realDamage > 0)
-                        HitMarkerEffect.HitCheck(bodyPart.transform.tag, point, realDamage);
-                }
+                realDamage = bodyPart.DoDamage(
+                    damage,
+                    killerName,
+                    "Hands",
+                    point);
+
+                if (ShowHitMarker && !bodyPart.Health.IsDead && realDamage > 0)
+                    HitMarkerEffect.HitCheck(bodyPart.transform.tag, point, realDamage);
             }
 
             Quaternion particleRotation = Quaternion.LookRotation(normal);

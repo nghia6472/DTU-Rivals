@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 309729253481154040}
   - component: {fileID: 6909033194588937177}
   m_Layer: 17
-  m_Name: BodyUMP5
+  m_Name: BodySolar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -219,7 +219,7 @@ GameObject:
   - component: {fileID: 4718958963499442189}
   - component: {fileID: 7018897214122970576}
   m_Layer: 17
-  m_Name: UMP
+  m_Name: Solar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -361,7 +361,7 @@ MonoBehaviour:
   Unlocked: 1
   ItemQuantity: 1
   MaxItemQuantity: 1
-  ItemName: UMP
+  ItemName: Solar
   ItemSwitchID: 5
   Owner: {fileID: 0}
   TPSOwner: {fileID: 0}

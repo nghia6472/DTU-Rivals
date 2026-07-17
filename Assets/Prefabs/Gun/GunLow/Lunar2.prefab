@@ -78,7 +78,7 @@ GameObject:
   - component: {fileID: 5421868034426093685}
   - component: {fileID: 6361827001088036238}
   m_Layer: 17
-  m_Name: RabbitPistol
+  m_Name: Lunar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -261,11 +261,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ItemFilterTag: Hand Gun
-  ItemIcon: {fileID: 21300000, guid: e1856779c71e30b4f8427090eac6c679, type: 3}
+  ItemIcon: {fileID: 21300000, guid: e4420a5deeb9526428a13103c4fbdb5e, type: 3}
   Unlocked: 1
   ItemQuantity: 1
   MaxItemQuantity: 1
-  ItemName: Rabbit
+  ItemName: Lunar
   ItemSwitchID: 0
   Owner: {fileID: 0}
   TPSOwner: {fileID: 0}
@@ -300,7 +300,7 @@ MonoBehaviour:
   InfiniteAmmo: 0
   Fire_Rate: 0.1
   CurrentFireRateToShoot: 0
-  Precision: 50
+  Precision: 100
   LossOfAccuracyPerShot: 1
   ShotErrorProbability: 0
   BulletPrefab: {fileID: 3163126826636465162, guid: 02e0e3a4e7ef532438a19a6e72cc7503, type: 3}
@@ -326,7 +326,7 @@ MonoBehaviour:
   BulletCasingPrefab: {fileID: 2113080254742490130}
   BulletCasingParticle: {fileID: 0}
   IsParticle: 1
-  ShootAudio: {fileID: 8300000, guid: 391a715cb3ef3a94183207e4fafed593, type: 3}
+  ShootAudio: {fileID: 8300000, guid: af00d6e87d147f14096a0504b8f3e52e, type: 3}
   ReloadAudio: {fileID: 8300000, guid: 17534bbf483d6194e802ccd8f011b494, type: 3}
   EmptyMagazineAudio: {fileID: 8300000, guid: be916288d58d41c449a94afa1c16b3dd, type: 3}
   WeaponEquipAudio: {fileID: 8300000, guid: b77e860d6e13ce24fbcd3ce025a40025, type: 3}
@@ -432,7 +432,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ec8c401d465cbc14ab0781dd21a832f3, type: 2}
+  - {fileID: 2100000, guid: c633a109d8f9855478165de195cdf8be, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

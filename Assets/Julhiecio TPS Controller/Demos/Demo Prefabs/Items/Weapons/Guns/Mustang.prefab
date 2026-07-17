@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4479728889448900853}
   - component: {fileID: 5798750908657399072}
   m_Layer: 0
-  m_Name: P226_Magazine
+  m_Name: Mustang_Magazine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98,7 +98,7 @@ GameObject:
   - component: {fileID: 467360439564077203}
   - component: {fileID: 1346339009106519110}
   m_Layer: 0
-  m_Name: P226_Base
+  m_Name: Mustang_Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -187,7 +187,7 @@ GameObject:
   - component: {fileID: 2261002572458860519}
   - component: {fileID: 8582944491263796480}
   m_Layer: 14
-  m_Name: P226 Dual
+  m_Name: Mustang
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -377,7 +377,7 @@ MonoBehaviour:
   Unlocked: 1
   ItemQuantity: 1
   MaxItemQuantity: 1
-  ItemName: P226 Dual
+  ItemName: Mustang
   ItemSwitchID: 0
   Owner: {fileID: 0}
   TPSOwner: {fileID: 0}
@@ -467,7 +467,7 @@ GameObject:
   - component: {fileID: 4679442414094507966}
   - component: {fileID: 4996643827239192840}
   m_Layer: 0
-  m_Name: p226_Slide
+  m_Name: Mustang_Slide
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -615,7 +615,7 @@ GameObject:
   - component: {fileID: 6939989169483197864}
   - component: {fileID: 4087854410894721344}
   m_Layer: 0
-  m_Name: P226_Gatilho
+  m_Name: Mustang_Gatilho
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

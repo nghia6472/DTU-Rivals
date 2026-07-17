@@ -47,7 +47,7 @@ GameObject:
   - component: {fileID: 4718958963499442189}
   - component: {fileID: 7018897214122970576}
   m_Layer: 17
-  m_Name: SCAR
+  m_Name: Ceasar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -182,11 +182,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ItemFilterTag: Weapon
-  ItemIcon: {fileID: 21300000, guid: 2f6052ae090dee641a94e1fd1f28e9ef, type: 3}
+  ItemIcon: {fileID: 21300000, guid: 1b7e4b57d89483b40991e7a146a1f579, type: 3}
   Unlocked: 1
   ItemQuantity: 1
   MaxItemQuantity: 1
-  ItemName: SCAR
+  ItemName: Ceasar
   ItemSwitchID: 5
   Owner: {fileID: 0}
   TPSOwner: {fileID: 0}
@@ -467,7 +467,7 @@ GameObject:
   - component: {fileID: 6502728018762153452}
   - component: {fileID: 9068741016346741030}
   m_Layer: 0
-  m_Name: SCAR-L_TrungThu_Low
+  m_Name: Ceasar-L_TrungThu_Low
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

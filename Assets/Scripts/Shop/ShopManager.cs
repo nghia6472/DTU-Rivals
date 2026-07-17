@@ -10,8 +10,9 @@ using JUTPS.InventorySystem;
 
 public class ShopManager : MonoBehaviour
 {
-    [Header("Shop UI")]
-    public GameObject weaponShopPanel;
+    [Header("Team Shop UI")]
+    public GameObject teamAShopPanel;
+    public GameObject teamBShopPanel;
     public TMP_Text moneyText;
 
     [Header("References")]
@@ -22,22 +23,24 @@ public class ShopManager : MonoBehaviour
 
     private Dictionary<string, int> weaponPriceDictionary = new Dictionary<string, int>()
     {
-        { "Rabbit", 0 },
-        { "Ceasar", 500 },
+        { "Lunar", 0 },
         { "Mustang", 800 },
-        { "Solar", 2000 },
-        { "Inferno", 2900 },
+        { "Punisher", 1200 },
+        { "Inferno", 2000 },
+        { "Ceasar", 2000 },
+        { "Solar", 2900 },
         { "Demon", 3500 },
         { "Hands", 0 }
     };
 
     private Dictionary<string, string> weaponCategoryDictionary = new Dictionary<string, string>()
     {
-        { "Rabbit", "Pistol" },
-        { "Ceasar", "Primary" },
-        { "Mustang", "Primary" },
-        { "Solar", "Primary" },
+        { "Lunar", "Pistol" },
+        { "Mustang", "Pistol" },
+        { "Punisher", "Primary" },
         { "Inferno", "Primary" },
+        { "Ceasar", "Primary" },
+        { "Solar", "Primary" },
         { "Demon", "Primary" },
         { "Hands", "Melee" }
     };
@@ -70,6 +73,17 @@ public class ShopManager : MonoBehaviour
                 ToggleShop();
             }
         }
+    }
+
+    private GameObject GetActiveTeamShopPanel()
+    {
+        if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
+        {
+            string myTeam = (string)PhotonNetwork.LocalPlayer.CustomProperties["Team"];
+            if (myTeam == "TeamA") return teamAShopPanel;
+            if (myTeam == "TeamB") return teamBShopPanel;
+        }
+        return null;
     }
 
     private GameObject GetLocalPlayer()
@@ -174,7 +188,13 @@ public class ShopManager : MonoBehaviour
     public void ToggleShop()
     {
         isShopOpen = !isShopOpen;
-        weaponShopPanel.SetActive(isShopOpen);
+        
+        GameObject activeShopPanel = GetActiveTeamShopPanel();
+        if (activeShopPanel != null)
+        {
+            activeShopPanel.SetActive(isShopOpen);
+        }
+
         JUTPS.CameraSystems.JUCameraController.LockMouse(!isShopOpen, !isShopOpen);
 
         if (isShopOpen) MatchUIManager.Instance?.HideJUTPSUI();
@@ -183,15 +203,18 @@ public class ShopManager : MonoBehaviour
 
     public void CloseShop()
     {
-        if (weaponShopPanel == null || !isShopOpen) return;
+        if (!isShopOpen) return;
 
         isShopOpen = false;
-        weaponShopPanel.SetActive(false);
+        
+        if (teamAShopPanel != null) teamAShopPanel.SetActive(false);
+        if (teamBShopPanel != null) teamBShopPanel.SetActive(false);
+        
         JUTPS.CameraSystems.JUCameraController.LockMouse(true, true);
         MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
-    public void SellPistol() { SellWeaponByCategory("Pistol", "Rabbit"); }
+    public void SellPistol() { SellWeaponByCategory("Pistol", "Lunar"); }
     public void SellWeapon(string category) { SellWeaponByCategory(category, ""); }
 
     private void SellWeaponByCategory(string category, string fallbackWeapon)

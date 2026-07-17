@@ -5461,7 +5461,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_Name
-      value: M4A1
+      value: Inferno
       objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 7a3f33ab880510f4a80c6949de4931d0, type: 3}
       propertyPath: m_Layer
@@ -5661,7 +5661,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2930857990971156363, guid: 12ee8c7845ee649429e2f2a3886c056d, type: 3}
       propertyPath: m_Name
-      value: SNIPER M82
+      value: Demon
       objectReference: {fileID: 0}
     - target: {fileID: 2930857990971156363, guid: 12ee8c7845ee649429e2f2a3886c056d, type: 3}
       propertyPath: m_Layer
@@ -6036,7 +6036,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Name
-      value: P226 Dual
+      value: Mustang
       objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Layer
@@ -6105,7 +6105,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 21944e43693201f46a01a25ae54686d3, type: 3}
       propertyPath: m_Name
-      value: UMP
+      value: Solar
       objectReference: {fileID: 0}
     - target: {fileID: 2699567156601855460, guid: 21944e43693201f46a01a25ae54686d3, type: 3}
       propertyPath: m_Layer
@@ -6282,7 +6282,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3349917300126915435, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
       propertyPath: m_Name
-      value: RabbitPistol
+      value: Lunar
       objectReference: {fileID: 0}
     - target: {fileID: 3349917300126915435, guid: b968562f391261347aa2d3cfa183ac06, type: 3}
       propertyPath: m_Layer
@@ -6411,7 +6411,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Name
-      value: P226 Dual
+      value: Mustang
       objectReference: {fileID: 0}
     - target: {fileID: 5522025127296107316, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: m_Layer
@@ -6629,7 +6629,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5649899735864999517, guid: adb104378856a7748abb638ce946bec0, type: 3}
       propertyPath: m_Name
-      value: Benelli M4
+      value: Punisher
       objectReference: {fileID: 0}
     - target: {fileID: 5649899735864999517, guid: adb104378856a7748abb638ce946bec0, type: 3}
       propertyPath: m_Layer

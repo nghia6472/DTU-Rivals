@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: -8685322561433834658}
   - component: {fileID: 1702550380406776670}
   m_Layer: 14
-  m_Name: Benelli M4
+  m_Name: Punisher
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -175,7 +175,7 @@ MonoBehaviour:
   Unlocked: 1
   ItemQuantity: 1
   MaxItemQuantity: 1
-  ItemName: Benelli M4
+  ItemName: Punisher
   ItemSwitchID: 0
   Owner: {fileID: 0}
   TPSOwner: {fileID: 0}
@@ -421,7 +421,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 09ede8a5085181f43a18d1369fb48cf5, type: 3}
       propertyPath: m_Name
-      value: Benelli M4 Mesh
+      value: Punisher M4 Mesh
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

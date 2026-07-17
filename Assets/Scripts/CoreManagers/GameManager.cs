@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
+using JUTPS;
 using JUTPS.WeaponSystem;
 using JUTPS.InventorySystem;
 using JUTPS.FX;
@@ -95,8 +96,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         if (!string.IsNullOrEmpty(myTeam) && !PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("StartTime"))
         {
-            MatchUIManager.Instance?.ShowPrepPhaseText("Waiting for players...");
-            MatchUIManager.Instance?.UpdateTimer("--:--", Color.white);
+            MatchUIManager.Instance?.ShowPrepPhaseText("Waiting for players");
+            MatchUIManager.Instance?.UpdateTimer("00:00", Color.white);
             return;
         }
 
@@ -114,7 +115,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                 int currentSecond = totalSeconds;
 
                 MatchUIManager.Instance?.HideRoundAnnouncement();
-                MatchUIManager.Instance?.ShowPrepPhaseText("PREP PHASE");
+                MatchUIManager.Instance?.ShowPrepPhaseText("PREPARE ROUND");
 
                 int minutes = totalSeconds / 60;
                 int seconds = totalSeconds % 60;
@@ -305,6 +306,12 @@ public class GameManager : MonoBehaviourPunCallbacks
             }
         }
         
+        if (myPlayerInstance != null)
+        {
+            JUHealth health = myPlayerInstance.GetComponent<JUHealth>();
+            if (health != null) health.UpdateArmorThroughNetwork(roundStartArmor);
+        }
+
         UpdateArmorUI(roundStartArmor);
         ActivateHitMarkerEffect();
         MatchUIManager.Instance?.ShowJUTPSUI();
@@ -478,7 +485,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                         if (item.Unlocked)
                         {
                             if (item.ItemName == "Hands") continue;
-                            if (item.ItemName == "Rabbit") mySecondary = item.ItemName;
+                            if (item.ItemName == "Lunar") mySecondary = item.ItemName;
                             else myPrimary = item.ItemName;
                         }
                     }
