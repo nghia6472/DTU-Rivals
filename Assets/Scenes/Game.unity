@@ -7453,7 +7453,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1158678634
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8887,7 +8887,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1293865599
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10244,7 +10244,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256ff95e2a57a5748b69e8615b1e742c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerPrefab: {fileID: 167550997240938212, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+  teamAPlayerPrefab: {fileID: 167550997240938212, guid: 3e09a4e3fe66403478c862908799de4d, type: 3}
+  teamBPlayerPrefab: {fileID: 167550997240938212, guid: fa6ab0ae0838ec845b34850f1b34cbb4, type: 3}
   teamASpawnPoints:
   - {fileID: 1083143016}
   - {fileID: 966342788}

@@ -219,7 +219,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
         if (footStep != null) footStep.enabled = false;
 
         var ragdoll = GetComponent<JUTPS.PhysicsScripts.AdvancedRagdollController>();
-        if (ragdoll != null) ragdoll.enabled = false;
+        //if (ragdoll != null) ragdoll.enabled = false;
 
         var thirdPersonCamera = GetComponentInChildren<JUCameraController>(true);
         if (thirdPersonCamera != null)

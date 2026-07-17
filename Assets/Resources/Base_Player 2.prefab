@@ -87,8 +87,8 @@ GameObject:
   - component: {fileID: 3540765311835809803}
   - component: {fileID: 7515063387428217432}
   - component: {fileID: 3720337333006307992}
-  - component: {fileID: 7119534076480216913}
   - component: {fileID: 7975345387316452872}
+  - component: {fileID: 3659163629794620671}
   - component: {fileID: 2909446527986406750}
   - component: {fileID: 7782162220816971882}
   - component: {fileID: 2316165531195892612}
@@ -167,7 +167,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.4
+  m_Radius: 0.31
   m_Height: 1.7
   m_Direction: 1
   m_Center: {x: 0, y: 0.85, z: 0}
@@ -587,23 +587,6 @@ MonoBehaviour:
   RootBoneDownMovementIntensity: 0.5
   BlockForwardLeanWeight: 8
   AxisToLean: 0
---- !u!114 &7119534076480216913
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 167550997240938212}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e15c793f59fe2864ba14d900aef179d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  HeadDamageIntensity: 5
-  TorsoDamageIntensity: 1
-  LegsDamageIntensity: 0.8
-  ArmsDamageIntensity: 0.5
-  AllParts: []
 --- !u!114 &7975345387316452872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -619,10 +602,86 @@ MonoBehaviour:
   RagdollEnabled: 0
   State: 0
   AllBones:
+  - {fileID: 8455726623434258213}
+  - {fileID: 2091435802787286617}
+  - {fileID: 6754431477945931399}
+  - {fileID: 2169253551097900651}
+  - {fileID: 7426066458019528948}
+  - {fileID: 476180455481165090}
+  - {fileID: 5754851891905232922}
+  - {fileID: 8250866002469437056}
+  - {fileID: 3959539604948588070}
+  - {fileID: 1656076300262876914}
+  - {fileID: 5847437270474081872}
+  - {fileID: 8156088500720420022}
+  - {fileID: 3327459962825429086}
+  - {fileID: 4293838378929217589}
+  - {fileID: 2239525374634897582}
+  - {fileID: 7989251427879543650}
+  - {fileID: 6365113818297503395}
+  - {fileID: 7259320971265123737}
+  - {fileID: 3239748508822272950}
+  - {fileID: 6118045308560333842}
+  - {fileID: 6385314164004482657}
+  - {fileID: 3664571779023410372}
+  - {fileID: 5481486567457458098}
+  - {fileID: 6941348809388321392}
+  - {fileID: 1345695061506135623}
+  - {fileID: 5809581593684135780}
+  - {fileID: 9178862759151089119}
+  - {fileID: 7124273670414110701}
+  - {fileID: 3353687643222285590}
+  - {fileID: 4065215400767187472}
+  - {fileID: 7313133604934836229}
+  - {fileID: 3113584998170979945}
+  - {fileID: 1144921731823986401}
+  - {fileID: 5476492517231079000}
+  - {fileID: 8686349964535839756}
+  - {fileID: 2185953192220610944}
+  - {fileID: 3518220600854523372}
+  - {fileID: 1593055416473681985}
   - {fileID: 6575639331753678808}
+  - {fileID: 7272847851320208456}
+  - {fileID: 8026547771204420914}
+  - {fileID: 5061282427608809948}
+  - {fileID: 6682921830727846343}
+  - {fileID: 7910458319706156895}
+  - {fileID: 2094582608826451442}
+  - {fileID: 2825870140862910354}
+  - {fileID: 5739684411629008636}
+  - {fileID: 967581789435922513}
+  - {fileID: 8664734436300274456}
+  - {fileID: 5805110390997897607}
+  - {fileID: 893128223724446641}
+  - {fileID: 7386470194676068182}
+  - {fileID: 1362275851010279744}
+  - {fileID: 3885447670376992883}
+  - {fileID: 3314686953401956402}
+  - {fileID: 8362987086717341446}
+  - {fileID: 2058219619436371506}
+  - {fileID: 7691671841587003274}
+  - {fileID: 4615727396217198422}
+  - {fileID: 7584345604500230366}
+  - {fileID: 3579005662889622287}
+  - {fileID: 2216918722777700072}
+  - {fileID: 5456177012512236708}
+  - {fileID: 5577738855687833799}
+  - {fileID: 2687552188479308096}
+  - {fileID: 4450444577215402770}
   - {fileID: 3020215420441919758}
   RagdollBones:
+  - {fileID: 3309304639492575375}
+  - {fileID: 4533028774174549560}
+  - {fileID: 4397732522645227084}
+  - {fileID: 4660621651723198568}
+  - {fileID: 5284191738960782829}
+  - {fileID: 3438010368996502959}
+  - {fileID: 6325905531359885051}
+  - {fileID: 4227203481977043101}
   - {fileID: 2191033763503615709}
+  - {fileID: 7596832142192901243}
+  - {fileID: 6442553129640097385}
+  - {fileID: 1645959059240205282}
   - {fileID: 7836462737703041035}
   Hips: {fileID: 8455726623434258213}
   HipsParent: {fileID: 2788928997393540480}
@@ -632,9 +691,37 @@ MonoBehaviour:
   RagdollDrag: 0.5
   RagdollWhenPressKeyG: 0
   ViewHumanBodyBones: 0
-  ViewBodyPhysics: 0
+  ViewBodyPhysics: 1
   ViewBodyDirection: 0
   FilterByBoneLayer: 1
+--- !u!114 &3659163629794620671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167550997240938212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e15c793f59fe2864ba14d900aef179d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  HeadDamageIntensity: 5
+  TorsoDamageIntensity: 1
+  LegsDamageIntensity: 0.8
+  ArmsDamageIntensity: 0.5
+  AllParts:
+  - {fileID: 1812172889490790970}
+  - {fileID: 2045397373557163309}
+  - {fileID: 495304873399957614}
+  - {fileID: 1885535221234406709}
+  - {fileID: 5822034488157110578}
+  - {fileID: 5643215753656834793}
+  - {fileID: 7863106409103510153}
+  - {fileID: 5761887145941246751}
+  - {fileID: 5927749116259704007}
+  - {fileID: 5252670567406702113}
+  - {fileID: 4937554615669554816}
 --- !u!114 &2909446527986406750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1292,7 +1379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.5
   ArmorProtecting: {fileID: 0}
 --- !u!144 &8771493803747294842
@@ -1951,7 +2038,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.8
   ArmorProtecting: {fileID: 0}
 --- !u!136 &3872589532647589045
@@ -2121,7 +2208,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.8
   ArmorProtecting: {fileID: 0}
 --- !u!1 &1545010229447008030
@@ -2759,7 +2846,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 1
   ArmorProtecting: {fileID: 0}
 --- !u!1 &3842585323564717155
@@ -3138,7 +3225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.5
   ArmorProtecting: {fileID: 0}
 --- !u!144 &5423953721053531693
@@ -3724,8 +3811,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.38954163, y: 0.24648747, z: 0.29191962}
-  m_Center: {x: -0.0036201477, y: 0.17, z: 0.0021740342}
+  m_Size: {x: 0.36340332, y: 0.24648747, z: 0.29191962}
+  m_Center: {x: 0.0027618408, y: 0.17, z: 0.0021740352}
 --- !u!114 &5643215753656834793
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3738,7 +3825,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 1
   ArmorProtecting: {fileID: 0}
 --- !u!1 &4894947239572060772
@@ -3848,7 +3935,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.5
   ArmorProtecting: {fileID: 0}
 --- !u!144 &3597429366368812910
@@ -4042,7 +4129,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.5
   ArmorProtecting: {fileID: 0}
 --- !u!54 &1645959059240205282
@@ -4663,7 +4750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 5
   ArmorProtecting: {fileID: 0}
 --- !u!135 &1449625084701999036
@@ -4963,7 +5050,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.8
   ArmorProtecting: {fileID: 0}
 --- !u!1 &7919170961273427629
@@ -5256,7 +5343,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: {fileID: 0}
+  Health: {fileID: 6376564922696124439}
   DamageMultiplier: 0.8
   ArmorProtecting: {fileID: 0}
 --- !u!144 &8668071097841363763
@@ -5548,7 +5635,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6620032343166823715, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1303188727938346937}
   m_SourcePrefab: {fileID: 100100000, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
 --- !u!4 &3020215420441919758 stripped
 Transform:
@@ -5560,6 +5650,26 @@ Rigidbody:
   m_CorrespondingSourceObject: {fileID: -4172299998163614084, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
   m_PrefabInstance: {fileID: 3087699228790079095}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8144375378908648276 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6620032343166823715, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
+  m_PrefabInstance: {fileID: 3087699228790079095}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1303188727938346937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8144375378908648276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Health: {fileID: 0}
+  DamageMultiplier: 1
+  ArmorProtecting: {fileID: 0}
 --- !u!1001 &4431395063343515995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5917,8 +6027,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6620032343166823715, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3336764497804571471}
   m_SourcePrefab: {fileID: 100100000, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
+--- !u!1 &265161041612326274 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6620032343166823715, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}
+  m_PrefabInstance: {fileID: 6372908863009417377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3336764497804571471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265161041612326274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2544a33d486aa0e4a92ef99268fa3f1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Health: {fileID: 0}
+  DamageMultiplier: 1
+  ArmorProtecting: {fileID: 0}
 --- !u!54 &2191033763503615709 stripped
 Rigidbody:
   m_CorrespondingSourceObject: {fileID: -4172299998163614084, guid: dbff4f001c46b2447a88eaecdd12bbf6, type: 3}

@@ -14,7 +14,8 @@ public class GameManager : MonoBehaviourPunCallbacks
     public static GameManager Instance;
 
     [Header("Player Prefab & Spawns")]
-    [SerializeField] GameObject playerPrefab;
+    [SerializeField] GameObject teamAPlayerPrefab; 
+    [SerializeField] GameObject teamBPlayerPrefab; 
     [SerializeField] Transform[] teamASpawnPoints; 
     [SerializeField] Transform[] teamBSpawnPoints; 
 
@@ -243,7 +244,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * 1.2f;
         finalSpawnPos += new Vector3(randomOffset.x, 0, randomOffset.y);
 
-        myPlayerInstance = PhotonNetwork.Instantiate(playerPrefab.name, finalSpawnPos, spawnTransform.rotation);
+        string prefabToSpawnName = (myTeam == "TeamA") ? teamAPlayerPrefab.name : teamBPlayerPrefab.name;
+        myPlayerInstance = PhotonNetwork.Instantiate(prefabToSpawnName, finalSpawnPos, spawnTransform.rotation);
         
         StartCoroutine(FixPlayerOrientation(myPlayerInstance, spawnTransform));
 
