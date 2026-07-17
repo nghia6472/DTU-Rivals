@@ -83,6 +83,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private float roomListOpenTime = 0f;
     private string mySessionId;
 
+    private Coroutine sessionCheckCoroutine;
+    private float sessionCheckInterval = 30f;
+    private int sessionCheckFailCount = 0;
+
     #region UnityMethods
 
     private void Awake()
@@ -96,7 +100,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         mySessionId = PlayerPrefs.GetString("SessionID", "");
         
-        StartCoroutine(CheckSessionRoutine());
+        sessionCheckCoroutine = StartCoroutine(CheckSessionRoutine());
 
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
@@ -159,40 +163,60 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
     }
 
-    private int sessionCheckFailCount = 0;
     private IEnumerator CheckSessionRoutine()
     {
-        WaitForSeconds waitTime = new WaitForSeconds(5f);
+        WaitForSeconds waitTime = new WaitForSeconds(sessionCheckInterval);
         while (true)
         {
-            if (PlayFabClientAPI.IsClientLoggedIn())
-            {
-                PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
-                {   
-                    sessionCheckFailCount = 0;
-                    if (result.Data != null && result.Data.ContainsKey("SessionID"))
-                    {
-                        string cloudSession = result.Data["SessionID"].Value;
-
-                        if (!string.IsNullOrEmpty(mySessionId) && cloudSession != mySessionId)
-                        {
-                            PlayerPrefs.SetString("DisconnectReason", "Your account is already logged in elsewhere!");
-                            PlayerPrefs.Save();
-                            
-                            if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
-                            if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
-                            
-                            SceneManager.LoadScene("Login Scene");
-                        }
-                    }
-                }, error =>
-                {
-                    sessionCheckFailCount++;
-                    if (sessionCheckFailCount >= 3) {}
-                });
-            }
+            PerformSessionCheck();
             yield return waitTime;
         }
+    }
+
+    private void PerformSessionCheck()
+    {
+        if (PlayFabClientAPI.IsClientLoggedIn())
+        {
+            PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
+            {   
+                sessionCheckFailCount = 0;
+                if (result.Data != null && result.Data.ContainsKey("SessionID"))
+                {
+                    string cloudSession = result.Data["SessionID"].Value;
+
+                    if (!string.IsNullOrEmpty(mySessionId) && cloudSession != mySessionId)
+                    {
+                        PlayerPrefs.SetString("DisconnectReason", "Your account is already logged in elsewhere!");
+                        PlayerPrefs.Save();
+                        
+                        if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
+                        if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
+                        
+                        SceneManager.LoadScene("Login Scene");
+                    }
+                }
+            }, error =>
+            {
+                sessionCheckFailCount++;
+                if (sessionCheckFailCount >= 3)
+                {
+                    if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
+                    if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
+                    SceneManager.LoadScene("Login Scene");
+                }
+            });
+        }
+    }
+
+    public void ForceCheckSession()
+    {
+        if (sessionCheckCoroutine != null) 
+        {
+            StopCoroutine(sessionCheckCoroutine);
+        }
+        
+        PerformSessionCheck(); 
+        sessionCheckCoroutine = StartCoroutine(CheckSessionRoutine()); 
     }
 
     #endregion
@@ -252,6 +276,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickRoomCreate()
     {
+        ForceCheckSession();
+
         if (!PhotonNetwork.IsConnectedAndReady || !PhotonNetwork.InLobby)
         {
             ShowGlobalError("Reconnecting to the lobby, please wait...");
@@ -318,6 +344,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickJoinSelectedRoom()
     {
+        ForceCheckSession();
+
         if (string.IsNullOrEmpty(selectedRoomName) || !roomListData.ContainsKey(selectedRoomName))
         {
             ShowGlobalError("Please select a room from the list on the left!");
@@ -338,7 +366,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)info.CustomProperties["pw"]))
+        if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty(info.CustomProperties["pw"] as string))
         {
             joinPasswordInput.text = "";
             joinPasswordPanel.SetActive(true);
@@ -360,7 +388,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         if (roomListData.ContainsKey(selectedRoomName))
         {
-            string correctPass = (string)roomListData[selectedRoomName].CustomProperties["pw"];
+            RoomInfo info = roomListData[selectedRoomName];
+            string correctPass = "";
+            
+            if (info.CustomProperties.ContainsKey("pw"))
+            {
+                correctPass = info.CustomProperties["pw"] as string;
+            }
             
             if (joinPasswordInput.text == correctPass)
             {
@@ -381,6 +415,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnJoinRandomRoomClick()
     {
+        ForceCheckSession();
+
         if (!PhotonNetwork.IsConnectedAndReady)
         {
             ShowGlobalError("Server not connected!");
@@ -393,7 +429,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             if (room.IsOpen && room.IsVisible && room.PlayerCount < room.MaxPlayers)
             {
-                bool hasPassword = room.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty((string)room.CustomProperties["pw"]);
+                bool hasPassword = false;
+                
+                if (room.CustomProperties.ContainsKey("pw"))
+                {
+                    string pw = room.CustomProperties["pw"] as string;
+                    hasPassword = !string.IsNullOrEmpty(pw);
+                }
+
                 if (!hasPassword)
                 {
                     validRooms.Add(room.Name);
