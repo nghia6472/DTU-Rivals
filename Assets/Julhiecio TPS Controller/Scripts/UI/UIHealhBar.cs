@@ -39,7 +39,7 @@ namespace JUTPS.UI
                 JUHealth[] allHealths = FindObjectsOfType<JUHealth>();
                 foreach (JUHealth h in allHealths)
                 {
-                    if (h.photonView != null && h.photonView.IsMine)
+                    if (h.photonView != null && h.photonView.IsMine && !h.IsDead)
                     {
                         HealthComponent = h;
                         break;

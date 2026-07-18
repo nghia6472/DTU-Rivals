@@ -34,6 +34,7 @@ public class C4Controller : MonoBehaviourPun
     
     private float currentProgress = 0f;
     private float countdownTimer = 0f;
+    private double plantTime = 0;
     
     private GameObject localPlayer;
     
@@ -89,8 +90,8 @@ public class C4Controller : MonoBehaviourPun
 
         if (isActivated && !isDefused && !hasExploded)
         {
-            countdownTimer -= Time.deltaTime;
-            
+            countdownTimer = Mathf.Max(0f, explodeTime - (float)(PhotonNetwork.Time - plantTime));
+
             if (countdownTimer <= 0f && PhotonNetwork.IsMasterClient)
             {
                 hasExploded = true; 
@@ -291,6 +292,7 @@ public class C4Controller : MonoBehaviourPun
         planterActorNumber = -1;
 
         countdownTimer = explodeTime;
+        plantTime = 0;
         currentProgress = 0f;
 
         if (beepCoroutine != null)
@@ -335,6 +337,7 @@ public class C4Controller : MonoBehaviourPun
         {
             planterActorNumber = actorId;
             isAnyBombActivated = true;
+            plantTime = PhotonNetwork.Time;
             if (GameManager.Instance != null) GameManager.Instance.Local_BombPlanted();
         }
 
@@ -422,10 +425,17 @@ public class C4Controller : MonoBehaviourPun
                 float damageMultiplier = 1f - (distanceToBomb / explosionRadius);
                 int calculatedDamage = Mathf.RoundToInt(maxExplosionDamage * damageMultiplier);
 
-                JUCharacterController jcc = localPlayer.GetComponent<JUCharacterController>();
-                if (jcc != null)
+                JUHealth health = localPlayer.GetComponent<JUHealth>();
+                if (health != null)
                 {
-                    jcc.TakeDamage(calculatedDamage);
+                    string killerName = "C4";
+                    if (planterActorNumber != -1)
+                    {
+                        Player planter = PhotonNetwork.CurrentRoom.GetPlayer(planterActorNumber);
+                        if (planter != null) killerName = planter.NickName;
+                    }
+
+                    health.DoDamage(calculatedDamage, killerName, "C4", transform.position);
                 }
             }
         }

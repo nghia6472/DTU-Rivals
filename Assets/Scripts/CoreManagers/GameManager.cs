@@ -309,6 +309,15 @@ public class GameManager : MonoBehaviourPunCallbacks
                                 break;
                             }
                         }
+                        
+                        foreach (var item in inventory.HoldableItensLeftHand)
+                        {
+                            if (item.ItemName == savedSecondary)
+                            {
+                                item.Unlocked = true;
+                                break;
+                            }
+                        }
                     }
                     else 
                     {
@@ -552,8 +561,11 @@ public class GameManager : MonoBehaviourPunCallbacks
                         if (item.Unlocked)
                         {
                             if (item.ItemName == "Hands") continue;
-                            if (item.ItemName == "Lunar" || item.ItemName == "Lunar2") mySecondary = item.ItemName;
-                            else myPrimary = item.ItemName;
+                            
+                            if (item.ItemName == "Lunar" || item.ItemName == "Lunar2" || item.ItemName == "Mustang") 
+                                mySecondary = item.ItemName;
+                            else 
+                                myPrimary = item.ItemName;
                         }
                     }
                 }

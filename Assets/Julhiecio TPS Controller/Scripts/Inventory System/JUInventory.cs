@@ -157,9 +157,9 @@ namespace JUTPS.InventorySystem
 
             if (JUCharacter.anim != null)
             {
-                if (JUCharacter.anim.GetBoneTransform(HumanBodyBones.RightHand) == null || JUCharacter.anim.GetBoneTransform(HumanBodyBones.RightHand) == null)
+                if (JUCharacter.anim.GetBoneTransform(HumanBodyBones.RightHand) == null || JUCharacter.anim.GetBoneTransform(HumanBodyBones.LeftHand) == null)
                 {
-                    if (IsInvoking(nameof(SetupItems)))
+                    if (!IsInvoking(nameof(SetupItems)))
                     {
                         Invoke(nameof(SetupItems), 0.1f);
                     }
@@ -885,7 +885,7 @@ namespace JUTPS.InventorySystem
         {
             Vector3 DropPosition = transform.position + transform.forward * 0.2f + transform.up * 0.5f;
             if (ID < 0) return;
-            if (ID > AllItems.Length) return;
+            if (ID >= AllItems.Length) return;
             if (AllItems[ID].Unlocked == false) return;
 
             Vector3 worldScale = AllItems[ID].transform.lossyScale;
@@ -943,7 +943,7 @@ namespace JUTPS.InventorySystem
         [PunRPC]
         public void RPC_EquipItem(int ID)
         {
-            if (ID < 0 || ID > AllItems.Length) return;
+            if (ID < 0 || ID >= AllItems.Length) return;
 
             if (AllItems[ID].Unlocked == false) return;
 
@@ -990,7 +990,7 @@ namespace JUTPS.InventorySystem
         [PunRPC]
         public void RPC_UnequipItem(int ID)
         {
-            if (ID < 0 || ID > AllItems.Length || AllItems[ID] == null) return;
+            if (ID < 0 || ID >= AllItems.Length || AllItems[ID] == null) return;
 
             if (AllItems[ID] is Armor)
             {
