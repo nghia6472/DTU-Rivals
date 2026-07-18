@@ -254,32 +254,65 @@ public class GameManager : MonoBehaviourPunCallbacks
         string savedPrimary = "";
         string savedSecondary = "";
 
-        if (currentRound > 1)
+        if (myPlayerInstance != null)
         {
-            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedArmor"))
-                roundStartArmor = (int)PhotonNetwork.LocalPlayer.CustomProperties["SavedArmor"];
-            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedPrimary"))
-                savedPrimary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedPrimary"];
-            if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedSecondary"))
-                savedSecondary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedSecondary"];
-
-            if (myPlayerInstance != null)
+            JUInventory inventory = myPlayerInstance.GetComponent<JUInventory>();
+            if (inventory != null)
             {
-                JUInventory inventory = myPlayerInstance.GetComponent<JUInventory>();
-                if (inventory != null)
+                foreach (var item in inventory.HoldableItensRightHand)
                 {
+                    if (item.ItemName != "Hands") 
+                        item.Unlocked = false;
+                    else 
+                        item.Unlocked = true;
+                }
+
+                int switchTargetID = -1;
+
+                if (currentRound == 1)
+                {
+                    roundStartArmor = 0;
+                    
                     foreach (var item in inventory.HoldableItensRightHand)
                     {
-                        if (item.ItemName != "Hands") item.Unlocked = false;
+                        if (item.ItemName == "Lunar")
+                        {
+                            item.Unlocked = true;
+                            switchTargetID = item.ItemSwitchID;
+                            break;
+                        }
                     }
-
-                    int switchTargetID = -1;
+                    
+                    Hashtable hash = new Hashtable();
+                    hash.Add("Cash", 800);
+                    PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+                }
+                else if (currentRound > 1)
+                {
+                    if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedArmor"))
+                        roundStartArmor = (int)PhotonNetwork.LocalPlayer.CustomProperties["SavedArmor"];
+                    if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedPrimary"))
+                        savedPrimary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedPrimary"];
+                    if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("SavedSecondary"))
+                        savedSecondary = (string)PhotonNetwork.LocalPlayer.CustomProperties["SavedSecondary"];
 
                     if (!string.IsNullOrEmpty(savedSecondary))
                     {
                         foreach (var item in inventory.HoldableItensRightHand)
                         {
                             if (item.ItemName == savedSecondary)
+                            {
+                                item.Unlocked = true;
+                                switchTargetID = item.ItemSwitchID;
+                                break;
+                            }
+                        }
+                    }
+                    else 
+                    {
+                        foreach (var item in inventory.HoldableItensRightHand)
+                        {
+                            if (item.ItemName == "Lunar")
                             {
                                 item.Unlocked = true;
                                 switchTargetID = item.ItemSwitchID;
@@ -300,9 +333,9 @@ public class GameManager : MonoBehaviourPunCallbacks
                             }
                         }
                     }
-
-                    inventory.SwitchToItem(switchTargetID, true);
                 }
+
+                inventory.SwitchToItem(switchTargetID, true);
             }
         }
         

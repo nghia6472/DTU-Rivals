@@ -75,7 +75,7 @@ namespace JUTPS.InventorySystem
             get => HoldableItemInUseInLeftHand && HoldableItemInUseInRightHand;
         }
 
-        private void Start()
+        private void Awake()
         {
             if (ItemLayer.value == 0) ItemLayer = LayerMask.GetMask("Item");
             JUCharacter = GetComponent<JUTPS.CharacterBrain.JUCharacterBrain>();
@@ -83,11 +83,15 @@ namespace JUTPS.InventorySystem
             SetupItems();
             CorrectSwitchIDs(HoldableItensLeftHand);
             CorrectSwitchIDs(HoldableItensRightHand);
+        }
 
+        private void Start()
+        {
             foreach (JUItem item in AllItems)
             {
                 DisableItemPhysics(item.gameObject);
             }
+            
             if (DisableAllItemsOnStart)
             {
                 foreach (JUItem item in AllItems)

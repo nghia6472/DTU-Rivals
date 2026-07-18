@@ -27,6 +27,8 @@ public class LoginManager : MonoBehaviour
     public Toggle rememberMeToggle;
 
     private Coroutine hideErrorCoroutine;
+    
+    private bool isLoggingIn = false; 
 
     private void Awake()
     {
@@ -83,6 +85,8 @@ public class LoginManager : MonoBehaviour
     
     public void ShowRegisterPanel()
     {
+        if (isLoggingIn) return;
+        
         if (loginPanel != null) loginPanel.SetActive(false);
         if (registerPanel != null) registerPanel.SetActive(true);
         
@@ -99,6 +103,8 @@ public class LoginManager : MonoBehaviour
 
     public void ShowLoginPanel(bool resetInputs)
     {
+        if (isLoggingIn) return;
+        
         if (loginPanel != null) loginPanel.SetActive(true);
         if (registerPanel != null) registerPanel.SetActive(false);
         
@@ -116,6 +122,8 @@ public class LoginManager : MonoBehaviour
 
     public void OnLoginButtonClicked()
     {
+        if (isLoggingIn) return;
+
         string input = usernameInput != null ? usernameInput.text.Trim() : "";
         string password = passwordInput != null ? passwordInput.text : "";
 
@@ -131,6 +139,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
+        isLoggingIn = true;
         ShowError("Account verification in progress...");
 
         if (input.Contains("@"))
@@ -197,8 +206,12 @@ public class LoginManager : MonoBehaviour
         };
 
         PlayFabClientAPI.UpdateUserData(request, 
-            res => { StartCoroutine(LoadMainMenuAsync()); }, 
+            res => { 
+                if (this == null || !gameObject.activeInHierarchy) return;
+                StartCoroutine(LoadMainMenuAsync()); 
+            }, 
             err => { 
+                isLoggingIn = false;
                 if (loadingCanvas != null) loadingCanvas.SetActive(false);
                 ShowError("PlayFab system error! Cannot save session."); 
             }
@@ -225,6 +238,7 @@ public class LoginManager : MonoBehaviour
 
     private void OnLoginError(PlayFabError error)
     {
+        isLoggingIn = false;
         string errorMessage = "Login failed!";
         
         if (error.Error == PlayFabErrorCode.ConnectionError || string.IsNullOrEmpty(error.ErrorMessage)) 
