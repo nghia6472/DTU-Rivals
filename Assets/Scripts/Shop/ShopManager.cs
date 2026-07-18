@@ -13,7 +13,8 @@ public class ShopManager : MonoBehaviour
     [Header("Team Shop UI")]
     public GameObject teamAShopPanel;
     public GameObject teamBShopPanel;
-    public TMP_Text moneyText;
+    public TMP_Text teamAMoneyText;
+    public TMP_Text teamBMoneyText;
 
     [Header("References")]
     public GameManager gameManager;
@@ -56,7 +57,10 @@ public class ShopManager : MonoBehaviour
         if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Cash"))
         {
             currentMoney = (int)PhotonNetwork.LocalPlayer.CustomProperties["Cash"];
-            if (moneyText != null) moneyText.text = "$" + currentMoney.ToString();
+            
+            string moneyString = "$" + currentMoney.ToString();
+            if (teamAMoneyText != null) teamAMoneyText.text = moneyString;
+            if (teamBMoneyText != null) teamBMoneyText.text = moneyString;
         }
 
         bool isPrepPhase = gameManager != null && gameManager.CanOpenShop();
@@ -282,22 +286,42 @@ public class ShopManager : MonoBehaviour
         {
             foreach (var item in inventory.HoldableItensRightHand)
             {
-                if (item.ItemName == weaponToDisable)
-                {
-                    item.Unlocked = false; 
-                    break;
-                }
+                if (item.ItemName == weaponToDisable) { item.Unlocked = false; break; }
+            }
+            
+            foreach (var item in inventory.HoldableItensLeftHand)
+            {
+                if (item.ItemName == weaponToDisable) { item.Unlocked = false; break; }
             }
         }
 
         if (!string.IsNullOrEmpty(weaponToEnable))
         {
+            foreach (var item in inventory.HoldableItensLeftHand)
+            {
+                if (item.ItemName == weaponToEnable)
+                {
+                    item.Unlocked = true;
+                    break;
+                }
+            }
+
             foreach (var item in inventory.HoldableItensRightHand)
             {
                 if (item.ItemName == weaponToEnable)
                 {
                     item.Unlocked = true;
-                    inventory.SwitchToItem(item.ItemSwitchID, true);
+                    
+                    var brain = inventory.GetComponent<JUTPS.CharacterBrain.JUCharacterBrain>();
+                    if (brain != null)
+                    {
+                        brain.SwitchToItem(item.ItemSwitchID, true);
+                    }
+                    else
+                    {
+                        inventory.SwitchToItem(item.ItemSwitchID, true);
+                    }
+                    
                     break;
                 }
             }
