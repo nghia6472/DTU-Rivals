@@ -38,6 +38,15 @@ namespace JUTPS
         {
             LimitHealth();
             InvokeRepeating(nameof(CheckHealthState), 0, 0.5f);
+
+            if (photonView != null && !photonView.IsMine)
+            {
+                var bloodScreen = GetComponentInChildren<BloodScreen>();
+                if (bloodScreen != null) 
+                {
+                    bloodScreen.gameObject.SetActive(false);
+                }
+            }
         }
 
         private void LimitHealth()
