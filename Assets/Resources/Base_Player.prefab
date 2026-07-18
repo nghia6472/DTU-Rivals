@@ -730,11 +730,13 @@ MonoBehaviour:
   - {fileID: 6578272268280276847}
   - {fileID: 7362437837121650555}
   AllItems:
-  - {fileID: 2458907710262154940}
   - {fileID: 2158729532570548342}
   - {fileID: 1422862534112549572}
   - {fileID: 6578272268280276847}
+  - {fileID: 2458907710262154940}
   - {fileID: 7362437837121650555}
+  - {fileID: 1469613541232189691}
+  - {fileID: 6289038512328439945}
   SequenceSlot:
   - SelectedSlot: 0
     ItemInThisSlot: {fileID: 0}
@@ -756,7 +758,7 @@ MonoBehaviour:
     ItemInThisSlot: {fileID: 0}
   - SelectedSlot: 9
     ItemInThisSlot: {fileID: 0}
-  EnablePickup: 1
+  EnablePickup: 0
   ItemLayer:
     serializedVersion: 2
     m_Bits: 0
@@ -790,15 +792,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IsPlayer: 1
-  UseOldInputSystem: 0
+  UseOldInputSystem: 1
   JuTPSCharacter: {fileID: 7683929778831247404}
   ItemToEquipOnStart: -1
-  EnableNextAndPreviousWeaponSwitch: 1
+  EnableNextAndPreviousWeaponSwitch: 0
   CustomNextWeaponKeyCode: 101
   CustomPreviousWeaponKeycode: 113
-  EnableAlphaNumericWeaponSwitch: 0
+  EnableAlphaNumericWeaponSwitch: 1
   EnableMouseScrollWeaponSwitch: 1
-  ScrollThreshold: 0.1
+  ScrollThreshold: 0.05
 --- !u!82 &-6517369110783815107
 AudioSource:
   m_ObjectHideFlags: 0
@@ -5895,6 +5897,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 17
       objectReference: {fileID: 0}
+    - target: {fileID: 8873450923734636497, guid: 12ee8c7845ee649429e2f2a3886c056d, type: 3}
+      propertyPath: ItemSwitchID
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8955002424569764730, guid: 12ee8c7845ee649429e2f2a3886c056d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.00000086426735
@@ -6363,6 +6369,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 17
       objectReference: {fileID: 0}
+    - target: {fileID: 6169894348648410233, guid: 21944e43693201f46a01a25ae54686d3, type: 3}
+      propertyPath: ItemSwitchID
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7027468547636124095, guid: 21944e43693201f46a01a25ae54686d3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.1174343
@@ -6520,6 +6530,10 @@ PrefabInstance:
     - target: {fileID: 2261002572458860519, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: Fire_Rate
       value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2261002572458860519, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
+      propertyPath: ItemSwitchID
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2261002572458860519, guid: 280e114e844adfb47bddec8bcab103ac, type: 3}
       propertyPath: DualItemToWielding
@@ -6818,6 +6832,10 @@ PrefabInstance:
     - target: {fileID: 6991222579861448848, guid: adb104378856a7748abb638ce946bec0, type: 3}
       propertyPath: m_Layer
       value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8047097017070325310, guid: adb104378856a7748abb638ce946bec0, type: 3}
+      propertyPath: ItemSwitchID
+      value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -337,7 +337,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                     }
                 }
 
-                inventory.SwitchToItem(switchTargetID, true);
+                StartCoroutine(EquipWeaponDelayed(myPlayerInstance, switchTargetID));
             }
         }
         
@@ -350,6 +350,38 @@ public class GameManager : MonoBehaviourPunCallbacks
         UpdateArmorUI(roundStartArmor);
         ActivateHitMarkerEffect();
         MatchUIManager.Instance?.ShowJUTPSUI();
+    }
+
+    private IEnumerator EquipWeaponDelayed(GameObject playerObj, int targetID)
+    {
+        yield return new WaitForSeconds(0.4f);
+        
+        if (playerObj != null && targetID != -1)
+        {
+            var inventory = playerObj.GetComponent<JUInventory>();
+            var brain = playerObj.GetComponent<JUTPS.CharacterBrain.JUCharacterBrain>();
+
+            if (inventory != null)
+            {
+                foreach (var item in inventory.HoldableItensRightHand)
+                {
+                    if (item.ItemSwitchID == targetID) 
+                    {
+                        item.Unlocked = true;
+                        break;
+                    }
+                }
+
+                if (brain != null)
+                {
+                    brain.SwitchToItem(targetID, true);
+                }
+                else
+                {
+                    inventory.SwitchToItem(targetID, true);
+                }
+            }
+        }
     }
 
     private IEnumerator FixPlayerOrientation(GameObject playerObj, Transform spawnPoint)
