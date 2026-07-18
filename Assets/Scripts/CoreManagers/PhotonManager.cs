@@ -237,6 +237,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (PhotonNetwork.IsConnected)
         {
+            if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && PhotonNetwork.CurrentRoom.PlayerCount <= 1)
+            {
+                PhotonNetwork.CurrentRoom.IsOpen = false;
+                PhotonNetwork.CurrentRoom.IsVisible = false;
+            }
+
             PhotonNetwork.Disconnect();
         }
 
@@ -544,12 +550,25 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             justLeftRoom = true; 
             ActivateMyPanel(LoadingPanel.name); 
-            PhotonNetwork.LeaveRoom(); 
+            LeaveRoomSafely(); 
         }
         else
         {
             ActivateMyPanel(joinCreateRoomPanel.name);
         }
+    }
+
+    private void LeaveRoomSafely()
+    {
+        if (!PhotonNetwork.InRoom) return;
+
+        if (PhotonNetwork.IsMasterClient && PhotonNetwork.CurrentRoom.PlayerCount <= 1)
+        {
+            PhotonNetwork.CurrentRoom.IsOpen = false;
+            PhotonNetwork.CurrentRoom.IsVisible = false;
+        }
+
+        PhotonNetwork.LeaveRoom();
     }
 
     public void OpenConfirmKickPanel(Player targetPlayer)
@@ -585,7 +604,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private void RPC_BeKicked()
     {
         wasKicked = true;
-        PhotonNetwork.LeaveRoom();
+        LeaveRoomSafely();
     }
     #endregion
 
@@ -691,7 +710,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             PlayerPrefs.SetInt("RoomDisbanded", 1);
             PlayerPrefs.Save();
-            PhotonNetwork.LeaveRoom(); 
+            LeaveRoomSafely(); 
         }
     }
 

@@ -15,6 +15,8 @@ public class RegisterManager : MonoBehaviour
     public TMP_InputField regPasswordInput;
     public TMP_InputField regConfirmInput;
 
+    private bool isRegistering = false;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -23,6 +25,8 @@ public class RegisterManager : MonoBehaviour
 
     public void ResetRegisterInputs()
     {
+        isRegistering = false;
+
         if (regIngamenameInput != null) regIngamenameInput.text = "";
         if (regUsernameInput != null) regUsernameInput.text = "";
         if (regEmailInput != null) regEmailInput.text = "";
@@ -32,6 +36,14 @@ public class RegisterManager : MonoBehaviour
 
     public void OnRegisterButtonClicked()
     {
+        if (isRegistering) return;
+
+        if (LoginManager.Instance == null)
+        {
+            Debug.LogError("RegisterManager: LoginManager.Instance is null, cannot show errors or proceed.");
+            return;
+        }
+
         string displayName = regIngamenameInput != null ? regIngamenameInput.text.Trim() : "";
         string idName = regUsernameInput != null ? regUsernameInput.text.Trim() : "";
         string email = regEmailInput != null ? regEmailInput.text.Trim() : "";
@@ -100,6 +112,8 @@ public class RegisterManager : MonoBehaviour
 
         LoginManager.Instance.ShowError("Connecting to the server...");
 
+        isRegistering = true;
+
         var request = new RegisterPlayFabUserRequest
         {
             Username = idName,
@@ -113,6 +127,8 @@ public class RegisterManager : MonoBehaviour
 
     private void OnRegisterSuccess(RegisterPlayFabUserResult result)
     {
+        isRegistering = false;
+
         if (LoginManager.Instance != null)
         {
             LoginManager.Instance.ShowLoginPanel(true);
@@ -128,6 +144,8 @@ public class RegisterManager : MonoBehaviour
 
     private void OnRegisterError(PlayFabError error)
     {
+        isRegistering = false;
+
         string errorMessage = "Registration error!";
         
         if (error.Error == PlayFabErrorCode.ConnectionError || string.IsNullOrEmpty(error.ErrorMessage)) 
@@ -136,7 +154,7 @@ public class RegisterManager : MonoBehaviour
         }
         else if (error.Error == PlayFabErrorCode.UsernameNotAvailable) 
         {
-            errorMessage = "This login ID is already in use!";
+            errorMessage = "This Username is already in use!";
         }
         else if (error.Error == PlayFabErrorCode.EmailAddressNotAvailable) 
         {

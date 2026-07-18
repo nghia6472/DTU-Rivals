@@ -208,6 +208,7 @@ public class LoginManager : MonoBehaviour
         PlayFabClientAPI.UpdateUserData(request, 
             res => { 
                 if (this == null || !gameObject.activeInHierarchy) return;
+                SessionGuardian.StartGuarding(newSessionId);
                 StartCoroutine(LoadMainMenuAsync()); 
             }, 
             err => { 
