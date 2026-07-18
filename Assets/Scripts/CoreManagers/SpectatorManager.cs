@@ -47,7 +47,16 @@ public class SpectatorManager : MonoBehaviour
                 GameObject localPlayer = GetLocalPlayer();
                 if (localPlayer != null)
                 {
-                    localCameraController.TargetToFollow = localPlayer.transform; 
+                    JUCharacterController localController = localPlayer.GetComponent<JUCharacterController>();
+
+                    localCameraController.TargetToFollow = (localController != null && localController.HumanoidSpine != null)
+                        ? localController.HumanoidSpine
+                        : localPlayer.transform;
+
+                    if (localCameraController is TPSCameraController tpsCam)
+                    {
+                        tpsCam.characterTarget = localController;
+                    }
                 }
             }
             currentSpectatedPlayer = null;
@@ -91,7 +100,7 @@ public class SpectatorManager : MonoBehaviour
                     theirTeam = (string)pv.Owner.CustomProperties["Team"];
                 }
 
-                if (string.IsNullOrEmpty(myTeam) || theirTeam == myTeam)
+                if (!string.IsNullOrEmpty(myTeam) && theirTeam == myTeam)
                 {
                     alivePlayers.Add(p);
                 }
@@ -114,10 +123,23 @@ public class SpectatorManager : MonoBehaviour
     {
         if (!isSpectating || alivePlayers.Count == 0) return;
 
+        if (currentIndex < 0 || currentIndex >= alivePlayers.Count)
+        {
+            SwitchTarget(1);
+            return;
+        }
+
         JUCharacterController target = alivePlayers[currentIndex];
+
+        if (target == null)
+        {
+            SwitchTarget(1);
+            return;
+        }
+
         var health = target.GetComponent<JUHealth>();
 
-        if (target == null || health == null || health.IsDead)
+        if (health == null || health.IsDead)
         {
             SwitchTarget(1);
             return;
@@ -129,7 +151,14 @@ public class SpectatorManager : MonoBehaviour
             
             if (localCameraController != null)
             {
-                localCameraController.TargetToFollow = target.transform;
+                localCameraController.TargetToFollow = (target.HumanoidSpine != null)
+                    ? target.HumanoidSpine
+                    : target.transform;
+
+                if (localCameraController is TPSCameraController tpsCam)
+                {
+                    tpsCam.characterTarget = target;
+                }
             }
         }
     }

@@ -210,6 +210,8 @@ namespace JUTPS
                         string victimName = photonView != null ? photonView.Owner.NickName : "Unknown";
                         KillFeedManager.Instance.BroadcastKill(lastKillerName, victimName, lastWeaponName);
                     }
+
+                    if (SpectatorManager.Instance != null) SpectatorManager.Instance.StartSpectating();
                 }
 
                 try { OnDeath?.Invoke(); } catch { }
