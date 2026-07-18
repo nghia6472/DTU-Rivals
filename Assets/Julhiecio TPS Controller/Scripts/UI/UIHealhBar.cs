@@ -58,7 +58,7 @@ namespace JUTPS.UI
 
             if (PointsText != null)
             {
-                PointsText.text = Mathf.RoundToInt(currentValue).ToString("000") + "/" + Mathf.RoundToInt(maxValue).ToString("000");
+                PointsText.text = Mathf.RoundToInt(currentValue).ToString("0") + "/" + Mathf.RoundToInt(maxValue).ToString("000");
                 if (ChangeTextColorToo) PointsText.color = Color.Lerp(BarImage.color, Color.white, 0.6f);
             }
             

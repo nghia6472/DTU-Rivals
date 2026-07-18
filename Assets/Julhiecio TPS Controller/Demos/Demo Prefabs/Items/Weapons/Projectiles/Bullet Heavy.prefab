@@ -193,7 +193,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BulletVelocity: 300
-  BulletDamage: 60
+  BulletDamage: 50
   DestroyTime: 0
   HightPrecisionCollisionDetection: 1
   ImpactAddForce: 1

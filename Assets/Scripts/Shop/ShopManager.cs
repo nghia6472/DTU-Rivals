@@ -24,6 +24,7 @@ public class ShopManager : MonoBehaviour
     private Dictionary<string, int> weaponPriceDictionary = new Dictionary<string, int>()
     {
         { "Lunar", 0 },
+        { "Lunar2", 0 },
         { "Mustang", 800 },
         { "Punisher", 1200 },
         { "Inferno", 2000 },
@@ -36,6 +37,7 @@ public class ShopManager : MonoBehaviour
     private Dictionary<string, string> weaponCategoryDictionary = new Dictionary<string, string>()
     {
         { "Lunar", "Pistol" },
+        { "Lunar2", "Pistol" },
         { "Mustang", "Pistol" },
         { "Punisher", "Primary" },
         { "Inferno", "Primary" },
@@ -214,7 +216,16 @@ public class ShopManager : MonoBehaviour
         MatchUIManager.Instance?.ShowJUTPSUI();
     }
 
-    public void SellPistol() { SellWeaponByCategory("Pistol", "Lunar"); }
+    public void SellPistol()
+    { 
+        string myTeam = "";
+        if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Team"))
+            myTeam = (string)PhotonNetwork.LocalPlayer.CustomProperties["Team"];
+
+        string defaultPistol = (myTeam == "TeamA") ? "Lunar2" : "Lunar";
+        
+        SellWeaponByCategory("Pistol", defaultPistol);
+    }
     public void SellWeapon(string category) { SellWeaponByCategory(category, ""); }
 
     private void SellWeaponByCategory(string category, string fallbackWeapon)
