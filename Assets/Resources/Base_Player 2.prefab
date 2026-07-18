@@ -845,10 +845,10 @@ MonoBehaviour:
   UseOldInputSystem: 1
   JuTPSCharacter: {fileID: 7683929778831247404}
   ItemToEquipOnStart: -1
-  EnableNextAndPreviousWeaponSwitch: 0
+  EnableNextAndPreviousWeaponSwitch: 1
   CustomNextWeaponKeyCode: 101
   CustomPreviousWeaponKeycode: 113
-  EnableAlphaNumericWeaponSwitch: 1
+  EnableAlphaNumericWeaponSwitch: 0
   EnableMouseScrollWeaponSwitch: 1
   ScrollThreshold: 0.05
 --- !u!82 &-6517369110783815107

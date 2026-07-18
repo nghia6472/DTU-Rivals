@@ -15,6 +15,7 @@ public class C4Controller : MonoBehaviourPun
     public float defuseTime = 7f;
     public float explodeTime = 45f;
     public float interactRadius = 3f;
+    public float idleSettleDelay = 0.3f;
 
     [Header("Audio Settings")]
     public AudioSource beepSource;
@@ -40,6 +41,7 @@ public class C4Controller : MonoBehaviourPun
     
     private JUCharacterController localShooter;
     private bool isLocalPlayerInteracting = false;
+    private float idleHoldTimer = 0f;
     
     private bool wasMatchStarted = false;
     private Coroutine statusAnimationCoroutine;
@@ -137,6 +139,7 @@ public class C4Controller : MonoBehaviourPun
                 isLocalPlayerInteracting = false;
                 if (localShooter != null) localShooter.DisableAllMove = false;
             }
+            idleHoldTimer = 0f;
             CancelInteraction();
             return;
         }
@@ -155,68 +158,102 @@ public class C4Controller : MonoBehaviourPun
             {
                 if (Input.GetKey(KeyCode.F))
                 {
-                    isTryingToInteract = true;
-
-                    if (interactingPlayerId != -1 && interactingPlayerId != PhotonNetwork.LocalPlayer.ActorNumber)
+                    if (isLocalPlayerInteracting)
                     {
-                        isTryingToInteract = false;
+                        // Đã khóa và đang đặt/gỡ dở, luôn tiếp tục cho tới khi xong hoặc bị huỷ.
+                        isTryingToInteract = true;
                     }
                     else
                     {
-                        if (!isLocalPlayerInteracting)
+                        bool isPlayerMoving = localShooter != null && localShooter.IsMoving;
+
+                        if (isPlayerMoving)
                         {
-                            isLocalPlayerInteracting = true;
-                            if (localShooter != null) localShooter.DisableAllMove = true;
+                            idleHoldTimer = 0f;
+                        }
+                        else
+                        {
+                            idleHoldTimer += Time.deltaTime;
                         }
 
-                        if (interactingPlayerId == -1)
-                        {
-                            interactingPlayerId = PhotonNetwork.LocalPlayer.ActorNumber;
-                            photonView.RPC("RPC_SetInteractingPlayer", RpcTarget.All, PhotonNetwork.LocalPlayer.ActorNumber);
-                            currentProgress = (canDefuse && isDefuseHalfway) ? (defuseTime / 2f) : 0f;
-                          
-                            photonView.RPC("RPC_PlayInteractSound", RpcTarget.All, canActivate);
-                        }
+                        isTryingToInteract = idleHoldTimer >= idleSettleDelay;
+                    }
 
-                        MatchUIManager.Instance?.ShowBombProgress();
-                        MatchUIManager.Instance?.SetCheckpointMarker(canDefuse, isDefuseHalfway);
-
-                        string baseText = canActivate ? "PLANTING" : "DEFUSING";
-                        if (statusAnimationCoroutine == null) 
-                        {
-                            StartStatusAnimation(baseText);
-                        }
-
-                        float requiredTime = canActivate ? activateTime : defuseTime;
-                        currentProgress += Time.deltaTime;
-                        MatchUIManager.Instance?.UpdateBombProgress(currentProgress / requiredTime);
-
-                        if (canDefuse && !isDefuseHalfway && currentProgress >= (defuseTime / 2f))
-                        {
-                            MatchUIManager.Instance?.SetCheckpointMarker(true, true);
-                            photonView.RPC("RPC_SetDefuseHalfway", RpcTarget.All, true);
-                        }
-
-                        if (currentProgress >= requiredTime)
+                    if (isTryingToInteract)
+                    {
+                        if (interactingPlayerId != -1 && interactingPlayerId != PhotonNetwork.LocalPlayer.ActorNumber)
                         {
                             isTryingToInteract = false;
-                            
-                            int myActorNum = PhotonNetwork.LocalPlayer.ActorNumber;
-                            
-                            if (isLocalPlayerInteracting)
+                        }
+                        else
+                        {
+                            if (!isLocalPlayerInteracting)
                             {
-                                isLocalPlayerInteracting = false;
-                                if (localShooter != null) localShooter.DisableAllMove = false;
+                                isLocalPlayerInteracting = true;
+                                if (localShooter != null) localShooter.DisableAllMove = true;
                             }
-                            
-                            CancelInteraction();
-                            
-                            if (canActivate) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, false, myActorNum);
-                            else if (canDefuse) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, true, myActorNum);
+
+                            if (interactingPlayerId == -1)
+                            {
+                                interactingPlayerId = PhotonNetwork.LocalPlayer.ActorNumber;
+                                photonView.RPC("RPC_SetInteractingPlayer", RpcTarget.All, PhotonNetwork.LocalPlayer.ActorNumber);
+                                currentProgress = (canDefuse && isDefuseHalfway) ? (defuseTime / 2f) : 0f;
+
+                                photonView.RPC("RPC_PlayInteractSound", RpcTarget.All, canActivate);
+                            }
+
+                            MatchUIManager.Instance?.ShowBombProgress();
+                            MatchUIManager.Instance?.SetCheckpointMarker(canDefuse, isDefuseHalfway);
+
+                            string baseText = canActivate ? "PLANTING" : "DEFUSING";
+                            if (statusAnimationCoroutine == null)
+                            {
+                                StartStatusAnimation(baseText);
+                            }
+
+                            float requiredTime = canActivate ? activateTime : defuseTime;
+                            currentProgress += Time.deltaTime;
+                            MatchUIManager.Instance?.UpdateBombProgress(currentProgress / requiredTime);
+
+                            if (canDefuse && !isDefuseHalfway && currentProgress >= (defuseTime / 2f))
+                            {
+                                MatchUIManager.Instance?.SetCheckpointMarker(true, true);
+                                photonView.RPC("RPC_SetDefuseHalfway", RpcTarget.All, true);
+                            }
+
+                            if (currentProgress >= requiredTime)
+                            {
+                                isTryingToInteract = false;
+
+                                int myActorNum = PhotonNetwork.LocalPlayer.ActorNumber;
+
+                                if (isLocalPlayerInteracting)
+                                {
+                                    isLocalPlayerInteracting = false;
+                                    if (localShooter != null) localShooter.DisableAllMove = false;
+                                }
+
+                                CancelInteraction();
+
+                                if (canActivate) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, false, myActorNum);
+                                else if (canDefuse) photonView.RPC("RPC_SetBombState", RpcTarget.All, true, true, myActorNum);
+                            }
                         }
                     }
                 }
+                else
+                {
+                    idleHoldTimer = 0f;
+                }
             }
+            else
+            {
+                idleHoldTimer = 0f;
+            }
+        }
+        else
+        {
+            idleHoldTimer = 0f;
         }
 
         if (!isTryingToInteract)
@@ -289,6 +326,7 @@ public class C4Controller : MonoBehaviourPun
         countdownTimer = explodeTime;
         plantTime = 0;
         currentProgress = 0f;
+        idleHoldTimer = 0f;
 
         if (beepCoroutine != null)
         {

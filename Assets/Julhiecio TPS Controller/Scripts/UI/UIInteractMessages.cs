@@ -18,40 +18,14 @@ namespace JUTPS.UI
         [Header("Vehicle Enter Message")]
         [SerializeField] private string VehicleEnterLabelText = "TO DRIVE";
         [SerializeField] private Vector3 VehicleOffset;
-        [Header("Cover Trigger Message")]
-        [SerializeField] private string CoverLabelText = "TO COVER";
-        CoverSystem.JUCoverController PlayerCover;
 
         private void Start()
         {
             JUGameManager.PlayerController = JUGameManager.Instance.GetPlayer();
-            if (JUGameManager.PlayerController.TryGetComponent(out CoverSystem.JUCoverController cover))
-            {
-                PlayerCover = cover;
-            }
         }
         void Update()
         {
             if (JUGameManager.PlayerController == null) { PickUpMessageObject.SetActive(false); return; }
-
-            if (PlayerCover != null)
-            {
-                if (PlayerCover.CurrentCoverTrigger != null && PlayerCover.IsCovering == false && PlayerCover.AutoMode == false)
-                {
-                    PickUpMessageObject.SetActive(true);
-                    UIElementToWorldPosition.SetUIWorldPosition(PickUpMessageObject, PlayerCover.CurrentCoverTrigger.GetCoverWallClosestPoint(PlayerCover.transform.position) + PlayerCover.transform.up * PlayerCover.CurrentCoverTrigger.transform.localScale.y / 2, VehicleOffset);
-                    if (WarningText)
-                    {
-                        WarningText.text = CoverLabelText;
-                    }
-                    return;
-                }
-                else
-                {
-                    PickUpMessageObject.SetActive(false);
-                }
-            }
-
 
             if (JUGameManager.PlayerController.Inventory == null)
             {

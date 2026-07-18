@@ -7631,6 +7631,10 @@ PrefabInstance:
       propertyPath: explosionRadius
       value: 80
       objectReference: {fileID: 0}
+    - target: {fileID: 597894651841659452, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
+      propertyPath: idleSettleDelay
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 1095203032088371608, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
       propertyPath: sceneViewId
       value: 3
@@ -19881,6 +19885,10 @@ PrefabInstance:
       propertyPath: beepSource
       value: 
       objectReference: {fileID: 1941330179}
+    - target: {fileID: 597894651841659452, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
+      propertyPath: idleSettleDelay
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 1095203032088371608, guid: 54a802ffc2220a64c96380cabff6dcab, type: 3}
       propertyPath: sceneViewId
       value: 4

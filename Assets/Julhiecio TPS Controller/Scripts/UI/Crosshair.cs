@@ -75,8 +75,22 @@ namespace JUTPS.UI
 
         protected virtual void Update()
         {
-            //if theres no player, no crosshair update
-            if (player == null) return;
+            if (player == null)
+            {
+                GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+                foreach (GameObject p in players)
+                {
+                    PhotonView pv = p.GetComponent<PhotonView>();
+                    if (pv != null && pv.IsMine)
+                    {
+                        player = p.GetComponent<JUCharacterController>();
+                        break;
+                    }
+                }
+
+                if (player == null) return;
+            }
+
             UpdateObjectOnCrosshairPoint();
             UpdateCrosshairColor();
             UpdateCrosshair();

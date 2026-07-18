@@ -174,24 +174,6 @@ namespace JUTPSEditor
             }
         }
 
-        [UnityEditor.MenuItem("GameObject/JUTPS Create/Cover Trigger", false, 0)]
-        public static void CreateCoverTrigger()
-        {
-            GameObject Cover = new GameObject("Cover Trigger");
-            Undo.RegisterCreatedObjectUndo(Cover, "waypointpath creation");
-
-            Cover.tag = "CoverTrigger";
-            Cover.layer = LayerMask.NameToLayer("Ignore Raycast");
-
-            Cover.AddComponent<JUTPS.CoverSystem.JUCoverTrigger>();
-            Cover.transform.position = SceneViewInstantiatePosition();
-            Cover.transform.rotation = SceneViewDirection();
-            Cover.transform.localScale = new Vector3(2, 1.5f, 0.4f);
-
-            Cover.GetComponent<BoxCollider>().center = new Vector3(0, 0.5f, 0);
-            Cover.GetComponent<BoxCollider>().isTrigger = true;
-        }
-
         public static Quaternion SceneViewDirection()
         {
             var view = SceneView.lastActiveSceneView.camera;

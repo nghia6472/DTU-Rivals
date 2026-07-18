@@ -107,10 +107,6 @@ namespace JUTPS.WeaponSystem
                 {
                     enableBulletDirectionCorrection = false;
                 }
-                if (Owner.TryGetComponent(out JUTPS.ActionScripts.AimOnRightJoystickDirection aimOnJoystickPos))
-                {
-                    enableBulletDirectionCorrection = false;
-                }
             }
 
             if (GunSlider != null)

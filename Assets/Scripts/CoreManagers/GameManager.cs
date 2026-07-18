@@ -411,6 +411,12 @@ public class GameManager : MonoBehaviourPunCallbacks
                 inventory.RefreshInBodyItemVisibility();
             }
         }
+
+        if (MatchUIManager.Instance != null)
+        {
+            MatchUIManager.Instance.HideJUTPSUI();
+            MatchUIManager.Instance.ShowJUTPSUI();
+        }
     }
 
     private IEnumerator FixPlayerOrientation(GameObject playerObj, Transform spawnPoint)

@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using JUTPS.ItemSystem;
 using JUTPS.WeaponSystem;
+using Photon.Pun;
 
 namespace JUTPS.InventorySystem.UI
 {
@@ -32,8 +33,18 @@ namespace JUTPS.InventorySystem.UI
         {
             if (Player == null)
             {
-                Player = JUGameManager.PlayerController;
-                return;
+                GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+                foreach (GameObject p in players)
+                {
+                    PhotonView pv = p.GetComponent<PhotonView>();
+                    if (pv != null && pv.IsMine)
+                    {
+                        Player = p.GetComponent<JUCharacterController>();
+                        break;
+                    }
+                }
+                
+                if (Player == null) return;
             }
 
             if (Player.Inventory == null) return;
