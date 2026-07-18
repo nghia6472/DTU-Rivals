@@ -212,6 +212,13 @@ namespace JUTPS
                     }
 
                     if (SpectatorManager.Instance != null) SpectatorManager.Instance.StartSpectating();
+
+                    if (PhotonNetwork.IsConnected)
+                    {
+                        ExitGames.Client.Photon.Hashtable deathHash = new ExitGames.Client.Photon.Hashtable();
+                        deathHash.Add("IsDead", true);
+                        PhotonNetwork.LocalPlayer.SetCustomProperties(deathHash);
+                    }
                 }
 
                 try { OnDeath?.Invoke(); } catch { }

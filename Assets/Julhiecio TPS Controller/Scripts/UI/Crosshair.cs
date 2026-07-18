@@ -50,8 +50,6 @@ namespace JUTPS.UI
         {
             Instance = this;
 
-            cameraController = FindObjectOfType<JUCameraController>();
-
             GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
             foreach (GameObject p in players)
             {
@@ -59,6 +57,7 @@ namespace JUTPS.UI
                 if (pv != null && pv.IsMine)
                 {
                     player = p.GetComponent<JUCharacterController>();
+                    cameraController = p.GetComponentInChildren<JUCameraController>(true);
                     break;
                 }
             }
@@ -84,6 +83,7 @@ namespace JUTPS.UI
                     if (pv != null && pv.IsMine)
                     {
                         player = p.GetComponent<JUCharacterController>();
+                        cameraController = p.GetComponentInChildren<JUCameraController>(true);
                         break;
                     }
                 }
