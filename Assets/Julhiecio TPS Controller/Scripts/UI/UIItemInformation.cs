@@ -23,6 +23,11 @@ namespace JUTPS.InventorySystem.UI
         {
         }
 
+        public void ResetPlayerReference()
+        {
+            Player = null;
+        }
+
         void Update()
         {
             if (Player == null)

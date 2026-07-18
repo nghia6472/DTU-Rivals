@@ -9,6 +9,7 @@ using JUTPS;
 using JUTPS.WeaponSystem;
 using JUTPS.InventorySystem;
 using JUTPS.FX;
+using JUTPS.InventorySystem.UI;
 
 public class GameManager : MonoBehaviourPunCallbacks
 {
@@ -347,6 +348,9 @@ public class GameManager : MonoBehaviourPunCallbacks
                 }
 
                 StartCoroutine(EquipWeaponDelayed(myPlayerInstance, switchTargetID));
+
+                var uiInfo = FindObjectOfType<UIItemInformation>();
+                if (uiInfo != null) uiInfo.ResetPlayerReference();
             }
         }
         
@@ -359,6 +363,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         UpdateArmorUI(roundStartArmor);
         ActivateHitMarkerEffect();
         MatchUIManager.Instance?.ShowJUTPSUI();
+
+        StartCoroutine(ForceUpdateWeaponUI(myPlayerInstance));
     }
 
     private IEnumerator EquipWeaponDelayed(GameObject playerObj, int targetID)
@@ -389,6 +395,20 @@ public class GameManager : MonoBehaviourPunCallbacks
                 {
                     inventory.SwitchToItem(targetID, true);
                 }
+            }
+        }
+    }
+
+    private IEnumerator ForceUpdateWeaponUI(GameObject playerObj)
+    {
+        yield return new WaitForSeconds(0.6f); 
+        
+        if (playerObj != null)
+        {
+            var inventory = playerObj.GetComponent<JUInventory>();
+            if (inventory != null)
+            {
+                inventory.RefreshInBodyItemVisibility();
             }
         }
     }

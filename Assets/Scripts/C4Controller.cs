@@ -112,7 +112,6 @@ public class C4Controller : MonoBehaviourPun
                 if (p.GetComponent<PhotonView>() != null && p.GetComponent<PhotonView>().IsMine)
                 {
                     localPlayer = p;
-                    
                     localShooter = p.GetComponent<JUCharacterController>();
                     break;
                 }
@@ -136,7 +135,6 @@ public class C4Controller : MonoBehaviourPun
             if (isLocalPlayerInteracting)
             {
                 isLocalPlayerInteracting = false;
-                
                 if (localShooter != null) localShooter.DisableAllMove = false;
             }
             CancelInteraction();
@@ -168,7 +166,6 @@ public class C4Controller : MonoBehaviourPun
                         if (!isLocalPlayerInteracting)
                         {
                             isLocalPlayerInteracting = true;
-                            
                             if (localShooter != null) localShooter.DisableAllMove = true;
                         }
 
@@ -209,7 +206,6 @@ public class C4Controller : MonoBehaviourPun
                             if (isLocalPlayerInteracting)
                             {
                                 isLocalPlayerInteracting = false;
-                                
                                 if (localShooter != null) localShooter.DisableAllMove = false;
                             }
                             
@@ -228,7 +224,6 @@ public class C4Controller : MonoBehaviourPun
             if (isLocalPlayerInteracting)
             {
                 isLocalPlayerInteracting = false;
-                
                 if (localShooter != null) localShooter.DisableAllMove = false;
             }
             CancelInteraction();
