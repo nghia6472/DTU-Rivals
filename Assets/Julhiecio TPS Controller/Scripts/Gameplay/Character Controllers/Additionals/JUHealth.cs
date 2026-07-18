@@ -114,7 +114,7 @@ namespace JUTPS
 
             if (hitPosition != Vector3.zero && BloodHitParticle != null)
             {
-                GameObject fxParticle = Instantiate(BloodHitParticle, hitPosition, Quaternion.identity);
+                GameObject fxParticle = Instantiate(BloodHitParticle, hitPosition, Quaternion.identity, this.transform);
                 fxParticle.hideFlags = HideFlags.HideInHierarchy;
                 Destroy(fxParticle, 3);
             }
@@ -123,7 +123,8 @@ namespace JUTPS
             {
                 if (photonView != null && photonView.IsMine)
                 {
-                    try { BloodScreen.PlayerTakingDamaged(); } catch { }
+                    var bloodScreen = GetComponentInChildren<BloodScreen>(); 
+                    if (bloodScreen != null) bloodScreen.PlayerHasHited();
                 }
             }
         }

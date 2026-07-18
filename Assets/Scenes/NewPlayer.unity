@@ -396,6 +396,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6376564922696124439, guid: fa6ab0ae0838ec845b34850f1b34cbb4, type: 3}
+      propertyPath: BloodHitParticle
+      value: 
+      objectReference: {fileID: 6079834135112903994, guid: 62ac816a3081b684092e03f0ec31a51c, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

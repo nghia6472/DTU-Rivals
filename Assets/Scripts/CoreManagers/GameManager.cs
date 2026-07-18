@@ -259,6 +259,8 @@ public class GameManager : MonoBehaviourPunCallbacks
             JUInventory inventory = myPlayerInstance.GetComponent<JUInventory>();
             if (inventory != null)
             {
+                string defaultPistol = (myTeam == "TeamA") ? "Lunar2" : "Lunar";
+
                 foreach (var item in inventory.HoldableItensRightHand)
                 {
                     if (item.ItemName != "Hands") 
@@ -275,7 +277,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                     
                     foreach (var item in inventory.HoldableItensRightHand)
                     {
-                        if (item.ItemName == "Lunar")
+                        if (item.ItemName == defaultPistol)
                         {
                             item.Unlocked = true;
                             switchTargetID = item.ItemSwitchID;
@@ -312,7 +314,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                     {
                         foreach (var item in inventory.HoldableItensRightHand)
                         {
-                            if (item.ItemName == "Lunar")
+                            if (item.ItemName == defaultPistol)
                             {
                                 item.Unlocked = true;
                                 switchTargetID = item.ItemSwitchID;
@@ -518,7 +520,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                         if (item.Unlocked)
                         {
                             if (item.ItemName == "Hands") continue;
-                            if (item.ItemName == "Lunar") mySecondary = item.ItemName;
+                            if (item.ItemName == "Lunar" || item.ItemName == "Lunar2") mySecondary = item.ItemName;
                             else myPrimary = item.ItemName;
                         }
                     }
