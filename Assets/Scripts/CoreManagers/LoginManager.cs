@@ -30,6 +30,10 @@ public class LoginManager : MonoBehaviour
     
     private bool isLoggingIn = false; 
 
+    [Header("Rate-limit Protection")]
+    public float loginCooldown = 3f;
+    private float lastLoginAttemptTime = -999f;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -124,6 +128,12 @@ public class LoginManager : MonoBehaviour
     {
         if (isLoggingIn) return;
 
+        if (Time.unscaledTime - lastLoginAttemptTime < loginCooldown)
+        {
+            ShowError("Please wait a moment before trying again!");
+            return;
+        }
+
         string input = usernameInput != null ? usernameInput.text.Trim() : "";
         string password = passwordInput != null ? passwordInput.text : "";
 
@@ -139,6 +149,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
+        lastLoginAttemptTime = Time.unscaledTime;
         isLoggingIn = true;
         ShowError("Account verification in progress...");
 
