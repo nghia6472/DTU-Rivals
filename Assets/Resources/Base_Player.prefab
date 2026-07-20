@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 2909446527986406750}
   - component: {fileID: 7782162220816971882}
   - component: {fileID: 2316165531195892612}
+  - component: {fileID: 8684030532748012861}
   - component: {fileID: -6517369110783815107}
   - component: {fileID: -7634312092640639047}
   - component: {fileID: -5783502375973254580}
@@ -801,6 +802,22 @@ MonoBehaviour:
   EnableAlphaNumericWeaponSwitch: 0
   EnableMouseScrollWeaponSwitch: 1
   ScrollThreshold: 0.05
+--- !u!114 &8684030532748012861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167550997240938212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b80f6e535d2245409c54c8834c26089, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  allyMaterial: {fileID: 2100000, guid: 549ab412bb64dfb4c9c6b10f8aa35c35, type: 2}
+  enemyMaterial: {fileID: 2100000, guid: 5c8a3d18df92bee408f794f6835ed3b5, type: 2}
+  playerRenderers:
+  - {fileID: 7165073336706164218}
 --- !u!82 &-6517369110783815107
 AudioSource:
   m_ObjectHideFlags: 0

@@ -653,7 +653,22 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         yield return new WaitForSeconds(4.0f); 
         Player mvp = GetMVPPlayer();
-        MatchUIManager.Instance?.ShowGameOver(myTeam, winningTeam, scoreTeamA, scoreTeamB, mvp);
+
+        MatchResultData.WinningTeam = winningTeam;
+        MatchResultData.ScoreTeamA = scoreTeamA;
+        MatchResultData.ScoreTeamB = scoreTeamB;
+        MatchResultData.MvpName = mvp != null ? mvp.NickName : "Unknown";
+        MatchResultData.MvpKills = mvp != null && mvp.CustomProperties.ContainsKey("Kills") ? (int)mvp.CustomProperties["Kills"] : 0;
+        MatchResultData.MvpDeaths = mvp != null && mvp.CustomProperties.ContainsKey("Deaths") ? (int)mvp.CustomProperties["Deaths"] : 0;
+        MatchResultData.MvpAssists = mvp != null && mvp.CustomProperties.ContainsKey("Assists") ? (int)mvp.CustomProperties["Assists"] : 0;
+        MatchResultData.MvpAvatarID = mvp != null && mvp.CustomProperties.ContainsKey("AvatarID") ? (int)mvp.CustomProperties["AvatarID"] : -1;
+
+        string targetScene = (winningTeam == "TeamA") ? "Team Red Win" : "Team Red Lose";
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            PhotonNetwork.LoadLevel(targetScene);
+        }
     }
 
     public void ReturnToInsideRoom()

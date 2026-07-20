@@ -215,8 +215,15 @@ namespace JUTPS
 
                     if (PhotonNetwork.IsConnected)
                     {
+                        int currentDeaths = 0;
+                        if (PhotonNetwork.LocalPlayer.CustomProperties.ContainsKey("Deaths"))
+                        {
+                            currentDeaths = (int)PhotonNetwork.LocalPlayer.CustomProperties["Deaths"];
+                        }
+
                         ExitGames.Client.Photon.Hashtable deathHash = new ExitGames.Client.Photon.Hashtable();
                         deathHash.Add("IsDead", true);
+                        deathHash.Add("Deaths", currentDeaths + 1);
                         PhotonNetwork.LocalPlayer.SetCustomProperties(deathHash);
                     }
                 }
