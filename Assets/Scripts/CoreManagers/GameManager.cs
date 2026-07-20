@@ -612,9 +612,23 @@ public class GameManager : MonoBehaviourPunCallbacks
         MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
         MatchUIManager.Instance?.ShowRoundAnnouncement(winnerTeam + " VICTORY");
 
-        if (scoreTeamA >= roundsToWin) ShowGameOver("TeamA");
-        else if (scoreTeamB >= roundsToWin) ShowGameOver("TeamB");
+        if (scoreTeamA >= roundsToWin) { if (PhotonNetwork.IsMasterClient) ShowGameOver("TeamA"); }
+        else if (scoreTeamB >= roundsToWin) { if (PhotonNetwork.IsMasterClient) ShowGameOver("TeamB"); }
         else StartCoroutine(NextRoundRoutine());
+    }
+
+    [PunRPC]
+    private void RPC_SetMatchResult(string winningTeam, int scoreA, int scoreB,
+        string mvpName, int mvpKills, int mvpDeaths, int mvpAssists, int mvpAvatarID)
+    {
+        MatchResultData.WinningTeam = winningTeam;
+        MatchResultData.ScoreTeamA = scoreA;
+        MatchResultData.ScoreTeamB = scoreB;
+        MatchResultData.MvpName = mvpName;
+        MatchResultData.MvpKills = mvpKills;
+        MatchResultData.MvpDeaths = mvpDeaths;
+        MatchResultData.MvpAssists = mvpAssists;
+        MatchResultData.MvpAvatarID = mvpAvatarID;
     }
 
     private IEnumerator NextRoundRoutine()
@@ -651,24 +665,20 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void ShowGameOver(string winningTeam) { StartCoroutine(GameOverRoutine(winningTeam)); }
     private IEnumerator GameOverRoutine(string winningTeam)
     {
-        yield return new WaitForSeconds(4.0f); 
+        yield return new WaitForSeconds(4.0f);
         Player mvp = GetMVPPlayer();
 
-        MatchResultData.WinningTeam = winningTeam;
-        MatchResultData.ScoreTeamA = scoreTeamA;
-        MatchResultData.ScoreTeamB = scoreTeamB;
-        MatchResultData.MvpName = mvp != null ? mvp.NickName : "Unknown";
-        MatchResultData.MvpKills = mvp != null && mvp.CustomProperties.ContainsKey("Kills") ? (int)mvp.CustomProperties["Kills"] : 0;
-        MatchResultData.MvpDeaths = mvp != null && mvp.CustomProperties.ContainsKey("Deaths") ? (int)mvp.CustomProperties["Deaths"] : 0;
-        MatchResultData.MvpAssists = mvp != null && mvp.CustomProperties.ContainsKey("Assists") ? (int)mvp.CustomProperties["Assists"] : 0;
-        MatchResultData.MvpAvatarID = mvp != null && mvp.CustomProperties.ContainsKey("AvatarID") ? (int)mvp.CustomProperties["AvatarID"] : -1;
+        string mvpName = mvp != null ? mvp.NickName : "Unknown";
+        int mvpKills = mvp != null && mvp.CustomProperties.ContainsKey("Kills") ? (int)mvp.CustomProperties["Kills"] : 0;
+        int mvpDeaths = mvp != null && mvp.CustomProperties.ContainsKey("Deaths") ? (int)mvp.CustomProperties["Deaths"] : 0;
+        int mvpAssists = mvp != null && mvp.CustomProperties.ContainsKey("Assists") ? (int)mvp.CustomProperties["Assists"] : 0;
+        int mvpAvatarID = mvp != null && mvp.CustomProperties.ContainsKey("AvatarID") ? (int)mvp.CustomProperties["AvatarID"] : -1;
+
+        photonView.RPC("RPC_SetMatchResult", RpcTarget.All, winningTeam, scoreTeamA, scoreTeamB,
+            mvpName, mvpKills, mvpDeaths, mvpAssists, mvpAvatarID);
 
         string targetScene = (winningTeam == "TeamA") ? "Team Red Win" : "Team Red Lose";
-
-        if (PhotonNetwork.IsMasterClient)
-        {
-            PhotonNetwork.LoadLevel(targetScene);
-        }
+        PhotonNetwork.LoadLevel(targetScene);
     }
 
     public void ReturnToInsideRoom()

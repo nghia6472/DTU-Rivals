@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using PlayFab;
 using PlayFab.ClientModels;
+using Photon.Pun;
 
 public class SessionGuardian : MonoBehaviour
 {
@@ -90,6 +91,9 @@ public class SessionGuardian : MonoBehaviour
         PlayerPrefs.Save();
 
         PlayFabClientAPI.ForgetAllCredentials();
+
+        if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
+        if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
 
         Instance = null;
         SceneManager.LoadScene(loginSceneName);

@@ -76,6 +76,7 @@ MonoBehaviour:
   - RPC_TakeDamage
   - RPC_SyncWeapon
   - RPC_DoDamageWithInfo
+  - RPC_SetMatchResult
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

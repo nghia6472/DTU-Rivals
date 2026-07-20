@@ -81,11 +81,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private bool wasKicked = false;
     private bool justLeftRoom = false;
     private float roomListOpenTime = 0f;
-    private string mySessionId;
-
-    private Coroutine sessionCheckCoroutine;
-    private float sessionCheckInterval = 30f;
-    private int sessionCheckFailCount = 0;
 
     #region UnityMethods
 
@@ -98,10 +93,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     void Start()
     {
-        mySessionId = PlayerPrefs.GetString("SessionID", "");
-        
-        sessionCheckCoroutine = StartCoroutine(CheckSessionRoutine());
-
         roomListData = new Dictionary<string, RoomInfo>();
         roomListGameobject = new Dictionary<string, GameObject>();
 
@@ -161,62 +152,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             SceneManager.LoadScene("Login Scene"); 
         }
-    }
-
-    private IEnumerator CheckSessionRoutine()
-    {
-        WaitForSeconds waitTime = new WaitForSeconds(sessionCheckInterval);
-        while (true)
-        {
-            PerformSessionCheck();
-            yield return waitTime;
-        }
-    }
-
-    private void PerformSessionCheck()
-    {
-        if (PlayFabClientAPI.IsClientLoggedIn())
-        {
-            PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
-            {   
-                sessionCheckFailCount = 0;
-                if (result.Data != null && result.Data.ContainsKey("SessionID"))
-                {
-                    string cloudSession = result.Data["SessionID"].Value;
-
-                    if (!string.IsNullOrEmpty(mySessionId) && cloudSession != mySessionId)
-                    {
-                        PlayerPrefs.SetString("DisconnectReason", "Your account is already logged in elsewhere!");
-                        PlayerPrefs.Save();
-                        
-                        if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
-                        if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
-                        
-                        SceneManager.LoadScene("Login Scene");
-                    }
-                }
-            }, error =>
-            {
-                sessionCheckFailCount++;
-                if (sessionCheckFailCount >= 3)
-                {
-                    if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
-                    if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
-                    SceneManager.LoadScene("Login Scene");
-                }
-            });
-        }
-    }
-
-    public void ForceCheckSession()
-    {
-        if (sessionCheckCoroutine != null) 
-        {
-            StopCoroutine(sessionCheckCoroutine);
-        }
-        
-        PerformSessionCheck(); 
-        sessionCheckCoroutine = StartCoroutine(CheckSessionRoutine()); 
     }
 
     #endregion
@@ -282,8 +217,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickRoomCreate()
     {
-        ForceCheckSession();
-
         if (!PhotonNetwork.IsConnectedAndReady || !PhotonNetwork.InLobby)
         {
             ShowGlobalError("Reconnecting to the lobby, please wait...");
@@ -350,8 +283,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickJoinSelectedRoom()
     {
-        ForceCheckSession();
-
         if (string.IsNullOrEmpty(selectedRoomName) || !roomListData.ContainsKey(selectedRoomName))
         {
             ShowGlobalError("Please select a room from the list on the left!");
@@ -421,8 +352,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnJoinRandomRoomClick()
     {
-        ForceCheckSession();
-
         if (!PhotonNetwork.IsConnectedAndReady)
         {
             ShowGlobalError("Server not connected!");
@@ -885,6 +814,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnDisconnected(DisconnectCause cause)
     {
         Debug.Log("Lost connection: " + cause.ToString());
+
+        if (cause == DisconnectCause.DisconnectByClientLogic) return;
 
         if (globalMessagesPanel != null)
         {
