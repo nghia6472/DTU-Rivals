@@ -12,8 +12,8 @@ namespace JUTPS
     public class JUHealth : MonoBehaviourPun
     {
         [JUHeader("Settings")]
-        public float Health = 100;
-        public float MaxHealth = 100;
+        public float Health = 200;
+        public float MaxHealth = 200;
 
         [JUHeader("Armor Settings")]
         public float Armor = 0;

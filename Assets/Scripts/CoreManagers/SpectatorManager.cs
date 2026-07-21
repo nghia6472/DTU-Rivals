@@ -47,16 +47,7 @@ public class SpectatorManager : MonoBehaviour
                 GameObject localPlayer = GetLocalPlayer();
                 if (localPlayer != null)
                 {
-                    JUCharacterController localController = localPlayer.GetComponent<JUCharacterController>();
-
-                    localCameraController.TargetToFollow = (localController != null && localController.HumanoidSpine != null)
-                        ? localController.HumanoidSpine
-                        : localPlayer.transform;
-
-                    if (localCameraController is TPSCameraController tpsCam)
-                    {
-                        tpsCam.characterTarget = localController;
-                    }
+                    localCameraController.TargetToFollow = localPlayer.transform; 
                 }
             }
             currentSpectatedPlayer = null;
@@ -151,14 +142,7 @@ public class SpectatorManager : MonoBehaviour
             
             if (localCameraController != null)
             {
-                localCameraController.TargetToFollow = (target.HumanoidSpine != null)
-                    ? target.HumanoidSpine
-                    : target.transform;
-
-                if (localCameraController is TPSCameraController tpsCam)
-                {
-                    tpsCam.characterTarget = target;
-                }
+                localCameraController.TargetToFollow = target.HumanoidSpine != null ? target.HumanoidSpine : target.transform;
             }
         }
     }

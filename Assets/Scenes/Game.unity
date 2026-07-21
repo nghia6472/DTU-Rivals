@@ -875,27 +875,6 @@ MonoBehaviour:
   checkpointMarkerImage: {fileID: 1732665694}
   checkpointDefaultColor: {r: 1, g: 1, b: 1, a: 1}
   checkpointReachedColor: {r: 0, g: 1, b: 0, a: 1}
-  teamALogo: {fileID: 1578722831, guid: e1e1914dfbb3a98458816a6226950796, type: 3}
-  teamBLogo: {fileID: -1075255131, guid: ecbfce2fdd57b7b4ca6fb0880ad56a34, type: 3}
-  gameOverPanel: {fileID: 1293865598}
-  victoryPanel: {fileID: 1094421646}
-  defeatPanel: {fileID: 0}
-  victoryMyScoreText: {fileID: 1194834386}
-  victoryEnemyScoreText: {fileID: 2101124480}
-  victoryMvpNameText: {fileID: 259305507}
-  victoryMvpKdaText: {fileID: 1673653392}
-  victoryMvpAvatar: {fileID: 1150445941}
-  victoryMyTeamIcon: {fileID: 2067222491}
-  victoryEnemyTeamIcon: {fileID: 1646236601}
-  defeatMyScoreText: {fileID: 0}
-  defeatEnemyScoreText: {fileID: 0}
-  defeatMvpNameText: {fileID: 0}
-  defeatMvpKdaText: {fileID: 0}
-  defeatMvpAvatar: {fileID: 0}
-  defeatMyTeamIcon: {fileID: 0}
-  defeatEnemyTeamIcon: {fileID: 0}
-  avatarDatabase: {fileID: 11400000, guid: 8862eec4fb6de4f468c52eb444d392c1, type: 2}
-  avatarPropertyKey: AvatarID
   messagesPanel: {fileID: 1219289368}
   messageText: {fileID: 610693555}
 --- !u!4 &27197759

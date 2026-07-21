@@ -251,6 +251,9 @@ public class GameManager : MonoBehaviourPunCallbacks
         
         StartCoroutine(FixPlayerOrientation(myPlayerInstance, spawnTransform));
 
+        JUTPS.JUCharacterController freshController = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
+        if (freshController != null) freshController.DisableAllMove = true;
+
         roundStartArmor = 0;
         string savedPrimary = "";
         string savedSecondary = "";
@@ -541,6 +544,12 @@ public class GameManager : MonoBehaviourPunCallbacks
     {
         isPlaying = true;
         MatchUIManager.Instance?.HideRoundAnnouncement();
+
+        if (myPlayerInstance != null)
+        {
+            JUTPS.JUCharacterController controller = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
+            if (controller != null) controller.DisableAllMove = false;
+        }
     }
 
     [PunRPC]
@@ -579,6 +588,9 @@ public class GameManager : MonoBehaviourPunCallbacks
 
             if (!isDead && myPlayerInstance != null)
             {
+                JUHealth myHealth = myPlayerInstance.GetComponent<JUHealth>();
+                if (myHealth != null) currentLocalArmor = Mathf.RoundToInt(myHealth.Armor);
+
                 JUInventory inventory = myPlayerInstance.GetComponent<JUInventory>();
                 if (inventory != null)
                 {

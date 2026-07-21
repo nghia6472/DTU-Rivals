@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 using TMPro;
-using Photon.Realtime;
 
 public class MatchUIManager : MonoBehaviour
 {
@@ -37,37 +36,6 @@ public class MatchUIManager : MonoBehaviour
     public Color checkpointDefaultColor = Color.white;
     public Color checkpointReachedColor = Color.green;
 
-    [Header("Team Logos")]
-    public Sprite teamALogo;
-    public Sprite teamBLogo;
-
-    [Header("Game Over UI - Main")]
-    public GameObject gameOverPanel;
-    public GameObject victoryPanel;
-    public GameObject defeatPanel;
-
-    [Header("Game Over UI - Victory Elements")]
-    public TMP_Text victoryMyScoreText;
-    public TMP_Text victoryEnemyScoreText;
-    public TMP_Text victoryMvpNameText;
-    public TMP_Text victoryMvpKdaText;
-    public Image victoryMvpAvatar;
-    public Image victoryMyTeamIcon;
-    public Image victoryEnemyTeamIcon;
-
-    [Header("Game Over UI - Defeat Elements")]
-    public TMP_Text defeatMyScoreText;
-    public TMP_Text defeatEnemyScoreText;
-    public TMP_Text defeatMvpNameText;
-    public TMP_Text defeatMvpKdaText;
-    public Image defeatMvpAvatar;
-    public Image defeatMyTeamIcon;
-    public Image defeatEnemyTeamIcon;
-
-    [Header("Avatar Database")]
-    public AvatarDatabaseSO avatarDatabase;
-    public string avatarPropertyKey = "AvatarID";
-
     [Header("Messages UI")]
     public GameObject messagesPanel;
     public Text messageText;
@@ -80,7 +48,6 @@ public class MatchUIManager : MonoBehaviour
 
     private void Start()
     {
-        if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
         if (bombProgressContainer != null) bombProgressContainer.SetActive(false);
         if (messagesPanel != null) messagesPanel.SetActive(false);
@@ -236,63 +203,6 @@ public class MatchUIManager : MonoBehaviour
     public void HideRoundAnnouncement()
     {
         if (roundAnnouncementPanel != null) roundAnnouncementPanel.SetActive(false);
-    }
-    #endregion
-
-    #region Game Over UI
-    public void ShowGameOver(string myTeam, string winningTeam, int scoreTeamA, int scoreTeamB, Player mvpPlayer)
-    {
-        HideRoundAnnouncement();
-        HideJUTPSUI();
-
-        if (gameOverPanel != null) gameOverPanel.SetActive(true);
-        if (victoryPanel != null) victoryPanel.SetActive(false);
-        if (defeatPanel != null) defeatPanel.SetActive(false);
-
-        bool isVictory = (myTeam == winningTeam);
-        int myScore = (myTeam == "TeamA") ? scoreTeamA : scoreTeamB;
-        int enemyScore = (myTeam == "TeamA") ? scoreTeamB : scoreTeamA;
-
-        Sprite myTeamSprite = (myTeam == "TeamA") ? teamALogo : teamBLogo;
-        Sprite enemyTeamSprite = (myTeam == "TeamA") ? teamBLogo : teamALogo;
-
-        string mvpName = mvpPlayer != null ? mvpPlayer.NickName : "Unknown";
-        int kills = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Kills") ? (int)mvpPlayer.CustomProperties["Kills"] : 0;
-        int deaths = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Deaths") ? (int)mvpPlayer.CustomProperties["Deaths"] : 0;
-        int assists = mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey("Assists") ? (int)mvpPlayer.CustomProperties["Assists"] : 0;
-        string kdaString = $"{kills}/{deaths}/{assists}";
-
-        Sprite mvpSprite = null;
-        if (mvpPlayer != null && mvpPlayer.CustomProperties.ContainsKey(avatarPropertyKey))
-        {
-            int avatarIndex = (int)mvpPlayer.CustomProperties[avatarPropertyKey];
-            if (avatarDatabase != null) mvpSprite = avatarDatabase.GetAvatar(avatarIndex);
-        }
-
-        if (isVictory)
-        {
-            if (victoryPanel != null) victoryPanel.SetActive(true);
-            if (victoryMyScoreText != null) victoryMyScoreText.text = myScore.ToString();
-            if (victoryEnemyScoreText != null) victoryEnemyScoreText.text = enemyScore.ToString();
-            if (victoryMvpNameText != null) victoryMvpNameText.text = mvpName;
-            if (victoryMvpKdaText != null) victoryMvpKdaText.text = kdaString;
-
-            if (victoryMvpAvatar != null && mvpSprite != null) victoryMvpAvatar.sprite = mvpSprite;
-            if (victoryMyTeamIcon != null) { victoryMyTeamIcon.sprite = myTeamSprite; victoryMyTeamIcon.preserveAspect = true; }
-            if (victoryEnemyTeamIcon != null) { victoryEnemyTeamIcon.sprite = enemyTeamSprite; victoryEnemyTeamIcon.preserveAspect = true; }
-        }
-        else
-        {
-            if (defeatPanel != null) defeatPanel.SetActive(true);
-            if (defeatMyScoreText != null) defeatMyScoreText.text = myScore.ToString();
-            if (defeatEnemyScoreText != null) defeatEnemyScoreText.text = enemyScore.ToString();
-            if (defeatMvpNameText != null) defeatMvpNameText.text = mvpName;
-            if (defeatMvpKdaText != null) defeatMvpKdaText.text = kdaString;
-
-            if (defeatMvpAvatar != null && mvpSprite != null) defeatMvpAvatar.sprite = mvpSprite;
-            if (defeatMyTeamIcon != null) { defeatMyTeamIcon.sprite = myTeamSprite; defeatMyTeamIcon.preserveAspect = true; }
-            if (defeatEnemyTeamIcon != null) { defeatEnemyTeamIcon.sprite = enemyTeamSprite; defeatEnemyTeamIcon.preserveAspect = true; }
-        }
     }
     #endregion
 }
