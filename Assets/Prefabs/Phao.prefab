@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5368455781692123187}
   - component: {fileID: 1105734924606186481}
   - component: {fileID: 1961990779467206153}
+  - component: {fileID: 6381240549624465213}
   m_Layer: 0
   m_Name: Phao
   m_TagString: Untagged
@@ -106,17 +107,17 @@ MonoBehaviour:
   attackingTeam: TeamA
   defendingTeam: TeamB
   activateTime: 4
-  defuseTime: 7
-  explodeTime: 45
+  defuseTime: 5
+  explodeTime: 40
   interactRadius: 3
   idleSettleDelay: 0.3
   beepSource: {fileID: 5368455781692123187}
   explosionSound: {fileID: 8300000, guid: 063482f8dba76024c9f70911a33f11d6, type: 3}
   plantSound: {fileID: 8300000, guid: 4b5fec3de9ba19f49a8f7c8a69aa397d, type: 3}
   defuseSound: {fileID: 8300000, guid: fa9a111112d872147acd7bbe16386f00, type: 3}
-  maxHearDistance: 35
-  explosionRadius: 100
-  maxExplosionDamage: 300
+  maxHearDistance: 200
+  explosionRadius: 200
+  maxExplosionDamage: 200
   explosionEffectPrefab: {fileID: 7750853977139984564, guid: 6a7b26737f4a19a40b5f385c66dc96a9, type: 3}
 --- !u!114 &9042316737936201964
 MonoBehaviour:
@@ -312,3 +313,38 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4628707938694764276, guid: db3c9e3b88bdd56439b092aefaf0602e, type: 3}
+--- !u!114 &6381240549624465213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816864325269165799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f131dd35d296fca4e90efc4ed717e48b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Target: {fileID: 6759213034381432371}
+  OffSet: {x: 0, y: 0, z: 0}
+  iconData: {fileID: 11400000, guid: 063447d02b7fbd0458e149a345016244, type: 2}
+  ShowCircleArea: 0
+  CircleAreaRadius: 10
+  CircleAreaColor: {r: 1, g: 1, b: 1, a: 0.9}
+  isInteractable: 1
+  interacableAction: 0
+  InfoItem: Firework A
+  keepTextAlwaysFacingUp: 0
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  OffScreen: 1
+  opacityBasedDistance: 0
+  maxDistance: 250
+  iconFaceDirection: 0
+  enableDisableWithTarget: 1
+  DestroyWithObject: 1
+  BorderOffScreen: 0.01
+  RenderDelay: 0.3
+  m_Effect: 2
+  CustomIconPrefab: {fileID: 0}

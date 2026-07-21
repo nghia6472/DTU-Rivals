@@ -30,6 +30,7 @@ GameObject:
   - component: {fileID: 7049838404377056027}
   - component: {fileID: 2033982896198610718}
   - component: {fileID: 8994305530263797262}
+  - component: {fileID: 8541229956859425617}
   - component: {fileID: -4196852838566370120}
   - component: {fileID: -6460855963985147089}
   m_Layer: 2
@@ -388,8 +389,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa2549d042f8b6d41bb6289069865f19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Health: 200
-  MaxHealth: 200
+  Health: 100
+  MaxHealth: 100
   Armor: 100
   MaxArmor: 100
   ArmorAbsorption: 1
@@ -401,6 +402,7 @@ MonoBehaviour:
   IsDead: 0
   lastKillerName: 
   lastWeaponName: 
+  assistDamageThreshold: 25
 --- !u!114 &3540765311835809803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1115,6 +1117,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ee9d49c29c268841b8fca150533b78f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &8541229956859425617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167550997240938212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71f385cf4f04da48bdf95fdc8026b95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &-4196852838566370120
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1133,7 +1147,7 @@ MonoBehaviour:
     ResourcesPath: 
     GizmosColor: {r: 0, g: 0, b: 0, a: 0.5}
     WireGizmosColor: {r: 0.9, g: 0.4, b: 0.2, a: 0.5}
-    StepVisualizerMesh: {fileID: -3964615163347849732, guid: 6b70b21f3295a7441b544a6f7bd820e9, type: 3}
+    StepVisualizerMesh: {fileID: 0}
   StepCorrection: 1
   GroundCheck: 1
   WallCheck: 1
@@ -3014,7 +3028,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 2096127
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0

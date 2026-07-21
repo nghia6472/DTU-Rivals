@@ -30,7 +30,7 @@ TagManager:
   - GhostPlayer
   - FirstPersonView
   - Hitbox
-  - 
+  - MiniMap
   - Vehicle
   - Character
   - Bullet

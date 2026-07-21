@@ -467,7 +467,7 @@ public class C4Controller : MonoBehaviourPun
                         if (planter != null) killerName = planter.NickName;
                     }
 
-                    health.DoDamage(calculatedDamage, killerName, "C4", transform.position);
+                    health.DoDamage(calculatedDamage, killerName, "Phao", transform.position);
                 }
             }
         }
