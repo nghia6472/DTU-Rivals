@@ -95,6 +95,12 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void Update()
     {
+        if (isPlaying && myPlayerInstance != null)
+        {
+            JUTPS.JUCharacterController myController = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
+            if (myController != null && myController.DisableAllMove) myController.DisableAllMove = false;
+        }
+
         if (!string.IsNullOrEmpty(myTeam) && !PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("StartTime"))
         {
             MatchUIManager.Instance?.ShowPrepPhaseText("Waiting for players");

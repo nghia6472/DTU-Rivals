@@ -10,20 +10,25 @@ namespace JUTPS.WeaponSystem
         public JUCharacterController PlayerCharacter;
         public bool IsShowingScope { get; private set; }
 
-        private void Start()
-        {
-            foreach (var controller in FindObjectsByType<JUCharacterController>(FindObjectsSortMode.None))
-            {
-                if (controller.GetComponent<PhotonView>() != null && controller.GetComponent<PhotonView>().IsMine)
-                {
-                    PlayerCharacter = controller;
-                    break;
-                }
-            }
-        }
-
         private void Update()
         {
+            if (PlayerCharacter == null ||
+                PlayerCharacter.GetComponent<PhotonView>() == null ||
+                !PlayerCharacter.GetComponent<PhotonView>().IsMine)
+            {
+                PlayerCharacter = null;
+
+                foreach (var controller in FindObjectsByType<JUCharacterController>(FindObjectsSortMode.None))
+                {
+                    PhotonView pv = controller.GetComponent<PhotonView>();
+                    if (pv != null && pv.IsMine)
+                    {
+                        PlayerCharacter = controller;
+                        break;
+                    }
+                }
+            }
+
             IsShowingScope = false;
 
             if (PlayerCharacter != null && PlayerCharacter.HoldableItemInUseRightHand != null)
