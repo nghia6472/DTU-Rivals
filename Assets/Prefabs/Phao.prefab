@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 9042316737936201964}
   - component: {fileID: 5368455781692123187}
   - component: {fileID: 1105734924606186481}
+  - component: {fileID: 1961990779467206153}
   m_Layer: 0
   m_Name: Phao
   m_TagString: Untagged
@@ -109,14 +110,14 @@ MonoBehaviour:
   explodeTime: 45
   interactRadius: 3
   idleSettleDelay: 0.3
-  beepSource: {fileID: 0}
-  explosionSound: {fileID: 0}
-  plantSound: {fileID: 0}
-  defuseSound: {fileID: 0}
+  beepSource: {fileID: 5368455781692123187}
+  explosionSound: {fileID: 8300000, guid: 063482f8dba76024c9f70911a33f11d6, type: 3}
+  plantSound: {fileID: 8300000, guid: 4b5fec3de9ba19f49a8f7c8a69aa397d, type: 3}
+  defuseSound: {fileID: 8300000, guid: fa9a111112d872147acd7bbe16386f00, type: 3}
   maxHearDistance: 35
-  explosionRadius: 80
-  maxExplosionDamage: 200
-  explosionEffectPrefab: {fileID: 0}
+  explosionRadius: 100
+  maxExplosionDamage: 300
+  explosionEffectPrefab: {fileID: 7750853977139984564, guid: 6a7b26737f4a19a40b5f385c66dc96a9, type: 3}
 --- !u!114 &9042316737936201964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,7 +151,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 2965bdb660bcc5246a463b4982324d44, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -160,7 +161,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
-  MinDistance: 1
+  MinDistance: 3
   MaxDistance: 35
   Pan2D: 0
   rolloffMode: 1
@@ -289,3 +290,25 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0, y: 5, z: 0}
+--- !u!64 &1961990779467206153
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816864325269165799}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4628707938694764276, guid: db3c9e3b88bdd56439b092aefaf0602e, type: 3}
