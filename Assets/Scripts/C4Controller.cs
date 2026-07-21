@@ -60,7 +60,7 @@ public class C4Controller : MonoBehaviourPun
             beepSource.playOnAwake = false;
             beepSource.spatialBlend = 1f;
             beepSource.rolloffMode = AudioRolloffMode.Linear;
-            beepSource.minDistance = 2f;
+            beepSource.minDistance = 3f;
             beepSource.maxDistance = maxHearDistance;
         }
         ResetBomb();
@@ -160,7 +160,6 @@ public class C4Controller : MonoBehaviourPun
                 {
                     if (isLocalPlayerInteracting)
                     {
-                        // Đã khóa và đang đặt/gỡ dở, luôn tiếp tục cho tới khi xong hoặc bị huỷ.
                         isTryingToInteract = true;
                     }
                     else

@@ -252,7 +252,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         StartCoroutine(FixPlayerOrientation(myPlayerInstance, spawnTransform));
 
         JUTPS.JUCharacterController freshController = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
-        if (freshController != null) freshController.DisableAllMove = true;
+        if (freshController != null)
+        {
+            freshController.DisableAllMove = true;
+
+            if (isPlaying) freshController.DisableAllMove = false;
+        }
 
         roundStartArmor = 0;
         string savedPrimary = "";
