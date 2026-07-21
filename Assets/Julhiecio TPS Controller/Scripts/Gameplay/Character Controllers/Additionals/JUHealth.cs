@@ -34,6 +34,10 @@ namespace JUTPS
         [HideInInspector] public string lastKillerName = "";
         [HideInInspector] public string lastWeaponName = "";
 
+        [JUHeader("Assist System")]
+        public float assistDamageThreshold = 25f;
+        public Dictionary<string, float> damageContributors = new Dictionary<string, float>();
+
         void Start()
         {
             LimitHealth();
@@ -64,11 +68,11 @@ namespace JUTPS
         {
             if (photonView != null && PhotonNetwork.IsConnected)
             {
-                photonView.RPC(nameof(RPC_DoDamage), RpcTarget.All, damage, hitPosition);
+                photonView.RPC(nameof(RPC_DoDamageWithInfo), RpcTarget.All, damage, "Environment", "Environment", hitPosition);
             }
             else
             {
-                RPC_DoDamage(damage, hitPosition);
+                RPC_DoDamageWithInfo(damage, "Environment", "Environment", hitPosition);
             }
         }
 
@@ -87,8 +91,29 @@ namespace JUTPS
         [PunRPC]
         public void RPC_DoDamageWithInfo(float damage, string killerName, string weaponName, Vector3 hitPosition)
         {
-            lastKillerName = killerName;
-            lastWeaponName = weaponName;
+            if (string.IsNullOrEmpty(killerName))
+            {
+                lastKillerName = "Environment";
+            }
+            else
+            {
+                lastKillerName = killerName;
+
+                if (photonView != null && killerName != photonView.Owner.NickName && killerName != "Environment" && killerName != "Unknown")
+                {
+                    if (damageContributors.ContainsKey(killerName))
+                    {
+                        damageContributors[killerName] += damage;
+                    }
+                    else
+                    {
+                        damageContributors.Add(killerName, damage);
+                    }
+                }
+            }
+
+            lastWeaponName = string.IsNullOrEmpty(weaponName) ? "Environment" : weaponName;
+            
             RPC_DoDamage(damage, hitPosition);
         }
 
@@ -205,7 +230,7 @@ namespace JUTPS
                         controller.KillCharacter();
                     }
 
-                    if (!string.IsNullOrEmpty(lastKillerName) && KillFeedManager.Instance != null)
+                    if (!string.IsNullOrEmpty(lastKillerName) && KillFeedManager.Instance != null && lastKillerName != "Environment")
                     {
                         string victimName = photonView != null ? photonView.Owner.NickName : "Unknown";
                         KillFeedManager.Instance.BroadcastKill(lastKillerName, victimName, lastWeaponName);
@@ -225,6 +250,47 @@ namespace JUTPS
                         deathHash.Add("IsDead", true);
                         deathHash.Add("Deaths", currentDeaths + 1);
                         PhotonNetwork.LocalPlayer.SetCustomProperties(deathHash);
+
+                        if (!string.IsNullOrEmpty(lastKillerName) && lastKillerName != PhotonNetwork.LocalPlayer.NickName && lastKillerName != "Environment" && lastKillerName != "Unknown")
+                        {
+                            foreach (Photon.Realtime.Player p in PhotonNetwork.PlayerList)
+                            {
+                                if (p.NickName == lastKillerName)
+                                {
+                                    int currentKills = 0;
+                                    if (p.CustomProperties.ContainsKey("Kills"))
+                                        currentKills = (int)p.CustomProperties["Kills"];
+
+                                    ExitGames.Client.Photon.Hashtable killHash = new ExitGames.Client.Photon.Hashtable();
+                                    killHash.Add("Kills", currentKills + 1);
+                                    p.SetCustomProperties(killHash);
+                                    break;
+                                }
+                            }
+                        }
+
+                        foreach (var contributor in damageContributors)
+                        {
+                            if (contributor.Key != lastKillerName && contributor.Value >= assistDamageThreshold)
+                            {
+                                foreach (Photon.Realtime.Player p in PhotonNetwork.PlayerList)
+                                {
+                                    if (p.NickName == contributor.Key)
+                                    {
+                                        int currentAssists = 0;
+                                        if (p.CustomProperties.ContainsKey("Assists"))
+                                            currentAssists = (int)p.CustomProperties["Assists"];
+
+                                        ExitGames.Client.Photon.Hashtable assistHash = new ExitGames.Client.Photon.Hashtable();
+                                        assistHash.Add("Assists", currentAssists + 1);
+                                        p.SetCustomProperties(assistHash);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        damageContributors.Clear();
                     }
                 }
 
@@ -256,7 +322,7 @@ namespace JUTPS
         [PunRPC]
         public void RPC_TakeDamage(float damage)
         {
-            RPC_DoDamage(damage, Vector3.zero);
+            RPC_DoDamageWithInfo(damage, "Environment", "Environment", Vector3.zero);
         }
     }
 }

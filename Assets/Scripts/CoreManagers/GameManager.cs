@@ -675,12 +675,25 @@ public class GameManager : MonoBehaviourPunCallbacks
     private Player GetMVPPlayer()
     {
         Player mvp = null;
-        float maxDamage = -1f;
+        float maxScore = -1f;
+        
         foreach (Player p in PhotonNetwork.PlayerList)
         {
+            int kills = p.CustomProperties.ContainsKey("Kills") ? (int)p.CustomProperties["Kills"] : 0;
+            int assists = p.CustomProperties.ContainsKey("Assists") ? (int)p.CustomProperties["Assists"] : 0;
+            
+            float playerScore = (kills * 2f) + (assists * 1f); 
+            
             float damage = 0f;
             if (p.CustomProperties.ContainsKey("Damage")) { try { damage = System.Convert.ToSingle(p.CustomProperties["Damage"]); } catch { } }
-            if (damage > maxDamage) { maxDamage = damage; mvp = p; }
+
+            playerScore += (damage * 0.001f); 
+
+            if (playerScore > maxScore) 
+            { 
+                maxScore = playerScore; 
+                mvp = p; 
+            }
         }
         return mvp;
     }
