@@ -573,6 +573,12 @@ public class GameManager : MonoBehaviourPunCallbacks
         isBombPlanted = false;
         isBombDefused = false;
 
+        if (myPlayerInstance != null)
+        {
+            JUTPS.JUCharacterController endRoundController = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
+            if (endRoundController != null) endRoundController.DisableAllMove = true;
+        }
+
         if (SpectatorManager.Instance != null) SpectatorManager.Instance.StopSpectating();
         if (shopManager != null) shopManager.CloseShop();
 
