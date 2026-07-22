@@ -21,6 +21,7 @@ public class ShopManager : MonoBehaviour
 
     public bool isShopOpen { get; private set; } = false;
     private int currentMoney = 0;
+    private int lastMoney = -1;
 
     private Dictionary<string, int> weaponPriceDictionary = new Dictionary<string, int>()
     {
@@ -58,9 +59,13 @@ public class ShopManager : MonoBehaviour
         {
             currentMoney = (int)PhotonNetwork.LocalPlayer.CustomProperties["Cash"];
             
-            string moneyString = "$" + currentMoney.ToString();
-            if (teamAMoneyText != null) teamAMoneyText.text = moneyString;
-            if (teamBMoneyText != null) teamBMoneyText.text = moneyString;
+            if (currentMoney != lastMoney)
+            {
+                lastMoney = currentMoney;
+                string moneyString = "$" + currentMoney.ToString();
+                if (teamAMoneyText != null) teamAMoneyText.text = moneyString;
+                if (teamBMoneyText != null) teamBMoneyText.text = moneyString;
+            }
         }
 
         bool isPrepPhase = gameManager != null && gameManager.CanOpenShop();
@@ -105,6 +110,8 @@ public class ShopManager : MonoBehaviour
 
     public void BuyWeapon(string weaponData)
     {
+        if (gameManager == null || !gameManager.CanOpenShop()) return;
+        
         string[] data = weaponData.Split(',');
         if (data.Length < 2) return;
 
@@ -185,6 +192,13 @@ public class ShopManager : MonoBehaviour
     {
         int newBalance = currentMoney - amount;
         if (newBalance > 9000) newBalance = 9000; 
+
+        currentMoney = newBalance;
+        
+        lastMoney = currentMoney;
+        string moneyString = "$" + currentMoney.ToString();
+        if (teamAMoneyText != null) teamAMoneyText.text = moneyString;
+        if (teamBMoneyText != null) teamBMoneyText.text = moneyString;
 
         Hashtable hash = new Hashtable();
         hash.Add("Cash", newBalance);
