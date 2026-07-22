@@ -9,6 +9,8 @@ using System.Text.RegularExpressions;
 using UnityEngine.SceneManagement;
 using PlayFab;
 using PlayFab.ClientModels;
+using System.Security.Cryptography;
+using System.Text;
 
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
@@ -174,6 +176,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     #region UiMethods
     public void QuitGame()
     {
+        SessionGuardian.StopGuarding();
+
         if (PhotonNetwork.IsConnected)
         {
             if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient && PhotonNetwork.CurrentRoom.PlayerCount <= 1)
@@ -184,6 +188,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
             PhotonNetwork.Disconnect();
         }
+
+        PlayFabClientAPI.ForgetAllCredentials();
 
         PlayerPrefs.DeleteKey("PlayerName");
         PlayerPrefs.Save();
@@ -250,7 +256,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             bool hasPassword = !string.IsNullOrEmpty(password);
             if (hasPassword)
             {
-                customRoomProperties.Add("pw", password);
+                customRoomProperties.Add("pw", HashPassword(password));
             }
             customRoomProperties.Add("hasPw", hasPassword);
 
@@ -373,6 +379,19 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         else
         {
             ShowGlobalError("No suitable rooms found!");
+        }
+    }
+
+    private static string HashPassword(string password)
+    {
+        if (password == null) password = "";
+
+        using (SHA256 sha256 = SHA256.Create())
+        {
+            byte[] hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            StringBuilder sb = new StringBuilder(hashBytes.Length * 2);
+            foreach (byte b in hashBytes) sb.Append(b.ToString("x2"));
+            return sb.ToString();
         }
     }
 
@@ -582,6 +601,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnJoinRoomFailed(short returnCode, string message)
     {
+        isVerifyingPassword = false;
+        pendingPasswordAttempt = null;
+
         if (returnCode == ErrorCode.GameFull) ShowGlobalError("The room is full!");
         else if (returnCode == ErrorCode.GameClosed) ShowGlobalError("This room is either closed or in play!");
         else ShowGlobalError("Unable to join the room: " + message);
@@ -594,13 +616,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (isVerifyingPassword)
         {
             isVerifyingPassword = false;
-            string correctPass = "";
+            string correctPasswordHash = "";
             if (PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("pw"))
             {
-                correctPass = PhotonNetwork.CurrentRoom.CustomProperties["pw"] as string;
+                correctPasswordHash = PhotonNetwork.CurrentRoom.CustomProperties["pw"] as string;
             }
 
-            if (pendingPasswordAttempt != correctPass)
+            if (HashPassword(pendingPasswordAttempt) != correctPasswordHash)
             {
                 pendingPasswordAttempt = null;
                 ShowGlobalError("Incorrect password!");
@@ -650,6 +672,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnMasterClientSwitched(Player newMasterClient)
     {
+        if (PhotonNetwork.LocalPlayer.IsMasterClient) return;
+
         if (PhotonNetwork.InRoom)
         {
             PlayerPrefs.SetInt("RoomDisbanded", 1);

@@ -109,7 +109,18 @@ public class SessionGuardian : MonoBehaviour
 
         PlayerPrefs.SetString("DisconnectReason", reason);
         PlayerPrefs.DeleteKey("SessionID");
+
+        string rememberMeToken = PlayerPrefs.GetString("RememberMeToken", "");
+        PlayerPrefs.DeleteKey("RememberMeToken");
+        PlayerPrefs.DeleteKey("SavedUsername");
+        PlayerPrefs.SetInt("RememberMe", 0);
+
         PlayerPrefs.Save();
+
+        if (!string.IsNullOrEmpty(rememberMeToken))
+        {
+            PlayFabClientAPI.UnlinkCustomID(new UnlinkCustomIDRequest { CustomId = rememberMeToken }, _ => { }, _ => { });
+        }
 
         PlayFabClientAPI.ForgetAllCredentials();
 
