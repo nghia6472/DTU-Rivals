@@ -6792,13 +6792,13 @@ AnimatorStateMachine:
     m_Position: {x: 170, y: 150, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -7291509797302211769}
-    m_Position: {x: 560, y: 70, z: 0}
+    m_Position: {x: 590, y: 110, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 4152820974344662638}
     m_Position: {x: 170, y: 220, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 4302271666700891153}
-    m_Position: {x: 540, y: -10, z: 0}
+    m_Position: {x: 480, y: 0, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -8703030007487341172}
     m_Position: {x: 430, y: -70, z: 0}

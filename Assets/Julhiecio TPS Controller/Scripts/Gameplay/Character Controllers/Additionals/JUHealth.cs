@@ -219,7 +219,10 @@ namespace JUTPS
                     anim.SetLayerWeight(4, 0);
                     anim.SetLayerWeight(5, 0);
                     
-                    anim.SetBool("Die", true);
+                    if (controller != null && controller.AnimatorParameters != null && !string.IsNullOrEmpty(controller.AnimatorParameters.Dying))
+                        anim.SetBool(controller.AnimatorParameters.Dying, true);
+                    else
+                        anim.SetBool("Die", true);
                 }
 
                 if (photonView == null || photonView.IsMine)

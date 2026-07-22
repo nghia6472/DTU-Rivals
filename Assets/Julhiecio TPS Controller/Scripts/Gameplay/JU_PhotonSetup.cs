@@ -12,6 +12,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     private JUCharacterController juController;
     private JUInventory juInventory; 
     private Animator anim;
+    private JUHealth juHealth; 
     private int lastWeaponID = -2; 
 
     private Vector3 syncedLookAtPosition;
@@ -39,6 +40,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
     {
         juController = GetComponent<JUCharacterController>();
         juInventory = GetComponent<JUInventory>();
+        juHealth = GetComponent<JUHealth>();
         anim = GetComponent<Animator>();
 
         if (!photonView.IsMine)
@@ -77,7 +79,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
                 juController.enabled = false;
             }
 
-            if (anim != null && juController != null && !juController.IsDead)
+            if (anim != null && juController != null && (juHealth == null || !juHealth.IsDead))
             {
                 juController.IsAiming = syncedIsAiming;
                 juController.FiringMode = syncedFiringMode;
@@ -143,7 +145,7 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
 
     private void OnAnimatorIK(int layerIndex)
     {
-        if (!photonView.IsMine && anim != null && juController != null && !juController.IsDead)
+        if (!photonView.IsMine && anim != null && juController != null && (juHealth == null || !juHealth.IsDead))
         {
             if (juController.PivotItemRotation != null && juController.HumanoidSpine != null)
             {

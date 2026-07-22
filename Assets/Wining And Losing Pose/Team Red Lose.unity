@@ -8885,7 +8885,7 @@ Transform:
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 3170730940079550398}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -29270,7 +29270,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.9750127, z: 0, w: 0.22214907}
   m_LocalPosition: {x: -69.65, y: 13.878, z: -33.99}
-  m_LocalScale: {x: 1.7255945, y: 1.7255945, z: 1.7255945}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 647468599391509074}
