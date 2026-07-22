@@ -41847,28 +41847,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1423362028}
   m_CullTransparentMesh: 1
---- !u!64 &1425473367
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2686334868481094489}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -3813350476153570709, guid: 3b6ae49050379f84a9b5a60b28ffa8cb, type: 3}
 --- !u!65 &1427281102
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -60294,28 +60272,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.2190104, y: 2.8409064, z: 5.368752}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!64 &2063739343
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6474951742940221855}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -2416542892541989100, guid: 3b6ae49050379f84a9b5a60b28ffa8cb, type: 3}
 --- !u!65 &2063994932
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -97077,7 +97033,7 @@ GameObject:
   m_Component:
   - component: {fileID: 58245350926358938}
   m_Layer: 0
-  m_Name: SanBong_dtu
+  m_Name: "S\xE2n B\xF3ng"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166189,7 +166145,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3036220658485108235}
   m_Layer: 0
-  m_Name: caycon_toaA
+  m_Name: "C\xE2y Con T\xF2a A"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -177349,7 +177305,7 @@ GameObject:
   - component: {fileID: 4306016025206207979}
   - component: {fileID: 1236439418886122955}
   - component: {fileID: 2485927697042267609}
-  - component: {fileID: 1425473367}
+  - component: {fileID: 4306016025206207980}
   m_Layer: 0
   m_Name: SanBong3
   m_TagString: Untagged
@@ -242932,6 +242888,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 58245350926358938}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4306016025206207980
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2686334868481094489}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 15.616113, y: 6.6191874, z: 26.994707}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &4306500990897530641
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -329573,7 +329550,7 @@ GameObject:
   - component: {fileID: 886708465932040660}
   - component: {fileID: 6703718896410005002}
   - component: {fileID: 6769445212481835370}
-  - component: {fileID: 2063739343}
+  - component: {fileID: 6769445212481835371}
   m_Layer: 0
   m_Name: SanBong4
   m_TagString: Untagged
@@ -341646,6 +341623,27 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &6769445212481835371
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6474951742940221855}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 15.616113, y: 6.6191874, z: 26.994707}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!33 &6769838398810955527
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -386162,7 +386160,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7415311658243809717}
   m_Layer: 0
-  m_Name: hoacuc
+  m_Name: "Hoa C\xFAc"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
