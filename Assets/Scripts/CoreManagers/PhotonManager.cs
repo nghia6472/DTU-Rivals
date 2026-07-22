@@ -86,6 +86,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private string pendingPasswordAttempt = null;
     private bool isVerifyingPassword = false;
+    private bool isStartingMatch = false;
 
     #region UnityMethods
 
@@ -764,18 +765,25 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public void OnClickPlayButton()
     {
-        if (PhotonNetwork.IsMasterClient)
-        {
-            if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
-            {
-                ShowGlobalError("At least two players are needed to start a match!");
-                return;
-            }
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (isStartingMatch) return;
 
-            PhotonNetwork.CurrentRoom.IsOpen = false; 
-            PhotonNetwork.CurrentRoom.IsVisible = false; 
-            PhotonNetwork.LoadLevel("Game"); 
+        if (PhotonNetwork.CurrentRoom.PlayerCount < 2)
+        {
+            ShowGlobalError("At least two players are needed to start a match!");
+            return;
         }
+
+        isStartingMatch = true;
+        if (PlayButton != null)
+        {
+            Button playBtn = PlayButton.GetComponent<Button>();
+            if (playBtn != null) playBtn.interactable = false;
+        }
+
+        PhotonNetwork.CurrentRoom.IsOpen = false; 
+        PhotonNetwork.CurrentRoom.IsVisible = false; 
+        PhotonNetwork.LoadLevel("Game"); 
     }
 
     public override void OnLeftRoom()
