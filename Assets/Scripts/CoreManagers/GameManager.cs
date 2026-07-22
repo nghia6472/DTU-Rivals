@@ -234,6 +234,20 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void SpawnMyPlayer()
     {
+        Transform[] selectedSpawns = (myTeam == "TeamA") ? teamASpawnPoints : teamBSpawnPoints;
+        GameObject prefabToSpawn = (myTeam == "TeamA") ? teamAPlayerPrefab : teamBPlayerPrefab;
+
+        if (selectedSpawns == null || selectedSpawns.Length == 0)
+        {
+            Debug.LogError($"GameManager: no spawn points assigned for {myTeam} in the Inspector - cannot spawn player.");
+            return;
+        }
+        if (prefabToSpawn == null)
+        {
+            Debug.LogError($"GameManager: no player prefab assigned for {myTeam} in the Inspector - cannot spawn player.");
+            return;
+        }
+
         if (myPlayerInstance != null) PhotonNetwork.Destroy(myPlayerInstance);
 
         List<Player> teamMembers = new List<Player>();
@@ -245,14 +259,18 @@ public class GameManager : MonoBehaviourPunCallbacks
         int myIndex = teamMembers.IndexOf(PhotonNetwork.LocalPlayer);
         if (myIndex < 0) myIndex = 0;
 
-        Transform[] selectedSpawns = (myTeam == "TeamA") ? teamASpawnPoints : teamBSpawnPoints;
         Transform spawnTransform = selectedSpawns[myIndex % selectedSpawns.Length];
+        if (spawnTransform == null)
+        {
+            Debug.LogError($"GameManager: spawn point at index {myIndex % selectedSpawns.Length} for {myTeam} is empty/missing.");
+            return;
+        }
 
         Vector3 finalSpawnPos = spawnTransform.position;
         Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * 1.2f;
         finalSpawnPos += new Vector3(randomOffset.x, 0, randomOffset.y);
 
-        string prefabToSpawnName = (myTeam == "TeamA") ? teamAPlayerPrefab.name : teamBPlayerPrefab.name;
+        string prefabToSpawnName = prefabToSpawn.name;
         myPlayerInstance = PhotonNetwork.Instantiate(prefabToSpawnName, finalSpawnPos, spawnTransform.rotation);
         
         StartCoroutine(FixPlayerOrientation(myPlayerInstance, spawnTransform));
@@ -507,21 +525,37 @@ public class GameManager : MonoBehaviourPunCallbacks
         CheckAllPlayersReady();
         if (!PhotonNetwork.IsMasterClient) return;
 
-        if (PhotonNetwork.CurrentRoom.PlayerCount < 2) { HandleForfeitWin(); return; }
+        if (CheckForTeamForfeit()) return;
         if (isPlaying) CheckRoundWinCondition();
     }
 
-    private void HandleForfeitWin()
+    private bool CheckForTeamForfeit()
     {
-        isPlaying = false;
-        string winnerTeam = myTeam;
+        if (PhotonNetwork.CurrentRoom.PlayerCount == 0) return false;
 
+        int teamA_Total = 0, teamB_Total = 0;
+        foreach (Player p in PhotonNetwork.PlayerList)
+        {
+            if (!p.CustomProperties.ContainsKey("Team")) continue;
+            string team = (string)p.CustomProperties["Team"];
+            if (team == "TeamA") teamA_Total++;
+            else if (team == "TeamB") teamB_Total++;
+        }
+
+        string winnerTeam = null;
+        if (teamA_Total == 0 && teamB_Total > 0) winnerTeam = "TeamB";
+        else if (teamB_Total == 0 && teamA_Total > 0) winnerTeam = "TeamA";
+
+        if (winnerTeam == null) return false;
+
+        isPlaying = false;
         if (winnerTeam == "TeamA") scoreTeamA = roundsToWin;
-        else if (winnerTeam == "TeamB") scoreTeamB = roundsToWin;
+        else scoreTeamB = roundsToWin;
 
         MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
         MatchUIManager.Instance?.ShowRoundAnnouncement("OPPONENT FORFEITED");
         ShowGameOver(winnerTeam);
+        return true;
     }
 
     private void CheckRoundWinCondition()
