@@ -1382,7 +1382,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 60381846, guid: 0c13eb3193666a24392d0d943439d04f, type: 3}
+  m_Sprite: {fileID: 130230404, guid: 808f83dee417c2e4998d19c591d53a06, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1419,7 +1419,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!95 &981684579
 Animator:
   serializedVersion: 7
@@ -3099,14 +3099,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.7207546, g: 0.7207546, b: 0.7207546, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2136699203, guid: 43632ec11bbcaeb4e9e0d1be28078dde, type: 3}
+  m_Sprite: {fileID: -1068097518, guid: 2af49b4d3307c874f88b8e6693b159c3, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
