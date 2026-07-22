@@ -29,6 +29,8 @@ public class LoginManager : MonoBehaviour
     private Coroutine hideErrorCoroutine;
     
     private bool isLoggingIn = false; 
+    private bool isAutoLoginAttempt = false;
+    private string lastLoginInputTrimmed = "";
 
     [Header("Rate-limit Protection")]
     public float loginCooldown = 3f;
@@ -54,37 +56,53 @@ public class LoginManager : MonoBehaviour
             PlayerPrefs.DeleteKey("DisconnectReason");
         }
 
-        if (rememberMeToggle != null)
-        {
-            bool isRemembered = PlayerPrefs.GetInt("RememberMe", 0) == 1;
-            rememberMeToggle.isOn = isRemembered;
+        bool isRemembered = PlayerPrefs.GetInt("RememberMe", 0) == 1;
+        if (rememberMeToggle != null) rememberMeToggle.isOn = isRemembered;
 
-            if (isRemembered)
-            {
-                if (usernameInput != null) usernameInput.text = PlayerPrefs.GetString("SavedUsername", "");
-                
-                if (passwordInput != null) 
-                {
-                    string savedPw = PlayerPrefs.GetString("SavedPassword", "");
-                    if (!string.IsNullOrEmpty(savedPw))
-                    {
-                        try 
-                        {
-                            passwordInput.text = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(savedPw));
-                        } 
-                        catch { passwordInput.text = ""; }
-                    }
-                }
-            }
-            else if (usernameInput != null)
-            {
-                usernameInput.text = PlayerPrefs.GetString("LastLoginID", "");
-            }
+        string savedToken = PlayerPrefs.GetString("RememberMeToken", "");
+
+        if (isRemembered && !string.IsNullOrEmpty(savedToken))
+        {
+            if (usernameInput != null) usernameInput.text = PlayerPrefs.GetString("SavedUsername", "");
+            AttemptAutoLogin(savedToken);
         }
         else if (usernameInput != null)
         {
             usernameInput.text = PlayerPrefs.GetString("LastLoginID", "");
         }
+    }
+
+    private void AttemptAutoLogin(string token)
+    {
+        isLoggingIn = true;
+        isAutoLoginAttempt = true;
+
+        if (loadingCanvas != null)
+        {
+            loadingCanvas.SetActive(true);
+            loadingCanvas.transform.SetAsLastSibling();
+        }
+
+        var request = new LoginWithCustomIDRequest
+        {
+            CustomId = token,
+            CreateAccount = false,
+            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams { GetPlayerProfile = true }
+        };
+
+        PlayFabClientAPI.LoginWithCustomID(request, OnLoginSuccess, error =>
+        {
+            isLoggingIn = false;
+            isAutoLoginAttempt = false;
+            if (loadingCanvas != null) loadingCanvas.SetActive(false);
+
+            PlayerPrefs.DeleteKey("RememberMeToken");
+            PlayerPrefs.SetInt("RememberMe", 0);
+            PlayerPrefs.Save();
+            if (rememberMeToggle != null) rememberMeToggle.isOn = false;
+
+            ShowError("Your saved session has expired. Please log in again.");
+        });
     }
     
     public void ShowRegisterPanel()
@@ -151,7 +169,14 @@ public class LoginManager : MonoBehaviour
 
         lastLoginAttemptTime = Time.unscaledTime;
         isLoggingIn = true;
-        ShowError("Account verification in progress...");
+        isAutoLoginAttempt = false;
+        lastLoginInputTrimmed = input;
+
+        if (loadingCanvas != null)
+        {
+            loadingCanvas.SetActive(true);
+            loadingCanvas.transform.SetAsLastSibling();
+        }
 
         if (input.Contains("@"))
         {
@@ -177,35 +202,70 @@ public class LoginManager : MonoBehaviour
 
     private void OnLoginSuccess(LoginResult result)
     {
+        bool wasAutoLogin = isAutoLoginAttempt;
+        isAutoLoginAttempt = false;
+
         string displayName = "Player";
         if (result.InfoResultPayload != null && result.InfoResultPayload.PlayerProfile != null && !string.IsNullOrEmpty(result.InfoResultPayload.PlayerProfile.DisplayName))
         {
             displayName = result.InfoResultPayload.PlayerProfile.DisplayName;
         }
-        else if (usernameInput != null && !string.IsNullOrEmpty(usernameInput.text))
+        else if (!string.IsNullOrEmpty(lastLoginInputTrimmed))
         {
-            displayName = usernameInput.text.Trim(); 
-        }
-
-        PlayerPrefs.SetString("PlayerName", displayName); 
-
-        if (rememberMeToggle != null && rememberMeToggle.isOn)
-        {
-            PlayerPrefs.SetString("SavedUsername", usernameInput.text);
-            
-            string encodedPw = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(passwordInput.text));
-            PlayerPrefs.SetString("SavedPassword", encodedPw);
-            
-            PlayerPrefs.SetInt("RememberMe", 1);
+            displayName = lastLoginInputTrimmed;
         }
         else
         {
-            PlayerPrefs.DeleteKey("SavedUsername");
-            PlayerPrefs.DeleteKey("SavedPassword");
-            PlayerPrefs.SetInt("RememberMe", 0);
+            string previousName = PlayerPrefs.GetString("PlayerName", "");
+            if (!string.IsNullOrEmpty(previousName)) displayName = previousName;
         }
-        
-        PlayerPrefs.SetString("LastLoginID", usernameInput.text); 
+
+        PlayerPrefs.SetString("PlayerName", displayName);
+        PlayerPrefs.SetString("PlayFabId", result.PlayFabId);
+
+        if (!wasAutoLogin)
+        {
+            if (rememberMeToggle != null && rememberMeToggle.isOn)
+            {
+                PlayerPrefs.SetString("SavedUsername", lastLoginInputTrimmed);
+                PlayerPrefs.SetString("LastLoginID", lastLoginInputTrimmed);
+                PlayerPrefs.Save();
+
+                string token = PlayerPrefs.GetString("RememberMeToken", "");
+                if (string.IsNullOrEmpty(token)) token = System.Guid.NewGuid().ToString("N");
+                string tokenToLink = token;
+
+                var linkRequest = new LinkCustomIDRequest { CustomId = tokenToLink, ForceLink = true };
+                PlayFabClientAPI.LinkCustomID(linkRequest,
+                    _ =>
+                    {
+                        if (this == null) return;
+                        PlayerPrefs.SetString("RememberMeToken", tokenToLink);
+                        PlayerPrefs.SetInt("RememberMe", 1);
+                        PlayerPrefs.Save();
+                    },
+                    err =>
+                    {
+                        Debug.LogWarning("Failed to link remember-me token: " + err.ErrorMessage);
+                        PlayerPrefs.SetInt("RememberMe", 0);
+                        PlayerPrefs.Save();
+                    });
+            }
+            else
+            {
+                string existingToken = PlayerPrefs.GetString("RememberMeToken", "");
+                if (!string.IsNullOrEmpty(existingToken))
+                {
+                    PlayFabClientAPI.UnlinkCustomID(new UnlinkCustomIDRequest { CustomId = existingToken }, _ => { }, _ => { });
+                }
+
+                PlayerPrefs.DeleteKey("SavedUsername");
+                PlayerPrefs.DeleteKey("RememberMeToken");
+                PlayerPrefs.SetInt("RememberMe", 0);
+                PlayerPrefs.SetString("LastLoginID", lastLoginInputTrimmed);
+                PlayerPrefs.Save();
+            }
+        }
 
         string newSessionId = System.Guid.NewGuid().ToString(); 
         PlayerPrefs.SetString("SessionID", newSessionId);
@@ -223,6 +283,7 @@ public class LoginManager : MonoBehaviour
                 StartCoroutine(LoadMainMenuAsync()); 
             }, 
             err => { 
+                if (this == null || !gameObject.activeInHierarchy) return;
                 isLoggingIn = false;
                 if (loadingCanvas != null) loadingCanvas.SetActive(false);
                 ShowError("PlayFab system error! Cannot save session."); 
@@ -251,6 +312,9 @@ public class LoginManager : MonoBehaviour
     private void OnLoginError(PlayFabError error)
     {
         isLoggingIn = false;
+        isAutoLoginAttempt = false;
+        if (loadingCanvas != null) loadingCanvas.SetActive(false);
+
         string errorMessage = "Login failed!";
         
         if (error.Error == PlayFabErrorCode.ConnectionError || string.IsNullOrEmpty(error.ErrorMessage)) 
