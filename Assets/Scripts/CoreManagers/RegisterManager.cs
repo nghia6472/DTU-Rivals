@@ -110,9 +110,12 @@ public class RegisterManager : MonoBehaviour
             return;
         }
 
-        LoginManager.Instance.ShowError("Connecting to the server...");
-
         isRegistering = true;
+        if (LoginManager.Instance.loadingCanvas != null)
+        {
+            LoginManager.Instance.loadingCanvas.SetActive(true);
+            LoginManager.Instance.loadingCanvas.transform.SetAsLastSibling();
+        }
 
         var request = new RegisterPlayFabUserRequest
         {
@@ -128,9 +131,12 @@ public class RegisterManager : MonoBehaviour
     private void OnRegisterSuccess(RegisterPlayFabUserResult result)
     {
         isRegistering = false;
+        if (this == null || !gameObject.activeInHierarchy) return;
 
         if (LoginManager.Instance != null)
         {
+            if (LoginManager.Instance.loadingCanvas != null) LoginManager.Instance.loadingCanvas.SetActive(false);
+
             LoginManager.Instance.ShowLoginPanel(true);
             
             if (LoginManager.Instance.usernameInput != null && regUsernameInput != null)
@@ -140,11 +146,20 @@ public class RegisterManager : MonoBehaviour
             
             LoginManager.Instance.ShowError("Account created successfully! Please log in.");
         }
+
+        if (regPasswordInput != null) regPasswordInput.text = "";
+        if (regConfirmInput != null) regConfirmInput.text = "";
     }
 
     private void OnRegisterError(PlayFabError error)
     {
         isRegistering = false;
+        if (this == null || !gameObject.activeInHierarchy) return;
+
+        if (LoginManager.Instance != null && LoginManager.Instance.loadingCanvas != null)
+        {
+            LoginManager.Instance.loadingCanvas.SetActive(false);
+        }
 
         string errorMessage = "Registration error!";
         

@@ -78,9 +78,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public Image myAvatarDisplay;
 
     private Coroutine hideErrorCoroutine;
-    private bool wasKicked = false;
     private bool justLeftRoom = false;
     private float roomListOpenTime = 0f;
+    private const float noRoomsMessageDelay = 1.25f;
+
+    private string pendingPasswordAttempt = null;
+    private bool isVerifyingPassword = false;
 
     #region UnityMethods
 
@@ -128,6 +131,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
         else if (PhotonNetwork.IsConnectedAndReady)
         {
+            if (!PhotonNetwork.InLobby) PhotonNetwork.JoinLobby();
             ActivateMyPanel(LobbyPanel.name);
             UpdateLobbyUI(PhotonNetwork.LocalPlayer.NickName, savedAvatarID);
         }
@@ -139,10 +143,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             hash.Add("AvatarID", savedAvatarID);
             PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
 
-            string lastLoginID = PlayerPrefs.GetString("LastLoginID", "");
-            if (!string.IsNullOrEmpty(lastLoginID))
+            string playFabId = PlayerPrefs.GetString("PlayFabId", "");
+            if (!string.IsNullOrEmpty(playFabId))
             {
-                PhotonNetwork.AuthValues = new AuthenticationValues(lastLoginID);
+                PhotonNetwork.AuthValues = new AuthenticationValues(playFabId);
             }
 
             PhotonNetwork.ConnectUsingSettings();
@@ -243,14 +247,17 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 return; 
             }
 
-            if (!string.IsNullOrEmpty(password))
+            bool hasPassword = !string.IsNullOrEmpty(password);
+            if (hasPassword)
             {
                 customRoomProperties.Add("pw", password);
             }
-            
+            customRoomProperties.Add("hasPw", hasPassword);
+
             roomOptions.CustomRoomProperties = customRoomProperties;
-            roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm", "pw" };
-            roomOptions.EmptyRoomTtl = 60000;
+            roomOptions.CustomRoomPropertiesForLobby = new string[] { "gm", "hasPw" };
+            roomOptions.EmptyRoomTtl = 0;
+            roomOptions.PlayerTtl = 10000;
 
             PhotonNetwork.CreateRoom(roomName, roomOptions);
         }
@@ -303,7 +310,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        if (info.CustomProperties.ContainsKey("pw") && !string.IsNullOrEmpty(info.CustomProperties["pw"] as string))
+        bool needsPassword = info.CustomProperties.ContainsKey("hasPw") && (bool)info.CustomProperties["hasPw"];
+        if (needsPassword)
         {
             joinPasswordInput.text = "";
             joinPasswordPanel.SetActive(true);
@@ -323,26 +331,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        if (roomListData.ContainsKey(selectedRoomName))
-        {
-            RoomInfo info = roomListData[selectedRoomName];
-            string correctPass = "";
-            
-            if (info.CustomProperties.ContainsKey("pw"))
-            {
-                correctPass = info.CustomProperties["pw"] as string;
-            }
-            
-            if (joinPasswordInput.text == correctPass)
-            {
-                joinPasswordPanel.SetActive(false);
-                RoomJoinFromList(selectedRoomName);
-            }
-            else
-            {
-                ShowGlobalError("Incorrect password!");
-            }
-        }
+        pendingPasswordAttempt = joinPasswordInput.text;
+        isVerifyingPassword = true;
+        joinPasswordPanel.SetActive(false);
+        RoomJoinFromList(selectedRoomName);
     }
 
     public void OnCancelPasswordJoin()
@@ -364,13 +356,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         {
             if (room.IsOpen && room.IsVisible && room.PlayerCount < room.MaxPlayers)
             {
-                bool hasPassword = false;
-                
-                if (room.CustomProperties.ContainsKey("pw"))
-                {
-                    string pw = room.CustomProperties["pw"] as string;
-                    hasPassword = !string.IsNullOrEmpty(pw);
-                }
+                bool hasPassword = room.CustomProperties.ContainsKey("hasPw") && (bool)room.CustomProperties["hasPw"];
 
                 if (!hasPassword)
                 {
@@ -530,9 +516,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     }
 
     [PunRPC]
-    private void RPC_BeKicked()
+    private void RPC_BeKicked(PhotonMessageInfo info)
     {
-        wasKicked = true;
+        if (info.Sender == null || !info.Sender.IsMasterClient)
+        {
+            Debug.LogWarning($"Ignored RPC_BeKicked from non-master sender: {info.Sender?.NickName}");
+            return;
+        }
+
+        PlayerPrefs.SetInt("WasKicked", 1);
+        PlayerPrefs.Save();
         LeaveRoomSafely();
     }
     #endregion
@@ -557,11 +550,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 PlayerPrefs.SetInt("RoomDisbanded", 0); 
                 PlayerPrefs.Save();
             }
-            else if (wasKicked)
+            else if (PlayerPrefs.GetInt("WasKicked", 0) == 1)
             {
                 ActivateMyPanel(RoomListPanel.name);
                 ShowGlobalError("You've been kicked!");
-                wasKicked = false;
+                PlayerPrefs.SetInt("WasKicked", 0);
+                PlayerPrefs.Save();
             }
             else
             {
@@ -597,6 +591,27 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnJoinedRoom()
     {
+        if (isVerifyingPassword)
+        {
+            isVerifyingPassword = false;
+            string correctPass = "";
+            if (PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey("pw"))
+            {
+                correctPass = PhotonNetwork.CurrentRoom.CustomProperties["pw"] as string;
+            }
+
+            if (pendingPasswordAttempt != correctPass)
+            {
+                pendingPasswordAttempt = null;
+                ShowGlobalError("Incorrect password!");
+                justLeftRoom = true;
+                LeaveRoomSafely();
+                return;
+            }
+
+            pendingPasswordAttempt = null;
+        }
+
         ActivateMyPanel(LoadingPanel.name);
         StartCoroutine(TransitionToInsideRoom());
     }
@@ -672,7 +687,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             
             if (playerListItem.transform.childCount > 1)
             {
-                playerListItem.transform.GetChild(1).GetComponent<TMP_Text>().text = p.NickName;
+                TMP_Text nameText = playerListItem.transform.GetChild(1).GetComponent<TMP_Text>();
+                if (nameText != null) nameText.text = p.NickName;
+                else Debug.LogWarning("playerListItemPrefab child 1 has no TMP_Text component.");
             }
 
             if (p.CustomProperties.ContainsKey("AvatarID") && avatarDatabase != null)
@@ -757,6 +774,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 }
             }
         }
+
+        if (PhotonNetwork.IsConnectedAndReady && !PhotonNetwork.InLobby)
+        {
+            PhotonNetwork.JoinLobby();
+        }
     }
 
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
@@ -776,13 +798,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
         }
 
-        if (noRoomsMessage != null && RoomListPanel != null && RoomListPanel.activeInHierarchy)
+        if (!string.IsNullOrEmpty(selectedRoomName) && !roomListData.ContainsKey(selectedRoomName))
         {
-            if (Time.time - roomListOpenTime > 0.5f)
-            {
-                noRoomsMessage.SetActive(roomListData.Count == 0);
-            }
+            selectedRoomName = "";
+            if (descriptionPanel != null) descriptionPanel.SetActive(false);
+            if (joinRoomButtonObj != null) joinRoomButtonObj.SetActive(false);
         }
+
+        RefreshNoRoomsMessage();
 
         foreach(RoomInfo roomItem in roomListData.Values)
         {
@@ -792,7 +815,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             roomListItemObject.transform.SetParent(roomListParent.transform, false);
             roomListItemObject.transform.localScale = Vector3.one;
             
-            roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>().text = roomItem.Name;
+            TMP_Text roomNameLabel = roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>();
+            if (roomNameLabel != null) roomNameLabel.text = roomItem.Name;
+            else Debug.LogWarning("roomListPrefabs child 0 has no TMP_Text component.");
             
             Button itemBtn = roomListItemObject.GetComponent<Button>();
             if (itemBtn != null)
@@ -884,11 +909,16 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     IEnumerator ShowNoRoomsMessageDelayed()
     {
-        yield return new WaitForSeconds(1.25f); 
-        if (RoomListPanel != null && RoomListPanel.activeInHierarchy)
-        {
-            if (noRoomsMessage != null) noRoomsMessage.SetActive(roomListData.Count == 0);
-        }
+        yield return new WaitForSeconds(noRoomsMessageDelay);
+        RefreshNoRoomsMessage();
+    }
+
+    private void RefreshNoRoomsMessage()
+    {
+        if (noRoomsMessage == null || RoomListPanel == null || !RoomListPanel.activeInHierarchy) return;
+        if (Time.time - roomListOpenTime < noRoomsMessageDelay) return;
+
+        noRoomsMessage.SetActive(roomListData.Count == 0);
     }
     #endregion
 }

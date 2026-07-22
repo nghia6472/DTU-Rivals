@@ -64,6 +64,7 @@ public class SessionGuardian : MonoBehaviour
 
     private void OnGetUserDataSuccess(GetUserDataResult result)
     {
+        if (this == null || Instance != this) return;
         isChecking = false;
 
         if (result.Data != null && result.Data.ContainsKey("SessionID"))
@@ -79,7 +80,27 @@ public class SessionGuardian : MonoBehaviour
 
     private void OnGetUserDataError(PlayFabError error)
     {
+        if (this == null || Instance != this) return;
         isChecking = false;
+
+        switch (error.Error)
+        {
+            case PlayFabErrorCode.ConnectionError:
+            case PlayFabErrorCode.ServiceUnavailable:
+            case PlayFabErrorCode.InternalServerError:
+            case PlayFabErrorCode.APIClientRequestRateLimitExceeded:
+                break;
+
+            case PlayFabErrorCode.NotAuthenticated:
+            case PlayFabErrorCode.InvalidSessionTicket:
+            case PlayFabErrorCode.AccountBanned:
+                ForceLogout("Your session has expired. Please log in again.");
+                break;
+
+            default:
+                Debug.LogWarning("SessionGuardian: unhandled GetUserData error: " + error.Error);
+                break;
+        }
     }
 
     private void ForceLogout(string reason)
@@ -92,11 +113,21 @@ public class SessionGuardian : MonoBehaviour
 
         PlayFabClientAPI.ForgetAllCredentials();
 
-        if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
         if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
 
         Instance = null;
-        SceneManager.LoadScene(loginSceneName);
+
+#pragma warning disable CS0618
+        if (Application.CanStreamedLevelBeLoaded(loginSceneName))
+#pragma warning restore CS0618
+        {
+            SceneManager.LoadScene(loginSceneName);
+        }
+        else
+        {
+            Debug.LogError($"SessionGuardian: scene '{loginSceneName}' is not in Build Settings - cannot return to login. Check the loginSceneName field/build settings.");
+        }
+
         Destroy(gameObject);
     }
 
