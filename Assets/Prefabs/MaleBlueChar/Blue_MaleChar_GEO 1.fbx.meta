@@ -3,7 +3,12 @@ guid: a939842b21e6a924a900568926a99c37
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ken_Texture
+    second: {fileID: 2100000, guid: 0e2d3381e4fdf5e409142bc8f2bf334d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
