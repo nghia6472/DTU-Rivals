@@ -13,7 +13,6 @@ public class C4Controller : MonoBehaviourPun
     public string defendingTeam = "TeamB";
     public float activateTime = 4f;
     public float defuseTime = 7f;
-    public float explodeTime = 45f;
     public float interactRadius = 3f;
     public float idleSettleDelay = 0.3f;
 
@@ -90,9 +89,9 @@ public class C4Controller : MonoBehaviourPun
             }
         }
 
-        if (isActivated && !isDefused && !hasExploded)
+        if (isActivated && !isDefused && !hasExploded && GameManager.Instance != null)
         {
-            countdownTimer = Mathf.Max(0f, explodeTime - (float)(PhotonNetwork.Time - plantTime));
+            countdownTimer = Mathf.Max(0f, GameManager.Instance.bombExplodeTime - (float)(PhotonNetwork.Time - plantTime));
 
             if (countdownTimer <= 0f && PhotonNetwork.IsMasterClient)
             {
@@ -322,7 +321,7 @@ public class C4Controller : MonoBehaviourPun
         interactingPlayerId = -1;
         planterActorNumber = -1;
 
-        countdownTimer = explodeTime;
+        countdownTimer = GameManager.Instance != null ? GameManager.Instance.bombExplodeTime : 45f;
         plantTime = 0;
         currentProgress = 0f;
         idleHoldTimer = 0f;

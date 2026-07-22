@@ -549,13 +549,21 @@ public class GameManager : MonoBehaviourPunCallbacks
         if (winnerTeam == null) return false;
 
         isPlaying = false;
+        photonView.RPC(nameof(RPC_ForfeitWin), RpcTarget.All, winnerTeam);
+        return true;
+    }
+
+    [PunRPC]
+    private void RPC_ForfeitWin(string winnerTeam)
+    {
+        isPlaying = false;
         if (winnerTeam == "TeamA") scoreTeamA = roundsToWin;
         else scoreTeamB = roundsToWin;
 
         MatchUIManager.Instance?.UpdateScores(scoreTeamA, scoreTeamB);
         MatchUIManager.Instance?.ShowRoundAnnouncement("OPPONENT FORFEITED");
-        ShowGameOver(winnerTeam);
-        return true;
+
+        if (PhotonNetwork.IsMasterClient) ShowGameOver(winnerTeam);
     }
 
     private void CheckRoundWinCondition()
@@ -684,7 +692,7 @@ public class GameManager : MonoBehaviourPunCallbacks
     private void RPC_SetMatchResult(string winningTeam, int scoreA, int scoreB,
         string mvpName, int mvpKills, int mvpDeaths, int mvpAssists, int mvpAvatarID)
     {
-        MatchResultData.WinningTeam = winningTeam;
+        MatchResultData.HasResult = true;
         MatchResultData.ScoreTeamA = scoreA;
         MatchResultData.ScoreTeamB = scoreB;
         MatchResultData.MvpName = mvpName;
@@ -750,7 +758,7 @@ public class GameManager : MonoBehaviourPunCallbacks
         int mvpAssists = mvp != null && mvp.CustomProperties.ContainsKey("Assists") ? (int)mvp.CustomProperties["Assists"] : 0;
         int mvpAvatarID = mvp != null && mvp.CustomProperties.ContainsKey("AvatarID") ? (int)mvp.CustomProperties["AvatarID"] : -1;
 
-        photonView.RPC("RPC_SetMatchResult", RpcTarget.All, winningTeam, scoreTeamA, scoreTeamB,
+        photonView.RPC("RPC_SetMatchResult", RpcTarget.All, scoreTeamA, scoreTeamB,
             mvpName, mvpKills, mvpDeaths, mvpAssists, mvpAvatarID);
 
         string targetScene = (winningTeam == "TeamA") ? "Team Red Win" : "Team Red Lose";
@@ -766,12 +774,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
         if (PlayerPrefs.GetInt("RoomDisbanded", 0) == 1) { LeaveRoomAndQuit(); return; }
 
-        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
-        hash.Add("Team", ""); hash.Add("IsDead", false); hash.Add("RoundReady", 0);
-        hash.Add("Kills", 0); hash.Add("Deaths", 0); hash.Add("Assists", 0);
-        hash.Add("Damage", 0f); hash.Add("SavedArmor", 0); hash.Add("SavedPrimary", "");
-        hash.Add("SavedSecondary", ""); hash.Add("Cash", 800);
-        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+        PlayerSessionUtils.ResetPlayerProperties(true);
 
         if (PhotonNetwork.IsMasterClient) PhotonNetwork.LoadLevel("MainMenu");
     }
@@ -783,9 +786,8 @@ public class GameManager : MonoBehaviourPunCallbacks
         HitMarkerEffect hitEffect = FindObjectOfType<HitMarkerEffect>();
         if (hitEffect != null) hitEffect.enabled = false;
 
-        ExitGames.Client.Photon.Hashtable hash = new ExitGames.Client.Photon.Hashtable();
-        hash.Add("Team", ""); hash.Add("IsDead", false);
-        PhotonNetwork.LocalPlayer.SetCustomProperties(hash);
+        PlayerSessionUtils.ResetPlayerProperties(false);
+        
         PhotonNetwork.LeaveRoom();
     }
 

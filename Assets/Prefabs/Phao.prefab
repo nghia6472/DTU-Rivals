@@ -108,7 +108,6 @@ MonoBehaviour:
   defendingTeam: TeamB
   activateTime: 4
   defuseTime: 5
-  explodeTime: 40
   interactRadius: 3
   idleSettleDelay: 0.3
   beepSource: {fileID: 5368455781692123187}
@@ -116,7 +115,7 @@ MonoBehaviour:
   plantSound: {fileID: 8300000, guid: 4b5fec3de9ba19f49a8f7c8a69aa397d, type: 3}
   defuseSound: {fileID: 8300000, guid: fa9a111112d872147acd7bbe16386f00, type: 3}
   maxHearDistance: 200
-  explosionRadius: 200
+  explosionRadius: 150
   maxExplosionDamage: 200
   explosionEffectPrefab: {fileID: 7750853977139984564, guid: 6a7b26737f4a19a40b5f385c66dc96a9, type: 3}
 --- !u!114 &9042316737936201964

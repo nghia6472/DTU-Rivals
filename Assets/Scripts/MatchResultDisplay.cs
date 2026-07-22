@@ -19,6 +19,12 @@ public class MatchResultDisplay : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        if (!MatchResultData.HasResult)
+        {
+            HandleMissingResult();
+            return;
+        }
+
         if (scoreTeamAText != null) scoreTeamAText.text = MatchResultData.ScoreTeamA.ToString();
         if (scoreTeamBText != null) scoreTeamBText.text = MatchResultData.ScoreTeamB.ToString();
 
@@ -34,5 +40,14 @@ public class MatchResultDisplay : MonoBehaviour
             Sprite avatarSprite = avatarDatabase.GetAvatar(MatchResultData.MvpAvatarID);
             if (avatarSprite != null) mvpAvatarImage.sprite = avatarSprite;
         }
+    }
+
+    private void HandleMissingResult()
+    {
+        if (scoreTeamAText != null) scoreTeamAText.text = "-";
+        if (scoreTeamBText != null) scoreTeamBText.text = "-";
+        if (mvpNameText != null) mvpNameText.text = "Dang dong bo...";
+        if (mvpKdaText != null) mvpKdaText.text = "";
+
     }
 }
