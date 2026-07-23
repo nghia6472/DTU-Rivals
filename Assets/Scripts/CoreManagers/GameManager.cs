@@ -761,6 +761,9 @@ public class GameManager : MonoBehaviourPunCallbacks
         photonView.RPC("RPC_SetMatchResult", RpcTarget.All, scoreTeamA, scoreTeamB,
             mvpName, mvpKills, mvpDeaths, mvpAssists, mvpAvatarID);
 
+        PhotonNetwork.SendAllOutgoingCommands();
+        yield return new WaitForSeconds(0.3f);
+
         string targetScene = (winningTeam == "TeamA") ? "Team Red Win" : "Team Red Lose";
         PhotonNetwork.LoadLevel(targetScene);
     }
