@@ -210,7 +210,7 @@ MonoBehaviour:
   InfiniteAmmo: 0
   Fire_Rate: 0.8
   CurrentFireRateToShoot: 0
-  Precision: 20
+  Precision: 30
   LossOfAccuracyPerShot: 0.025
   ShotErrorProbability: 0
   BulletPrefab: {fileID: 3163126826636465162, guid: ae065981216166b45b22509a0d89931a, type: 3}
