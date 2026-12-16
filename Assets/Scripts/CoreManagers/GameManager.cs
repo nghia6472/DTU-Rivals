@@ -95,6 +95,8 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     private void Update()
     {
+        if (!PhotonNetwork.InRoom) return;
+
         if (isPlaying && myPlayerInstance != null)
         {
             JUTPS.JUCharacterController myController = myPlayerInstance.GetComponent<JUTPS.JUCharacterController>();
@@ -124,9 +126,7 @@ public class GameManager : MonoBehaviourPunCallbacks
                 MatchUIManager.Instance?.HideRoundAnnouncement();
                 MatchUIManager.Instance?.ShowPrepPhaseText("PREPARE ROUND");
 
-                int minutes = totalSeconds / 60;
-                int seconds = totalSeconds % 60;
-                MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}:{1:00}", minutes, seconds), Color.red);
+                MatchUIManager.Instance?.UpdateCountdownTimer(totalSeconds, Color.red);
 
                 if (currentSecond <= 5 && currentSecond != lastTickSecond)
                 {
@@ -170,10 +170,8 @@ public class GameManager : MonoBehaviourPunCallbacks
                     float timeRemaining = roundDuration - timePassedInRound;
 
                     int totalSecs = Mathf.Max(0, Mathf.CeilToInt(timeRemaining));
-                    int minutes = totalSecs / 60;
-                    int seconds = totalSecs % 60;
                     Color timerColor = (totalSecs <= 30) ? Color.red : Color.green;
-                    MatchUIManager.Instance?.UpdateTimer(string.Format("{0:00}:{1:00}", minutes, seconds), timerColor);
+                    MatchUIManager.Instance?.UpdateCountdownTimer(totalSecs, timerColor);
 
                     if (totalSecs <= 0 && PhotonNetwork.IsMasterClient)
                     {

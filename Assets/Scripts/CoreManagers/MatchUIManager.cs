@@ -21,6 +21,7 @@ public class MatchUIManager : MonoBehaviour
     public TMP_Text teamBScoreText;
     public GameObject prepTextObj;
     private TMP_Text prepTextComponent;
+    private int displayedCountdownSeconds = -1;
 
     [Header("Round UI")]
     public GameObject roundAnnouncementPanel;
@@ -164,11 +165,23 @@ public class MatchUIManager : MonoBehaviour
     #region Match HUD Updates
     public void UpdateTimer(string timeString, Color color)
     {
+        displayedCountdownSeconds = -1;
         if (timerText != null)
         {
             timerText.text = timeString;
             timerText.color = color;
         }
+    }
+
+    public void UpdateCountdownTimer(int totalSeconds, Color color)
+    {
+        if (timerText == null) return;
+        if (totalSeconds != displayedCountdownSeconds)
+        {
+            timerText.text = string.Format("{0:00}:{1:00}", totalSeconds / 60, totalSeconds % 60);
+            displayedCountdownSeconds = totalSeconds;
+        }
+        if (timerText.color != color) timerText.color = color;
     }
 
     public void UpdateScores(int scoreTeamA, int scoreTeamB)

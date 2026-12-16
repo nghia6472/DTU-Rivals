@@ -307,7 +307,9 @@ namespace JUTPS.PhysicsScripts
             }
             else
             {
-                rigidBody.isKinematic = false;
+                // Remote root motion belongs to PhotonTransformView, including after
+                // the delayed ragdoll initialization and after getting up.
+                rigidBody.isKinematic = photonView != null && PhotonNetwork.IsConnected && !photonView.IsMine;
                 rigidBody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             }
 

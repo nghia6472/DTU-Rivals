@@ -95,6 +95,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Application.runInBackground = true;
         PhotonNetwork.KeepAliveInBackground = 600f;
         PhotonNetwork.AutomaticallySyncScene = true;
+        PhotonNetwork.SendRate = 30;
+        PhotonNetwork.SerializationRate = 20;
+        PhotonNetwork.UseRpcMonoBehaviourCache = true;
     }
 
     void Start()

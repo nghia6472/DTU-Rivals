@@ -100,12 +100,12 @@ TextureImporter:
       name: Khung 1_0
       rect:
         serializedVersion: 2
-        x: 197
-        y: 197
-        width: 823
-        height: 1257
+        x: 241
+        y: 325
+        width: 737
+        height: 996
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

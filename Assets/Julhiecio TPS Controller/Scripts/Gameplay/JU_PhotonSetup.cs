@@ -26,6 +26,12 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
 
     void Awake()
     {
+        juController = GetComponent<JUCharacterController>();
+        juInventory = GetComponent<JUInventory>();
+        juHealth = GetComponent<JUHealth>();
+        anim = GetComponent<Animator>();
+        currentPivotRotation = transform.rotation;
+
         if (photonView.IsMine)
         {
             var myCam = GetComponentInChildren<TPSCameraController>(true);
@@ -38,10 +44,15 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
 
     void Start()
     {
-        juController = GetComponent<JUCharacterController>();
-        juInventory = GetComponent<JUInventory>();
-        juHealth = GetComponent<JUHealth>();
-        anim = GetComponent<Animator>();
+        // PhotonView invokes observed components even when their Behaviour is disabled.
+        // TransformView already synchronizes this root; do this on BOTH peers so the
+        // stream layout matches and remote kinematic bodies never receive velocity writes.
+        var rigidbodyView = GetComponent<PhotonRigidbodyView>();
+        if (rigidbodyView != null && GetComponent<PhotonTransformView>() != null)
+        {
+            photonView.ObservedComponents.Remove(rigidbodyView);
+            rigidbodyView.enabled = false;
+        }
 
         if (!photonView.IsMine)
         {
@@ -137,6 +148,8 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
             int currentID = juInventory.CurrentRightHandItemID;
             if (currentID != lastWeaponID)
             {
+                // Retain only the current weapon for late joiners, not every switch.
+                PhotonNetwork.RemoveBufferedRPCs(photonView.ViewID, nameof(RPC_SyncWeapon));
                 photonView.RPC(nameof(RPC_SyncWeapon), RpcTarget.OthersBuffered, currentID);
                 lastWeaponID = currentID;
             }
@@ -220,9 +233,6 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
         var footStep = GetComponent<JUTPS.FX.JUFootstep>();
         if (footStep != null) footStep.enabled = false;
 
-        var ragdoll = GetComponent<JUTPS.PhysicsScripts.AdvancedRagdollController>();
-        //if (ragdoll != null) ragdoll.enabled = false;
-
         var thirdPersonCamera = GetComponentInChildren<JUCameraController>(true);
         if (thirdPersonCamera != null)
         {
@@ -233,7 +243,13 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
         if (audioListener != null) audioListener.enabled = false;
 
         var rb = GetComponent<Rigidbody>();
-        if (rb != null) rb.isKinematic = true; 
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.None;
+        }
+
+        if (anim != null) anim.applyRootMotion = false;
         
         var prbv = GetComponent<PhotonRigidbodyView>();
         if (prbv != null) prbv.enabled = false;
@@ -247,6 +263,9 @@ public class JU_PhotonSetup : MonoBehaviourPun, IPunObservable
 
         if (juController != null && juInventory != null)
         {
+            // The inventory's public switch ignores remote owners. Apply received
+            // state first, then let the controller refresh its weapon/IK references.
+            juInventory.RPC_SwitchToItem(weaponID, true);
             juController.SwitchToItem(weaponID, true);
 
             if (juController.HoldableItemInUseRightHand != null)
