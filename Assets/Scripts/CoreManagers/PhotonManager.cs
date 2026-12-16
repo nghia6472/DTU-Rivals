@@ -65,6 +65,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [Header("Kick Player UI")]
     public GameObject confirmKickPanel;
     public TMP_Text confirmKickText;
+    [SerializeField] private GameObject kickedNoticePanel;
     private Player playerToKick;
 
     [Header("Player Avatars")]
@@ -429,16 +430,17 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         return true;
     }
 
-    private void ShowGlobalError(string message)
+    private void ShowGlobalError(string message, GameObject notice = null)
     {
-        if (globalMessagesPanel != null)
+        var panel = notice != null ? notice : globalMessagesPanel;
+        if (panel != null)
         {
-            if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
+            HideError();
 
-            globalMessagesPanel.SetActive(true);
-            globalMessagesPanel.transform.SetAsLastSibling(); 
+            panel.SetActive(true);
+            panel.transform.SetAsLastSibling();
 
-            if (globalMessageText != null) globalMessageText.text = message;
+            if (notice == null && globalMessageText != null) globalMessageText.text = message;
 
             hideErrorCoroutine = StartCoroutine(AutoHideError(3f));
         }
@@ -457,6 +459,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private void HideError()
     {
+        if (kickedNoticePanel != null) kickedNoticePanel.SetActive(false);
         if (globalMessagesPanel != null) globalMessagesPanel.SetActive(false);
         if (hideErrorCoroutine != null) StopCoroutine(hideErrorCoroutine);
         hideErrorCoroutine = null;
@@ -576,7 +579,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             else if (PlayerPrefs.GetInt("WasKicked", 0) == 1)
             {
                 ActivateMyPanel(RoomListPanel.name);
-                ShowGlobalError("You've been kicked!");
+                ShowGlobalError("You've been kicked!", kickedNoticePanel);
                 PlayerPrefs.SetInt("WasKicked", 0);
                 PlayerPrefs.Save();
             }

@@ -354,7 +354,7 @@ MonoBehaviour:
   onValueChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_IsOn: 1
+  m_IsOn: 0
 --- !u!1 &202568394
 GameObject:
   m_ObjectHideFlags: 0
@@ -798,14 +798,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.160784, g: 0.203922, b: 0.266667, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 2024464473, guid: a41a43e58cad0bc4380c538f1c99f847, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -856,6 +856,8 @@ MonoBehaviour:
   clickSound: {fileID: 8300000, guid: ad701e11e15b7fa41b143ef41f25409c, type: 3}
   clickVolume: 0.5
   audioSource: {fileID: 0}
+  delayClickAction: 1
+  clickActionDelay: 0.18
 --- !u!1 &245847236
 GameObject:
   m_ObjectHideFlags: 0
@@ -2248,7 +2250,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.078431, g: 0.121569, b: 0.176471, a: 0.97}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.97}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2570,8 +2572,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -2.2292, y: 0}
-  m_SizeDelta: {x: -4.4585, y: 0}
+  m_AnchoredPosition: {x: 17, y: 0}
+  m_SizeDelta: {x: -41.3203, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &694717101
 MonoBehaviour:
@@ -3632,7 +3634,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 233.56494, y: -149.61172}
+  m_AnchoredPosition: {x: 246, y: -150.54}
   m_SizeDelta: {x: 112.1023, y: 16.932}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1123711630
@@ -3983,14 +3985,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.615686, g: 0.282353, b: 0.239216, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -2042528872, guid: bd28ec3798a14f341a4479321ccd6bc1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4041,6 +4043,8 @@ MonoBehaviour:
   clickSound: {fileID: 8300000, guid: ad701e11e15b7fa41b143ef41f25409c, type: 3}
   clickVolume: 0.5
   audioSource: {fileID: 0}
+  delayClickAction: 1
+  clickActionDelay: 0.18
 --- !u!1 &1263340601
 GameObject:
   m_ObjectHideFlags: 0
@@ -4549,8 +4553,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -2.2292, y: 0}
-  m_SizeDelta: {x: -4.4585, y: 0}
+  m_AnchoredPosition: {x: -0.000015258789, y: 0}
+  m_SizeDelta: {x: -0.000015259, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1287182021
 MonoBehaviour:
@@ -5580,14 +5584,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.160784, g: 0.203922, b: 0.266667, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 2024464473, guid: a41a43e58cad0bc4380c538f1c99f847, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5638,6 +5642,8 @@ MonoBehaviour:
   clickSound: {fileID: 8300000, guid: ad701e11e15b7fa41b143ef41f25409c, type: 3}
   clickVolume: 0.5
   audioSource: {fileID: 0}
+  delayClickAction: 1
+  clickActionDelay: 0.18
 --- !u!1 &1477507215
 GameObject:
   m_ObjectHideFlags: 0
@@ -6339,14 +6345,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.615686, g: 0.282353, b: 0.239216, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 665063773, guid: a41a43e58cad0bc4380c538f1c99f847, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6397,6 +6403,8 @@ MonoBehaviour:
   clickSound: {fileID: 8300000, guid: ad701e11e15b7fa41b143ef41f25409c, type: 3}
   clickVolume: 0.5
   audioSource: {fileID: 0}
+  delayClickAction: 1
+  clickActionDelay: 0.18
 --- !u!1 &1595518526
 GameObject:
   m_ObjectHideFlags: 0
@@ -7090,8 +7098,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -2.2292, y: 0}
-  m_SizeDelta: {x: -4.4585, y: 0}
+  m_AnchoredPosition: {x: 0.000015258789, y: 0}
+  m_SizeDelta: {x: -0.000076294, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1716813471
 MonoBehaviour:
@@ -7807,8 +7815,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -2.2292, y: 0}
-  m_SizeDelta: {x: -4.4585, y: 0}
+  m_AnchoredPosition: {x: -9.0346, y: 0}
+  m_SizeDelta: {x: -18.069, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1949910793
 MonoBehaviour:
