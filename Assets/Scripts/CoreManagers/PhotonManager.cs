@@ -241,7 +241,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         string roomName = roomNameText.text;
         string password = passwordInput.text;
 
-        if (ValidateInput(roomName, "Tên phòng", minRoomNameLength))
+        if (ValidateInput(roomName, "Room name", minRoomNameLength))
         {
             RoomOptions roomOptions = new RoomOptions();
             ExitGames.Client.Photon.Hashtable customRoomProperties = new ExitGames.Client.Photon.Hashtable();
@@ -290,13 +290,18 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
             if (descStatusText != null)
             {
-                if (!info.IsOpen) descStatusText.text = "Status: In Battle";
-                else if (info.PlayerCount >= info.MaxPlayers && info.MaxPlayers != 0) descStatusText.text = "Status: Room is Full";
-                else descStatusText.text = "Status: On Waiting";
+                descStatusText.text = "Status: " + GetRoomStatus(info);
             }
 
             if (descMapText != null) descMapText.text = "Map: DTU University";
         }
+    }
+
+    private static string GetRoomStatus(RoomInfo room)
+    {
+        if (!room.IsOpen) return "In Battle";
+        if (room.MaxPlayers > 0 && room.PlayerCount >= room.MaxPlayers) return "Room is Full";
+        return "On Waiting";
     }
 
     public void OnClickJoinSelectedRoom()
@@ -404,26 +409,26 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (string.IsNullOrEmpty(text))
         {
-            ShowGlobalError($"Please enter {fieldName}!");
+            ShowGlobalError($"Please enter a {fieldName.ToLower()}!");
             return false;
         }
 
         if (text.Length < minLength)
         {
-            ShowGlobalError($"{fieldName} too short (Minimum {minLength} characters)!");
+            ShowGlobalError($"{fieldName} is too short (minimum {minLength} characters)!");
             return false;
         }
 
         if (!Regex.IsMatch(text, "^[a-zA-Z0-9_]*$"))
         {
-            ShowGlobalError($"{fieldName} No special characters allowed!");
+            ShowGlobalError($"{fieldName} must not contain special characters!");
             return false;
         }
 
         string spamPattern = @"(\w)\1{" + maxRepeatingChars + ",}";
         if (Regex.IsMatch(text, spamPattern))
         {
-            ShowGlobalError($"{fieldName} Do not repeat too many characters!");
+            ShowGlobalError($"{fieldName} must not repeat too many characters!");
             return false;
         }
 
@@ -603,7 +608,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
-        ShowGlobalError("The room number already exists/ The network connection is unstable!");
+        ShowGlobalError("The room already exists or the network connection is unstable!");
     }
 
     public override void OnJoinRoomFailed(short returnCode, string message)
@@ -856,6 +861,17 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             TMP_Text roomNameLabel = roomListItemObject.transform.GetChild(0).gameObject.GetComponent<TMP_Text>();
             if (roomNameLabel != null) roomNameLabel.text = roomItem.Name;
             else Debug.LogWarning("roomListPrefabs child 0 has no TMP_Text component.");
+
+            var playerCountLabel = roomListItemObject.transform.Find("PlayerCount")?.GetComponent<TMP_Text>();
+            if (playerCountLabel != null)
+            {
+                playerCountLabel.text = roomItem.MaxPlayers > 0
+                    ? $"{roomItem.PlayerCount}/{roomItem.MaxPlayers}"
+                    : roomItem.PlayerCount.ToString();
+            }
+
+            var statusLabel = roomListItemObject.transform.Find("RoomStatus")?.GetComponent<TMP_Text>();
+            if (statusLabel != null) statusLabel.text = GetRoomStatus(roomItem);
             
             Button itemBtn = roomListItemObject.GetComponent<Button>();
             if (itemBtn != null)

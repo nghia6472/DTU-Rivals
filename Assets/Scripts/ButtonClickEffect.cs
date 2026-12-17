@@ -68,6 +68,9 @@ public class ButtonClickEffect : MonoBehaviour,
 
     private bool pendingClick;
     private Button button;
+    private Button.ButtonClickedEvent stashedOnClick;
+    private Coroutine restoreOnClickRoutine;
+    private static readonly Button.ButtonClickedEvent EmptyOnClick = new Button.ButtonClickedEvent();
     private Vector3 baseScale;
     private Color baseTint;
     private bool isPressed;
@@ -105,18 +108,16 @@ public class ButtonClickEffect : MonoBehaviour,
     private void OnEnable()
     {
         pendingClick = false;
-
-        // Tat component Button de script nay giu quyen goi onClick (sau khi hieu ung chay).
-        // Neu khong, onClick chay ngay luc tha chuot va panel bi tat truoc khi hieu ung kip hien.
-        if (delayClickAction && button != null) button.enabled = false;
+        RestoreStashedOnClick();
     }
 
     private void OnDisable()
     {
         // Reset de nut khong bi ket o trang thai nhan khi bi tat/doi man hinh
         StopAllCoroutines();
+        restoreOnClickRoutine = null;
         pendingClick = false;
-        if (button != null) button.enabled = true;
+        RestoreStashedOnClick();
         scaleRoutine = flashRoutine = shineRoutine = null;
         isPressed = false;
 
@@ -130,6 +131,9 @@ public class ButtonClickEffect : MonoBehaviour,
     public void OnPointerDown(PointerEventData eventData)
     {
         if (!CanInteract()) return;
+        if (delayClickAction && eventData.button == PointerEventData.InputButton.Left)
+            StashOnClick();
+
         isPressed = true;
 
         // Khong cho click (delay tat): chop sang ngay luc nhan xuong de van kip nhin thay
@@ -142,6 +146,11 @@ public class ButtonClickEffect : MonoBehaviour,
     public void OnPointerUp(PointerEventData eventData)
     {
         if (isPressed) Release();
+        if (stashedOnClick != null && gameObject.activeInHierarchy)
+        {
+            if (restoreOnClickRoutine != null) StopCoroutine(restoreOnClickRoutine);
+            restoreOnClickRoutine = StartCoroutine(RestoreOnClickNextFrame());
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -152,7 +161,10 @@ public class ButtonClickEffect : MonoBehaviour,
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (!CanInteract() || pendingClick) return;
+        if (eventData.button == PointerEventData.InputButton.Left)
+            RestoreStashedOnClick();
+
+        if (eventData.button != PointerEventData.InputButton.Left || !CanInteract() || pendingClick) return;
 
         PlaySound();
         if (delayClickAction) PlayClickFx();
@@ -180,6 +192,7 @@ public class ButtonClickEffect : MonoBehaviour,
         }
 
         pendingClick = false;
+        RestoreStashedOnClick();
         if (button != null && button.interactable) button.onClick.Invoke();
     }
 
@@ -351,6 +364,34 @@ public class ButtonClickEffect : MonoBehaviour,
     }
 
     // ---------------- Helpers ----------------
+
+    private void StashOnClick()
+    {
+        if (button == null || stashedOnClick != null) return;
+        stashedOnClick = button.onClick;
+        button.onClick = EmptyOnClick;
+    }
+
+    private void RestoreStashedOnClick()
+    {
+        if (restoreOnClickRoutine != null)
+        {
+            StopCoroutine(restoreOnClickRoutine);
+            restoreOnClickRoutine = null;
+        }
+        if (button != null && stashedOnClick != null)
+        {
+            button.onClick = stashedOnClick;
+            stashedOnClick = null;
+        }
+    }
+
+    private IEnumerator RestoreOnClickNextFrame()
+    {
+        yield return null;
+        restoreOnClickRoutine = null;
+        RestoreStashedOnClick();
+    }
 
     private void RestartRoutine(ref Coroutine routine, IEnumerator next)
     {

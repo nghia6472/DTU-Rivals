@@ -184,13 +184,13 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     public void OnJoinTeamA()
     {
-        if (GetTeamPlayerCount("TeamA") >= 2) { MatchUIManager.Instance?.ShowSystemMessage("Team Tấn Công đã đầy!"); return; }
+        if (GetTeamPlayerCount("TeamA") >= 2) { MatchUIManager.Instance?.ShowSystemMessage("Attacking team is full!"); return; }
         JoinTeam("TeamA");
     }
 
     public void OnJoinTeamB()
     {
-        if (GetTeamPlayerCount("TeamB") >= 2) { MatchUIManager.Instance?.ShowSystemMessage("Team Phòng Thủ đã đầy!"); return; }
+        if (GetTeamPlayerCount("TeamB") >= 2) { MatchUIManager.Instance?.ShowSystemMessage("Defending team is full!"); return; }
         JoinTeam("TeamB");
     }
 
